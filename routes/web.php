@@ -18,6 +18,18 @@ Route::get('/', function () {
     ]);
 });
 
+Route::get('/nosotros', function () {
+    return Inertia::render('About');
+})->name('about');
+
+Route::get('/servicios', function () {
+    return Inertia::render('Services');
+})->name('services');
+
+Route::get('/contacto', function () {
+    return Inertia::render('Contact');
+})->name('contact');
+
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');

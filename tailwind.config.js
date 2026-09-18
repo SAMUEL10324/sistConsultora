@@ -13,8 +13,20 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['Inter', 'Figtree', ...defaultTheme.fontFamily.sans],
             },
+            colors: {
+                sej: {
+                    primary: '#0A2342',
+                    accent: '#C9A144',
+                    accentHover: '#B5903D',
+                    highlight: '#0066FF',
+                    surface: '#F9FAFB',
+                }
+            },
+            boxShadow: {
+                'card': '0 10px 30px -5px rgba(10, 35, 66, 0.08)',
+            }
         },
     },
 

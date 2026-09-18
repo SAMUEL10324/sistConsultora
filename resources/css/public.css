@@ -1,0 +1,25 @@
+/* Botones Públicos */
+.btn-primary {
+  @apply bg-sej-accent text-white font-medium px-8 py-3 rounded-lg hover:bg-sej-accentHover transition-colors duration-200 shadow-md inline-block text-center;
+}
+.btn-outline {
+  @apply border-2 border-sej-primary text-sej-primary font-medium px-8 py-3 rounded-lg hover:bg-sej-primary hover:text-white transition-colors duration-200 inline-block text-center;
+}
+
+/* Tarjetas y Contenedores */
+.card-sej {
+  @apply bg-white rounded-2xl shadow-card p-8 border border-gray-100 hover:shadow-lg transition-shadow duration-300;
+}
+
+/* Hero Section */
+.hero-section {
+  @apply relative bg-white pt-24 pb-16 overflow-hidden;
+}
+.hero-headline {
+  @apply text-5xl md:text-6xl font-extrabold text-sej-primary leading-tight;
+}
+
+/* Call to Action Oscuro */
+.cta-dark-box {
+  @apply bg-sej-primary text-white rounded-3xl p-12 text-center shadow-2xl mx-auto max-w-5xl relative overflow-hidden;
+}
