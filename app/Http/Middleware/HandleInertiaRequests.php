@@ -33,6 +33,11 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'auth' => [
                 'user' => $request->user(),
+                'permissions' => [
+                    'usuarios_ver' => $request->user() ? $request->user()->tienePermiso('usuarios.usuarios.ver') : false,
+                    'perfiles_ver' => $request->user() ? $request->user()->tienePermiso('perfiles.perfiles.ver') : false,
+                    'modulos_ver' => $request->user() ? $request->user()->tienePermiso('perfiles.modulos.ver') : false,
+                ]
             ],
         ];
     }

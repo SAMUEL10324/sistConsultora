@@ -12,11 +12,11 @@ class PerfilController extends Controller
     /**
      * Muestra la lista de perfiles y sus permisos (funcionalidades).
      */
-    public function index()
+    public function ver()
     {
-        $perfiles = Perfil::with('funcionalidades')->orderBy('id', 'desc')->get();
+        $perfiles = Perfil::withCount('usuarios')->orderBy('id', 'desc')->get();
 
-        return Inertia::render('Admin/Perfiles/Index', [
+        return Inertia::render('Dashboard/Perfiles/Index', [
             'perfiles' => $perfiles
         ]);
     }
@@ -24,14 +24,12 @@ class PerfilController extends Controller
     /**
      * Crea un nuevo perfil y asocia permisos.
      */
-    public function store(Request $request)
+    public function crear(Request $request)
     {
         $request->validate([
             'nombre'             => 'required|string|max:255',
             'descripcion'        => 'nullable|string',
-            'estado'             => 'boolean',
-            'funcionalidad_id'   => 'nullable|array',
-            'funcionalidad_id.*' => 'exists:funcionalidades,id'
+            'estado'             => 'boolean'
         ]);
 
         $perfil = Perfil::create([
@@ -40,24 +38,18 @@ class PerfilController extends Controller
             'estado'      => $request->estado ?? true,
         ]);
 
-        if ($request->has('funcionalidad_id')) {
-            $perfil->funcionalidades()->sync($request->funcionalidad_id);
-        }
-
         return redirect()->back()->with('success', 'Perfil creado exitosamente.');
     }
 
     /**
      * Actualiza un perfil y sincroniza sus permisos.
      */
-    public function update(Request $request, Perfil $perfil)
+    public function editar(Request $request, Perfil $perfil)
     {
         $request->validate([
             'nombre'             => 'required|string|max:255',
             'descripcion'        => 'nullable|string',
-            'estado'             => 'boolean',
-            'funcionalidad_id'   => 'nullable|array',
-            'funcionalidad_id.*' => 'exists:funcionalidades,id'
+            'estado'             => 'boolean'
         ]);
 
         $perfil->update([
@@ -66,29 +58,69 @@ class PerfilController extends Controller
             'estado'      => $request->has('estado') ? $request->estado : $perfil->estado,
         ]);
 
-        // Si se envían funcionalidades las sincroniza, sino vacía los permisos (array vacío)
-        if ($request->has('funcionalidad_id')) {
-            $perfil->funcionalidades()->sync($request->funcionalidad_id);
-        } else {
-            $perfil->funcionalidades()->sync([]);
-        }
-
         return redirect()->back()->with('success', 'Perfil actualizado exitosamente.');
     }
 
     /**
      * Elimina el perfil verificando previamente que no tenga usuarios asignados.
      */
-    public function destroy(Perfil $perfil)
+    public function deshabilitar(Perfil $perfil)
     {
         if ($perfil->usuarios()->count() > 0) {
             abort(400, 'Operación denegada. El perfil no puede ser eliminado porque tiene usuarios asignados.');
         }
 
-        // Separar las relaciones pivot por seguridad antes de borrar (opcional, pero buena práctica si la BD no tiene cascade on delete)
-        $perfil->funcionalidades()->detach();
+        // Eliminar asignación de usuarios y la matriz de permisos
+        $perfil->usuarios()->detach();
+        $perfil->perfilPermisos()->delete();
         $perfil->delete();
 
         return redirect()->back()->with('success', 'Perfil eliminado correctamente.');
+    }
+
+    /**
+     * Retorna la matriz de permisos y el estado actual para un perfil.
+     */
+    public function obtenerPermisos(Perfil $perfil)
+    {
+        $funcionalidades = \App\Models\Funcionalidad::with('permisos')->where('estado', 'activo')->get();
+        $perfilPermisos = \App\Models\PerfilPermiso::where('id_perfil', $perfil->id)
+                                                   ->where('habilitado', true)
+                                                   ->get();
+
+        return response()->json([
+            'funcionalidades' => $funcionalidades,
+            'perfil_permisos' => $perfilPermisos
+        ]);
+    }
+
+    /**
+     * Guarda la matriz de permisos para un perfil.
+     */
+    public function guardarPermisos(Request $request, Perfil $perfil)
+    {
+        $request->validate([
+            'permisos' => 'array',
+            'permisos.*.id_funcionalidad' => 'required|integer',
+            'permisos.*.id_permiso' => 'required|integer',
+        ]);
+
+        // Deshabilitar todos primero
+        \App\Models\PerfilPermiso::where('id_perfil', $perfil->id)->update(['habilitado' => false]);
+
+        if ($request->has('permisos')) {
+            foreach ($request->permisos as $p) {
+                \App\Models\PerfilPermiso::updateOrCreate(
+                    [
+                        'id_perfil' => $perfil->id,
+                        'id_funcionalidad' => $p['id_funcionalidad'],
+                        'id_permiso' => $p['id_permiso']
+                    ],
+                    ['habilitado' => true]
+                );
+            }
+        }
+
+        return redirect()->back()->with('success', 'Permisos actualizados correctamente.');
     }
 }

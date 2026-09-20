@@ -30,6 +30,33 @@ export default function AuthenticatedLayout({ header, children }) {
                                 >
                                     Dashboard
                                 </NavLink>
+
+                                {usePage().props.auth.permissions?.usuarios_ver && (
+                                    <NavLink
+                                        href={route('admin.usuarios.ver')}
+                                        active={route().current('admin.usuarios.*')}
+                                    >
+                                        Usuarios
+                                    </NavLink>
+                                )}
+
+                                {usePage().props.auth.permissions?.perfiles_ver && (
+                                    <NavLink
+                                        href={route('admin.perfiles.ver')}
+                                        active={route().current('admin.perfiles.*')}
+                                    >
+                                        Perfiles
+                                    </NavLink>
+                                )}
+
+                                {usePage().props.auth.permissions?.modulos_ver && (
+                                    <NavLink
+                                        href={route('admin.modulos.ver')}
+                                        active={route().current('admin.modulos.*')}
+                                    >
+                                        Módulos
+                                    </NavLink>
+                                )}
                             </div>
                         </div>
 
@@ -134,6 +161,33 @@ export default function AuthenticatedLayout({ header, children }) {
                         >
                             Dashboard
                         </ResponsiveNavLink>
+
+                        {usePage().props.auth.permissions?.usuarios_ver && (
+                            <ResponsiveNavLink
+                                href={route('admin.usuarios.ver')}
+                                active={route().current('admin.usuarios.*')}
+                            >
+                                Usuarios
+                            </ResponsiveNavLink>
+                        )}
+
+                        {usePage().props.auth.permissions?.perfiles_ver && (
+                            <ResponsiveNavLink
+                                href={route('admin.perfiles.ver')}
+                                active={route().current('admin.perfiles.*')}
+                            >
+                                Perfiles
+                            </ResponsiveNavLink>
+                        )}
+
+                        {usePage().props.auth.permissions?.modulos_ver && (
+                            <ResponsiveNavLink
+                                href={route('admin.modulos.ver')}
+                                active={route().current('admin.modulos.*')}
+                            >
+                                Módulos
+                            </ResponsiveNavLink>
+                        )}
                     </div>
 
                     <div className="border-t border-gray-200 pb-1 pt-4">

@@ -15,15 +15,14 @@ class UserController extends Controller
     /**
      * Muestra la lista de usuarios con sus relaciones y aplica filtros de búsqueda.
      */
-    public function index(Request $request)
+    public function ver(Request $request)
     {
-        $query = User::with(['perfil', 'sede', 'area']);
+        $query = User::with(['perfiles', 'sede', 'area']);
 
         // Filtro por nombre o apellido
         if ($request->filled('search')) {
             $searchTerm = $request->search;
             $query->where(function ($q) use ($searchTerm) {
-                // Se utiliza 'ilike' por compatibilidad con PostgreSQL para búsquedas case-insensitive
                 $q->where('name', 'ilike', "%{$searchTerm}%")
                   ->orWhere('apellido', 'ilike', "%{$searchTerm}%");
             });
@@ -41,26 +40,30 @@ class UserController extends Controller
 
         $usuarios = $query->orderBy('id', 'desc')->paginate(10)->withQueryString();
 
-        return Inertia::render('Admin/Users/Index', [
+        return Inertia::render('Dashboard/Usuarios/Index', [
             'usuarios' => $usuarios,
-            'filters'  => $request->only(['search', 'sede_id', 'area_id'])
+            'filters'  => $request->only(['search', 'sede_id', 'area_id']),
+            'sedes' => \App\Models\Sede::all(),
+            'areas' => \App\Models\Area::all(),
+            'perfiles' => \App\Models\Perfil::all()
         ]);
     }
 
     /**
      * Registra un nuevo usuario con contraseña temporal.
      */
-    public function store(Request $request)
+    public function crear(Request $request)
     {
         $request->validate([
-            'name'      => 'required|string|max:255',
-            'apellido'  => 'required|string|max:255',
-            'email'     => 'required|string|email|max:255|unique:users',
-            'celular'   => 'nullable|string|max:50',
-            'matricula' => 'nullable|string|max:50',
-            'perfil_id' => 'required|exists:perfiles,id',
-            'area_id'   => 'nullable|exists:areas,id',
-            'sede_id'   => 'nullable|exists:sedes,id',
+            'name'          => 'required|string|max:255',
+            'apellido'      => 'required|string|max:255',
+            'email'         => 'required|string|email|max:255|unique:users',
+            'celular'       => 'nullable|string|max:50',
+            'matricula'     => 'nullable|string|max:50',
+            'perfiles_id'   => 'required|array',
+            'perfiles_id.*' => 'exists:perfiles,id',
+            'area_id'       => 'nullable|exists:areas,id',
+            'sede_id'       => 'nullable|exists:sedes,id',
         ]);
 
         $temporaryPassword = Str::random(10);
@@ -70,31 +73,103 @@ class UserController extends Controller
             'apellido'                => $request->apellido,
             'email'                   => $request->email,
             'password'                => Hash::make($temporaryPassword),
-            'celular'                 => $request->celular,
+            'telefono'                => $request->celular,
             'matricula'               => $request->matricula,
             'estado'                  => true, // Por defecto activo
             'require_password_change' => true,
-            'perfil_id'               => $request->perfil_id,
             'area_id'                 => $request->area_id,
             'sede_id'                 => $request->sede_id,
         ]);
 
+        // Asignar perfiles iniciales
+        if ($request->has('perfiles_id')) {
+            // Pasamos 'estado' => true para la tabla pivot usuario_perfil
+            $perfilesConEstado = [];
+            foreach($request->perfiles_id as $pid) {
+                $perfilesConEstado[$pid] = ['estado' => true];
+            }
+            $user->perfiles()->sync($perfilesConEstado);
+        }
+
         // Simulamos el envío del correo con la contraseña
         Log::info("Se ha creado el usuario {$user->email}. Su contraseña temporal es: {$temporaryPassword}");
 
-        return redirect()->back()->with('success', 'Usuario registrado exitosamente.');
+        return redirect()->back()->with('success', 'Usuario registrado exitosamente. Contraseña enviada por correo.');
     }
 
     /**
      * Activa o desactiva lógicamente al usuario.
      */
-    public function toggleStatus(User $user)
+    public function cambiarEstado(User $usuario)
     {
-        $user->estado = !$user->estado;
-        $user->save();
+        $usuario->estado = !$usuario->estado;
+        $usuario->save();
 
-        $statusMessage = $user->estado ? 'activado' : 'desactivado';
+        $statusMessage = $usuario->estado ? 'activado' : 'desactivado';
         
         return redirect()->back()->with('success', "El usuario ha sido {$statusMessage} correctamente.");
+    }
+
+    /**
+     * Actualizar datos básicos de usuario.
+     */
+    public function editar(Request $request, User $usuario)
+    {
+        $request->validate([
+            'name'          => 'required|string|max:255',
+            'apellido'      => 'required|string|max:255',
+            'email'         => 'required|string|email|max:255|unique:users,email,'.$usuario->id,
+            'celular'       => 'nullable|string|max:50',
+            'matricula'     => 'nullable|string|max:50',
+            'area_id'       => 'nullable|exists:areas,id',
+            'sede_id'       => 'nullable|exists:sedes,id',
+        ]);
+
+        $usuario->update([
+            'name'      => $request->name,
+            'apellido'  => $request->apellido,
+            'email'     => $request->email,
+            'telefono'  => $request->celular,
+            'matricula' => $request->matricula,
+            'area_id'   => $request->area_id,
+            'sede_id'   => $request->sede_id,
+        ]);
+
+        return redirect()->back()->with('success', 'Datos de usuario actualizados correctamente.');
+    }
+
+    /**
+     * Asignar perfiles a un usuario existente
+     */
+    public function asignarPerfiles(Request $request, User $usuario)
+    {
+        $request->validate([
+            'perfiles_id'   => 'required|array',
+            'perfiles_id.*' => 'exists:perfiles,id'
+        ]);
+
+        $perfilesConEstado = [];
+        foreach($request->perfiles_id as $pid) {
+            $perfilesConEstado[$pid] = ['estado' => true];
+        }
+        $usuario->perfiles()->sync($perfilesConEstado);
+
+        return redirect()->back()->with('success', 'Perfiles asignados correctamente.');
+    }
+
+    /**
+     * Muestra el detalle de un usuario
+     */
+    public function detalle(User $usuario)
+    {
+        $usuario->load(['perfiles', 'sede', 'area']);
+        
+        // Aquí podríamos cargar el historial de auditorías, etc.
+        // $auditorias = Auditoria::where('user_id', $usuario->id)->get();
+
+        return Inertia::render('Dashboard/Usuarios/Detalle', [
+            'usuario' => $usuario,
+            // 'auditorias' => $auditorias
+        ]);
     }
 }

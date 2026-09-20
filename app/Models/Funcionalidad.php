@@ -2,29 +2,28 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Funcionalidad extends Model
 {
-    use HasFactory;
-
-    protected $table = 'funcionalidades';
+    protected $table = 'funcionalidad';
+    protected $primaryKey = 'id_funcionalidad';
     public $timestamps = false;
 
     protected $fillable = [
-        'modulo_id',
         'nombre',
-        'clave_permiso'
+        'codigo',
+        'descripcion',
+        'estado'
     ];
 
-    public function modulo()
+    public function permisos()
     {
-        return $this->belongsTo(Modulo::class, 'modulo_id');
+        return $this->belongsToMany(Permiso::class, 'funcionalidad_permiso', 'id_funcionalidad', 'id_permiso');
     }
 
-    public function perfiles()
+    public function modulos()
     {
-        return $this->belongsToMany(Perfil::class, 'perfil_funcionalidad', 'funcionalidad_id', 'perfil_id');
+        return $this->belongsToMany(Modulo::class, 'modulo_funcionalidad', 'id_funcionalidad', 'id_modulo');
     }
 }

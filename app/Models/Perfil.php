@@ -18,15 +18,16 @@ class Perfil extends Model
         'estado'
     ];
 
-    // Relación: Un perfil tiene muchos usuarios asignados
+    // Relación: Un perfil tiene muchos usuarios asignados mediante tabla pivote
     public function usuarios()
     {
-        return $this->hasMany(User::class, 'perfil_id');
+        return $this->belongsToMany(User::class, 'usuario_perfil', 'id_perfil', 'id_user')
+                    ->withPivot('estado', 'asignado_en');
     }
 
-    // Relación Muchos a Muchos: Un perfil tiene muchas funcionalidades (permisos)
-    public function funcionalidades()
+    // Relación Muchos a Muchos: Un perfil tiene muchos permisos en distintas funcionalidades
+    public function perfilPermisos()
     {
-        return $this->belongsToMany(Funcionalidad::class, 'perfil_funcionalidad', 'perfil_id', 'funcionalidad_id');
+        return $this->hasMany(PerfilPermiso::class, 'id_perfil', 'id');
     }
 }

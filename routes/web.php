@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\PerfilController;
 use App\Http\Controllers\Admin\ModuloController;
 
+// --- RUTAS PÚBLICAS (LANDING PAGE) ---
 Route::get('/', function () {
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
@@ -18,65 +19,107 @@ Route::get('/', function () {
     ]);
 });
 
-Route::get('/nosotros', function () {
+Route::get('/about', function () {
     return Inertia::render('About');
 })->name('about');
-
-Route::get('/servicios', function () {
-    return Inertia::render('Services');
-})->name('services');
-
-Route::get('/contacto', function () {
+Route::get('/contact', function () {
     return Inertia::render('Contact');
 })->name('contact');
+Route::get('/services', function () {
+    return Inertia::render('Services');
+})->name('services');
+Route::get('/nosotros', function () {
+    return Inertia::render('About');
+});
+Route::get('/servicios', function () {
+    return Inertia::render('Services');
+});
+Route::get('/contacto', function () {
+    return Inertia::render('Contact');
+});
 
+// --- PANEL ADMINISTRATIVO ---
+// Redirección post-login: Dashboard hacia Usuarios
 Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
+    return redirect()->route('admin.usuarios.ver');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
+// Rutas de Perfil (Breeze)
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-// Admin Routes (Módulo de Seguridad, Perfiles y Permisos)
-Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
-    // Usuarios
-    Route::get('/usuarios', [UserController::class, 'index'])
-        ->middleware('permission:ver_usuarios')
-        ->name('usuarios.index');
-    Route::post('/usuarios', [UserController::class, 'store'])
-        ->middleware('permission:crear_usuario')
-        ->name('usuarios.store');
-    Route::patch('/usuarios/{user}/toggle-status', [UserController::class, 'toggleStatus'])
-        ->middleware('permission:editar_usuario')
-        ->name('usuarios.toggle-status');
+// Grupo de Rutas Administrativas
+Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
 
-    // Perfiles
-    Route::get('/perfiles', [PerfilController::class, 'index'])
-        ->middleware('permission:ver_perfiles')
-        ->name('perfiles.index');
-    Route::post('/perfiles', [PerfilController::class, 'store'])
-        ->middleware('permission:crear_perfil')
-        ->name('perfiles.store');
-    Route::put('/perfiles/{perfil}', [PerfilController::class, 'update'])
-        ->middleware('permission:editar_perfil')
-        ->name('perfiles.update');
-    Route::delete('/perfiles/{perfil}', [PerfilController::class, 'destroy'])
-        ->middleware('permission:eliminar_perfil')
-        ->name('perfiles.destroy');
+    // --------------------------------------------------------
+    // Seguridad: Perfiles, Módulos y Permisos
+    // --------------------------------------------------------
+    Route::prefix('seguridad')->group(function () {
 
-    // Módulos
-    Route::get('/modulos', [ModuloController::class, 'index'])
-        ->middleware('permission:ver_modulos')
-        ->name('modulos.index');
-    Route::post('/modulos', [ModuloController::class, 'store'])
-        ->middleware('permission:gestionar_modulos')
-        ->name('modulos.store');
-    Route::put('/modulos/{modulo}', [ModuloController::class, 'update'])
-        ->middleware('permission:gestionar_modulos')
-        ->name('modulos.update');
+        // --- Perfiles ---
+        Route::get('/perfiles', [PerfilController::class, 'ver'])
+            ->middleware('permission:perfiles.perfiles.ver')
+            ->name('perfiles.ver');
+        Route::post('/perfiles', [PerfilController::class, 'crear'])
+            ->middleware('permission:perfiles.perfiles.crear')
+            ->name('perfiles.crear');
+        Route::put('/perfiles/{perfil}', [PerfilController::class, 'editar'])
+            ->middleware('permission:perfiles.perfiles.editar')
+            ->name('perfiles.editar');
+        Route::delete('/perfiles/{perfil}', [PerfilController::class, 'deshabilitar'])
+            ->middleware('permission:perfiles.perfiles.deshabilitar')
+            ->name('perfiles.deshabilitar');
+
+        // --- Gestión de Permisos ---
+        Route::get('/perfiles/{perfil}/permisos', [PerfilController::class, 'obtenerPermisos'])
+            ->middleware('permission:perfiles.configurar_permisos.ver')
+            ->name('perfiles.permisos');
+        Route::put('/perfiles/{perfil}/permisos', [PerfilController::class, 'guardarPermisos'])
+            ->middleware('permission:perfiles.configurar_permisos.editar')
+            ->name('perfiles.permisos.update');
+
+        // --- Módulos ---
+        Route::get('/modulos', [ModuloController::class, 'ver'])
+            ->middleware('permission:perfiles.modulos.ver')
+            ->name('modulos.ver');
+        Route::post('/modulos', [ModuloController::class, 'crear'])
+            ->middleware('permission:perfiles.modulos.crear')
+            ->name('modulos.crear');
+        Route::put('/modulos/{modulo}', [ModuloController::class, 'editar'])
+            ->middleware('permission:perfiles.modulos.editar')
+            ->name('modulos.editar');
+    });
+
+    // --------------------------------------------------------
+    // Gestión de Usuarios
+    // --------------------------------------------------------
+    Route::prefix('usuarios')->group(function () {
+        Route::get('/', [UserController::class, 'ver'])
+            ->middleware('permission:usuarios.usuarios.ver')
+            ->name('usuarios.ver');
+        Route::post('/', [UserController::class, 'crear'])
+            ->middleware('permission:usuarios.usuarios.crear')
+            ->name('usuarios.crear');
+        Route::put('/{usuario}', [UserController::class, 'editar'])
+            ->middleware('permission:usuarios.usuarios.editar')
+            ->name('usuarios.editar');
+        Route::match(['put', 'patch'], '/{usuario}/estado', [UserController::class, 'cambiarEstado'])
+            ->middleware('permission:usuarios.usuarios.editar')
+            ->name('usuarios.cambiar_estado');
+
+        // --- Asignar Perfiles ---
+        Route::put('/{usuario}/perfiles', [UserController::class, 'asignarPerfiles'])
+            ->middleware('permission:perfiles.asignar_usuarios.editar')
+            ->name('usuarios.perfiles.actualizar');
+
+        // --- Detalle ---
+        Route::get('/{usuario}/detalle', [UserController::class, 'detalle'])
+            ->middleware('permission:usuarios.usuarios.ver')
+            ->name('usuarios.detalle');
+    });
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';

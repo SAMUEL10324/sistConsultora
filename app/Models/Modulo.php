@@ -21,6 +21,6 @@ class Modulo extends Model
     // Relación: Un módulo tiene varias funcionalidades/acciones
     public function funcionalidades()
     {
-        return $this->hasMany(Funcionalidad::class, 'modulo_id');
+        return $this->belongsToMany(Funcionalidad::class, 'modulo_funcionalidad', 'id_modulo', 'id_funcionalidad');
     }
 }

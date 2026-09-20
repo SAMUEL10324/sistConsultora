@@ -22,7 +22,6 @@ class User extends Authenticatable
         'matricula',
         'estado',
         'require_password_change',
-        'perfil_id',
         'area_id',
         'sede_id'
     ];
@@ -49,9 +48,11 @@ class User extends Authenticatable
 
     // --- RELACIONES ---
 
-    public function perfil()
+    // Relación Muchos a Muchos: Un usuario puede tener múltiples perfiles
+    public function perfiles()
     {
-        return $this->belongsTo(Perfil::class, 'perfil_id');
+        return $this->belongsToMany(Perfil::class, 'usuario_perfil', 'id_user', 'id_perfil')
+            ->withPivot('estado', 'asignado_en');
     }
 
     public function area()
@@ -64,13 +65,33 @@ class User extends Authenticatable
         return $this->belongsTo(Sede::class, 'sede_id');
     }
 
-    // Verifica si el usuario tiene un permiso específico (RF-2.9)
-    public function tienePermiso($clave_permiso)
+    // Verifica si el usuario tiene un permiso específico cruzando perfiles activos
+    public function tienePermiso($codigoFuncionalidad, $codigoPermiso = null)
     {
-        if (!$this->perfil || !$this->estado) {
+        // Si viene como "seguridad.perfiles.ver"
+        if ($codigoPermiso === null) {
+            $partes = explode('.', $codigoFuncionalidad);
+            if (count($partes) >= 2) {
+                $codigoPermiso = array_pop($partes);
+                $codigoFuncionalidad = implode('.', $partes);
+            }
+        }
+
+        if (!$this->estado) {
             return false;
         }
 
-        return $this->perfil->funcionalidades()->where('clave_permiso', $clave_permiso)->exists();
+        return $this->perfiles()
+            ->where('perfiles.estado', true) // El perfil debe estar activo
+            ->wherePivot('estado', true)     // La asignación usuario-perfil debe estar activa
+            ->whereHas('perfilPermisos', function ($query) use ($codigoFuncionalidad, $codigoPermiso) {
+                $query->where('habilitado', true) // El permiso debe estar habilitado en la matriz
+                    ->whereHas('funcionalidad', function ($q) use ($codigoFuncionalidad) {
+                        $q->where('codigo', $codigoFuncionalidad);
+                    })
+                    ->whereHas('permiso', function ($q) use ($codigoPermiso) {
+                        $q->where('codigo', $codigoPermiso);
+                    });
+            })->exists();
     }
 }

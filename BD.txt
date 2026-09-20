@@ -1,0 +1,923 @@
+
+--
+-- PostgreSQL database dump
+--
+
+\restrict 1iUYKaHdVx0S8voKoTbgf3hLIvJ0loegnWmMIl3beCCYNSQV9osISG0mRr9D3oi
+
+-- Dumped from database version 18.6
+-- Dumped by pg_dump version 18.6
+
+-- Started on 2026-09-17 22:05:05
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+--
+-- TOC entry 5126 (class 1262 OID 16388)
+-- Name: sistemaConsultora; Type: DATABASE; Schema: -; Owner: postgres
+--
+
+CREATE DATABASE "sistemaConsultora" WITH TEMPLATE = template0 ENCODING = 'UTF8' LOCALE_PROVIDER = libc LOCALE = 'Spanish_Argentina.1252';
+
+
+ALTER DATABASE "sistemaConsultora" OWNER TO postgres;
+
+\unrestrict 1iUYKaHdVx0S8voKoTbgf3hLIvJ0loegnWmMIl3beCCYNSQV9osISG0mRr9D3oi
+\connect "sistemaConsultora"
+\restrict 1iUYKaHdVx0S8voKoTbgf3hLIvJ0loegnWmMIl3beCCYNSQV9osISG0mRr9D3oi
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+SET default_tablespace = '';
+
+SET default_table_access_method = heap;
+
+--
+-- TOC entry 222 (class 1259 OID 16401)
+-- Name: areas; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.areas (
+    id integer NOT NULL,
+    nombre character varying(100) NOT NULL,
+    descripcion text,
+    estado boolean DEFAULT true
+);
+
+
+ALTER TABLE public.areas OWNER TO postgres;
+
+--
+-- TOC entry 221 (class 1259 OID 16400)
+-- Name: areas_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.areas_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.areas_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 5127 (class 0 OID 0)
+-- Dependencies: 221
+-- Name: areas_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.areas_id_seq OWNED BY public.areas.id;
+
+
+--
+-- TOC entry 237 (class 1259 OID 16538)
+-- Name: clientes; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.clientes (
+    id integer NOT NULL,
+    razon_social character varying(200) NOT NULL,
+    cuit character varying(20) NOT NULL,
+    regimen_fiscal character varying(100) NOT NULL,
+    estado character varying(50) DEFAULT 'Activo'::character varying,
+    motivo_baja text,
+    profesional_asignado_id integer,
+    fecha_alta timestamp without time zone DEFAULT CURRENT_TIMESTAMP
+);
+
+
+ALTER TABLE public.clientes OWNER TO postgres;
+
+--
+-- TOC entry 236 (class 1259 OID 16537)
+-- Name: clientes_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.clientes_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.clientes_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 5128 (class 0 OID 0)
+-- Dependencies: 236
+-- Name: clientes_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.clientes_id_seq OWNED BY public.clientes.id;
+
+
+--
+-- TOC entry 233 (class 1259 OID 16507)
+-- Name: contenido_institucional; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.contenido_institucional (
+    id integer NOT NULL,
+    seccion character varying(50) NOT NULL,
+    titulo character varying(200),
+    contenido text,
+    imagen_url character varying(255)
+);
+
+
+ALTER TABLE public.contenido_institucional OWNER TO postgres;
+
+--
+-- TOC entry 232 (class 1259 OID 16506)
+-- Name: contenido_institucional_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.contenido_institucional_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.contenido_institucional_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 5129 (class 0 OID 0)
+-- Dependencies: 232
+-- Name: contenido_institucional_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.contenido_institucional_id_seq OWNED BY public.contenido_institucional.id;
+
+
+--
+-- TOC entry 228 (class 1259 OID 16439)
+-- Name: funcionalidades; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.funcionalidades (
+    id integer NOT NULL,
+    modulo_id integer,
+    nombre character varying(100) NOT NULL,
+    clave_permiso character varying(100) NOT NULL
+);
+
+
+ALTER TABLE public.funcionalidades OWNER TO postgres;
+
+--
+-- TOC entry 227 (class 1259 OID 16438)
+-- Name: funcionalidades_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.funcionalidades_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.funcionalidades_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 5130 (class 0 OID 0)
+-- Dependencies: 227
+-- Name: funcionalidades_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.funcionalidades_id_seq OWNED BY public.funcionalidades.id;
+
+
+--
+-- TOC entry 226 (class 1259 OID 16427)
+-- Name: modulos; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.modulos (
+    id integer NOT NULL,
+    nombre character varying(100) NOT NULL,
+    descripcion text,
+    ruta_menu character varying(100),
+    estado boolean DEFAULT true
+);
+
+
+ALTER TABLE public.modulos OWNER TO postgres;
+
+--
+-- TOC entry 225 (class 1259 OID 16426)
+-- Name: modulos_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.modulos_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.modulos_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 5131 (class 0 OID 0)
+-- Dependencies: 225
+-- Name: modulos_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.modulos_id_seq OWNED BY public.modulos.id;
+
+
+--
+-- TOC entry 239 (class 1259 OID 16560)
+-- Name: paquetes_atencion; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.paquetes_atencion (
+    id integer NOT NULL,
+    nombre character varying(100) NOT NULL,
+    descripcion text,
+    honorario_base numeric(12,2),
+    estado boolean DEFAULT true
+);
+
+
+ALTER TABLE public.paquetes_atencion OWNER TO postgres;
+
+--
+-- TOC entry 238 (class 1259 OID 16559)
+-- Name: paquetes_atencion_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.paquetes_atencion_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.paquetes_atencion_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 5132 (class 0 OID 0)
+-- Dependencies: 238
+-- Name: paquetes_atencion_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.paquetes_atencion_id_seq OWNED BY public.paquetes_atencion.id;
+
+
+--
+-- TOC entry 229 (class 1259 OID 16455)
+-- Name: perfil_funcionalidad; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.perfil_funcionalidad (
+    perfil_id integer NOT NULL,
+    funcionalidad_id integer NOT NULL
+);
+
+
+ALTER TABLE public.perfil_funcionalidad OWNER TO postgres;
+
+--
+-- TOC entry 224 (class 1259 OID 16413)
+-- Name: perfiles; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.perfiles (
+    id integer NOT NULL,
+    nombre character varying(100) NOT NULL,
+    descripcion text,
+    estado boolean DEFAULT true
+);
+
+
+ALTER TABLE public.perfiles OWNER TO postgres;
+
+--
+-- TOC entry 223 (class 1259 OID 16412)
+-- Name: perfiles_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.perfiles_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.perfiles_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 5133 (class 0 OID 0)
+-- Dependencies: 223
+-- Name: perfiles_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.perfiles_id_seq OWNED BY public.perfiles.id;
+
+
+--
+-- TOC entry 243 (class 1259 OID 16589)
+-- Name: presupuestos; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.presupuestos (
+    id integer NOT NULL,
+    cliente_id integer,
+    fecha_emision date NOT NULL,
+    monto_total numeric(12,2),
+    estado character varying(50) DEFAULT 'Entregado'::character varying,
+    archivo_pdf_url character varying(255)
+);
+
+
+ALTER TABLE public.presupuestos OWNER TO postgres;
+
+--
+-- TOC entry 242 (class 1259 OID 16588)
+-- Name: presupuestos_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.presupuestos_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.presupuestos_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 5134 (class 0 OID 0)
+-- Dependencies: 242
+-- Name: presupuestos_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.presupuestos_id_seq OWNED BY public.presupuestos.id;
+
+
+--
+-- TOC entry 220 (class 1259 OID 16390)
+-- Name: sedes; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.sedes (
+    id integer NOT NULL,
+    nombre character varying(100) NOT NULL,
+    provincia character varying(100) NOT NULL,
+    telefono_contacto character varying(50),
+    estado boolean DEFAULT true
+);
+
+
+ALTER TABLE public.sedes OWNER TO postgres;
+
+--
+-- TOC entry 219 (class 1259 OID 16389)
+-- Name: sedes_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.sedes_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.sedes_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 5135 (class 0 OID 0)
+-- Dependencies: 219
+-- Name: sedes_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.sedes_id_seq OWNED BY public.sedes.id;
+
+
+--
+-- TOC entry 241 (class 1259 OID 16572)
+-- Name: servicios; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.servicios (
+    id integer NOT NULL,
+    area_id integer,
+    nombre character varying(150) NOT NULL,
+    descripcion text,
+    arancel numeric(12,2),
+    estado boolean DEFAULT true
+);
+
+
+ALTER TABLE public.servicios OWNER TO postgres;
+
+--
+-- TOC entry 240 (class 1259 OID 16571)
+-- Name: servicios_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.servicios_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.servicios_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 5136 (class 0 OID 0)
+-- Dependencies: 240
+-- Name: servicios_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.servicios_id_seq OWNED BY public.servicios.id;
+
+
+--
+-- TOC entry 235 (class 1259 OID 16520)
+-- Name: solicitudes_contacto; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.solicitudes_contacto (
+    id integer NOT NULL,
+    nombre character varying(100) NOT NULL,
+    apellido character varying(100) NOT NULL,
+    cuit_cuil character varying(20) NOT NULL,
+    telefono character varying(50) NOT NULL,
+    correo character varying(150) NOT NULL,
+    servicio_interes character varying(150),
+    motivo_consulta text NOT NULL,
+    estado character varying(50) DEFAULT 'Pendiente'::character varying,
+    fecha_solicitud timestamp without time zone DEFAULT CURRENT_TIMESTAMP
+);
+
+
+ALTER TABLE public.solicitudes_contacto OWNER TO postgres;
+
+--
+-- TOC entry 234 (class 1259 OID 16519)
+-- Name: solicitudes_contacto_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.solicitudes_contacto_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.solicitudes_contacto_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 5137 (class 0 OID 0)
+-- Dependencies: 234
+-- Name: solicitudes_contacto_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.solicitudes_contacto_id_seq OWNED BY public.solicitudes_contacto.id;
+
+
+--
+-- TOC entry 231 (class 1259 OID 16473)
+-- Name: users; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.users (
+    id integer NOT NULL,
+    name character varying(255) NOT NULL,
+    apellido character varying(100),
+    email character varying(255) NOT NULL,
+    password character varying(255) NOT NULL,
+    telefono character varying(50),
+    matricula character varying(50),
+    estado boolean DEFAULT true,
+    perfil_id integer,
+    area_id integer,
+    sede_id integer,
+    require_password_change boolean DEFAULT true,
+    remember_token character varying(100),
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    updated_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP
+);
+
+
+ALTER TABLE public.users OWNER TO postgres;
+
+--
+-- TOC entry 230 (class 1259 OID 16472)
+-- Name: users_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.users_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.users_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 5138 (class 0 OID 0)
+-- Dependencies: 230
+-- Name: users_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.users_id_seq OWNED BY public.users.id;
+
+
+--
+-- TOC entry 4904 (class 2604 OID 16404)
+-- Name: areas id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.areas ALTER COLUMN id SET DEFAULT nextval('public.areas_id_seq'::regclass);
+
+
+--
+-- TOC entry 4920 (class 2604 OID 16541)
+-- Name: clientes id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.clientes ALTER COLUMN id SET DEFAULT nextval('public.clientes_id_seq'::regclass);
+
+
+--
+-- TOC entry 4916 (class 2604 OID 16510)
+-- Name: contenido_institucional id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.contenido_institucional ALTER COLUMN id SET DEFAULT nextval('public.contenido_institucional_id_seq'::regclass);
+
+
+--
+-- TOC entry 4910 (class 2604 OID 16442)
+-- Name: funcionalidades id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.funcionalidades ALTER COLUMN id SET DEFAULT nextval('public.funcionalidades_id_seq'::regclass);
+
+
+--
+-- TOC entry 4908 (class 2604 OID 16430)
+-- Name: modulos id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.modulos ALTER COLUMN id SET DEFAULT nextval('public.modulos_id_seq'::regclass);
+
+
+--
+-- TOC entry 4923 (class 2604 OID 16563)
+-- Name: paquetes_atencion id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.paquetes_atencion ALTER COLUMN id SET DEFAULT nextval('public.paquetes_atencion_id_seq'::regclass);
+
+
+--
+-- TOC entry 4906 (class 2604 OID 16416)
+-- Name: perfiles id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.perfiles ALTER COLUMN id SET DEFAULT nextval('public.perfiles_id_seq'::regclass);
+
+
+--
+-- TOC entry 4927 (class 2604 OID 16592)
+-- Name: presupuestos id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.presupuestos ALTER COLUMN id SET DEFAULT nextval('public.presupuestos_id_seq'::regclass);
+
+
+--
+-- TOC entry 4902 (class 2604 OID 16393)
+-- Name: sedes id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.sedes ALTER COLUMN id SET DEFAULT nextval('public.sedes_id_seq'::regclass);
+
+
+--
+-- TOC entry 4925 (class 2604 OID 16575)
+-- Name: servicios id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.servicios ALTER COLUMN id SET DEFAULT nextval('public.servicios_id_seq'::regclass);
+
+
+--
+-- TOC entry 4917 (class 2604 OID 16523)
+-- Name: solicitudes_contacto id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.solicitudes_contacto ALTER COLUMN id SET DEFAULT nextval('public.solicitudes_contacto_id_seq'::regclass);
+
+
+--
+-- TOC entry 4911 (class 2604 OID 16476)
+-- Name: users id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.users ALTER COLUMN id SET DEFAULT nextval('public.users_id_seq'::regclass);
+
+
+--
+-- TOC entry 4932 (class 2606 OID 16411)
+-- Name: areas areas_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.areas
+    ADD CONSTRAINT areas_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4956 (class 2606 OID 16553)
+-- Name: clientes clientes_cuit_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.clientes
+    ADD CONSTRAINT clientes_cuit_key UNIQUE (cuit);
+
+
+--
+-- TOC entry 4958 (class 2606 OID 16551)
+-- Name: clientes clientes_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.clientes
+    ADD CONSTRAINT clientes_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4950 (class 2606 OID 16516)
+-- Name: contenido_institucional contenido_institucional_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.contenido_institucional
+    ADD CONSTRAINT contenido_institucional_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4952 (class 2606 OID 16518)
+-- Name: contenido_institucional contenido_institucional_seccion_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.contenido_institucional
+    ADD CONSTRAINT contenido_institucional_seccion_key UNIQUE (seccion);
+
+
+--
+-- TOC entry 4940 (class 2606 OID 16449)
+-- Name: funcionalidades funcionalidades_clave_permiso_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.funcionalidades
+    ADD CONSTRAINT funcionalidades_clave_permiso_key UNIQUE (clave_permiso);
+
+
+--
+-- TOC entry 4942 (class 2606 OID 16447)
+-- Name: funcionalidades funcionalidades_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.funcionalidades
+    ADD CONSTRAINT funcionalidades_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4938 (class 2606 OID 16437)
+-- Name: modulos modulos_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.modulos
+    ADD CONSTRAINT modulos_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4960 (class 2606 OID 16570)
+-- Name: paquetes_atencion paquetes_atencion_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.paquetes_atencion
+    ADD CONSTRAINT paquetes_atencion_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4944 (class 2606 OID 16461)
+-- Name: perfil_funcionalidad perfil_funcionalidad_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.perfil_funcionalidad
+    ADD CONSTRAINT perfil_funcionalidad_pkey PRIMARY KEY (perfil_id, funcionalidad_id);
+
+
+--
+-- TOC entry 4934 (class 2606 OID 16425)
+-- Name: perfiles perfiles_nombre_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.perfiles
+    ADD CONSTRAINT perfiles_nombre_key UNIQUE (nombre);
+
+
+--
+-- TOC entry 4936 (class 2606 OID 16423)
+-- Name: perfiles perfiles_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.perfiles
+    ADD CONSTRAINT perfiles_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4964 (class 2606 OID 16597)
+-- Name: presupuestos presupuestos_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.presupuestos
+    ADD CONSTRAINT presupuestos_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4930 (class 2606 OID 16399)
+-- Name: sedes sedes_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.sedes
+    ADD CONSTRAINT sedes_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4962 (class 2606 OID 16582)
+-- Name: servicios servicios_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.servicios
+    ADD CONSTRAINT servicios_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4954 (class 2606 OID 16536)
+-- Name: solicitudes_contacto solicitudes_contacto_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.solicitudes_contacto
+    ADD CONSTRAINT solicitudes_contacto_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4946 (class 2606 OID 16490)
+-- Name: users users_email_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_email_key UNIQUE (email);
+
+
+--
+-- TOC entry 4948 (class 2606 OID 16488)
+-- Name: users users_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4971 (class 2606 OID 16554)
+-- Name: clientes clientes_profesional_asignado_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.clientes
+    ADD CONSTRAINT clientes_profesional_asignado_id_fkey FOREIGN KEY (profesional_asignado_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 4965 (class 2606 OID 16450)
+-- Name: funcionalidades funcionalidades_modulo_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.funcionalidades
+    ADD CONSTRAINT funcionalidades_modulo_id_fkey FOREIGN KEY (modulo_id) REFERENCES public.modulos(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 4966 (class 2606 OID 16467)
+-- Name: perfil_funcionalidad perfil_funcionalidad_funcionalidad_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.perfil_funcionalidad
+    ADD CONSTRAINT perfil_funcionalidad_funcionalidad_id_fkey FOREIGN KEY (funcionalidad_id) REFERENCES public.funcionalidades(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 4967 (class 2606 OID 16462)
+-- Name: perfil_funcionalidad perfil_funcionalidad_perfil_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.perfil_funcionalidad
+    ADD CONSTRAINT perfil_funcionalidad_perfil_id_fkey FOREIGN KEY (perfil_id) REFERENCES public.perfiles(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 4973 (class 2606 OID 16598)
+-- Name: presupuestos presupuestos_cliente_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.presupuestos
+    ADD CONSTRAINT presupuestos_cliente_id_fkey FOREIGN KEY (cliente_id) REFERENCES public.clientes(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 4972 (class 2606 OID 16583)
+-- Name: servicios servicios_area_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.servicios
+    ADD CONSTRAINT servicios_area_id_fkey FOREIGN KEY (area_id) REFERENCES public.areas(id);
+
+
+--
+-- TOC entry 4968 (class 2606 OID 16496)
+-- Name: users users_area_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_area_id_fkey FOREIGN KEY (area_id) REFERENCES public.areas(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 4969 (class 2606 OID 16491)
+-- Name: users users_perfil_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_perfil_id_fkey FOREIGN KEY (perfil_id) REFERENCES public.perfiles(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 4970 (class 2606 OID 16501)
+-- Name: users users_sede_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_sede_id_fkey FOREIGN KEY (sede_id) REFERENCES public.sedes(id) ON DELETE SET NULL;
+
+
+-- Completed on 2026-09-17 22:05:05
+
+--
+-- PostgreSQL database dump complete
+--
+
+\unrestrict 1iUYKaHdVx0S8voKoTbgf3hLIvJ0loegnWmMIl3beCCYNSQV9osISG0mRr9D3oi
+
