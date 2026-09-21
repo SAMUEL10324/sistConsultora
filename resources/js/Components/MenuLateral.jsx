@@ -18,7 +18,7 @@ export default function MenuLateral({ user, userPermissions = [] }) {
         },
         {
             seccion: 'Seguridad y Accesos',
-            dominios: ['perfiles', 'usuarios']
+            dominios: ['modulos', 'perfiles', 'usuarios']
         }
     ];
 
