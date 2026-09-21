@@ -2,8 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@import './dashboard.css';
-@import './public.css';
 
 @layer base {
   body {

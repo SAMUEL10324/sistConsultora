@@ -1,4 +1,6 @@
 import '../css/app.css';
+import '../css/dashboard.css';
+import '../css/public.css';
 import './bootstrap';
 
 import { createInertiaApp } from '@inertiajs/react';

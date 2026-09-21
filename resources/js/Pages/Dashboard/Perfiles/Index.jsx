@@ -1,98 +1,109 @@
 import React, { useState } from 'react';
-import { router } from '@inertiajs/react';
-import { PlusIcon, UserGroupIcon } from '@heroicons/react/24/outline';
+import { ShieldCheck } from 'lucide-react';
 import TablaPerfiles from './Components/TablaPerfiles';
-import ModalFormularioPerfil from './Components/ModalFormularioPerfil';
-import GestorPermisos from './Components/GestorPermisos';
-// import MenuLateral from '@/Components/MenuLateral'; // Descomentar cuando integres Layouts
+import TablaModulos from './Components/TablaModulos';
+import TablaAsignaciones from './Components/TablaAsignaciones';
+import ModalDinamico from './Components/ModalDinamico';
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
-// Eliminar Mock Data inicial - Ahora usamos los datos reales desde Inertia
+// Mock Data solicitada
+const mockProfiles = [
+    { name: 'Titular', description: 'Acceso total', users: 1 },
+    { name: 'Contador de Área', description: 'Gestión contable y financiera', users: 4 },
+    { name: 'Especialista Externo', description: 'Acceso a servicios asignados', users: 12 },
+    { name: 'Responsable de Sede', description: 'Administración de una sede', users: 3 },
+];
 
-export default function PerfilesIndex({ perfiles = [] }) {
-    const [isFormOpen, setIsFormOpen] = useState(false);
-    const [isPermisosOpen, setIsPermisosOpen] = useState(false);
-    const [perfilSeleccionado, setPerfilSeleccionado] = useState(null);
+const mockModules = [
+    { name: 'Admisión', description: 'Gestión del ingreso de clientes', features: 4 },
+    { name: 'Cartera de Clientes', description: 'Seguimiento y gestión de clientes', features: 6 },
+    { name: 'Servicios y Honorarios', description: 'Control de servicios profesionales', features: 5 },
+    { name: 'Seguridad y Accesos', description: 'Usuarios, perfiles y permisos', features: 4 },
+];
 
-    const handleCreate = () => {
-        setPerfilSeleccionado(null);
-        setIsFormOpen(true);
-    };
+const mockUsers = [
+    { name: 'Sergio Brites', email: 'sergio.brites@sej.com.ar', roles: ['Titular'] },
+    { name: 'Mariana López', email: 'mariana.lopez@sej.com.ar', roles: ['Contador de Área'] },
+    { name: 'Carlos Méndez', email: 'carlos.mendez@sej.com.ar', roles: ['Especialista Externo'] },
+    { name: 'Ana Rodríguez', email: 'ana.rodriguez@sej.com.ar', roles: ['Responsable de Sede'] },
+];
 
-    const handleEdit = (perfil) => {
-        setPerfilSeleccionado(perfil);
-        setIsFormOpen(true);
-    };
+export default function PerfilesIndex() {
+    const [tab, setTab] = useState('profiles');
+    const [modal, setModal] = useState(null);
 
-    const handleAssignPermisos = (perfil) => {
-        setPerfilSeleccionado(perfil);
-        setIsPermisosOpen(true);
-    };
-
-    const handleDelete = (perfil) => {
-        if (confirm(`¿Estás seguro de que deseas deshabilitar el perfil "${perfil.nombre}"?`)) {
-            router.delete(`/admin/seguridad/perfiles/${perfil.id}`, {
-                preserveScroll: true
-            });
+    // Renderiza el contenido según la pestaña activa
+    const renderContent = () => {
+        if (tab === 'modules') {
+            return (
+                <TablaModulos 
+                    modules={mockModules} 
+                    onNew={() => setModal('module')} 
+                />
+            );
         }
+        if (tab === 'users') {
+            return (
+                <TablaAsignaciones 
+                    users={mockUsers} 
+                    onManage={() => setModal('assign')} 
+                />
+            );
+        }
+        return (
+            <TablaPerfiles 
+                profiles={mockProfiles} 
+                onNew={() => setModal('profile')} 
+            />
+        );
     };
 
     return (
-        <div className="min-h-screen bg-sej-surface">
-            {/* Header del Dashboard */}
-            <header className="bg-white border-b border-gray-200">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <div className="p-2 bg-sej-primary/5 rounded-lg">
-                            <UserGroupIcon className="w-6 h-6 text-sej-primary" />
-                        </div>
-                        <div>
-                            <h1 className="text-xl font-bold text-sej-primary tracking-tight">Gestión de Perfiles y Permisos</h1>
-                            <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mt-0.5">Seguridad y Accesos</p>
-                        </div>
-                    </div>
-                </div>
-            </header>
-
-            {/* Contenido Principal */}
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <AuthenticatedLayout>
+            <div className="page custom-scrollbar">
+                {/* Encabezado de la página */}
+                <div className="page-heading">
                     <div>
-                        <h2 className="text-lg font-semibold text-gray-900">Perfiles del Sistema</h2>
-                        <p className="text-sm text-gray-500 mt-1">
-                            Administra los roles, define a qué módulos acceden y configura sus permisos.
-                        </p>
+                        <span className="eyebrow">ADMINISTRACIÓN</span>
+                        <h1>Perfiles y permisos</h1>
+                        <p>Gestiona el acceso de los usuarios a los módulos de SEJ Consultora.</p>
                     </div>
-                    
-                    <button
-                        onClick={handleCreate}
-                        className="inline-flex items-center gap-2 justify-center rounded-lg border border-transparent bg-sej-accent px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-sej-accentHover focus:outline-none focus:ring-2 focus:ring-sej-accent focus:ring-offset-2 transition-colors"
-                    >
-                        <PlusIcon className="w-5 h-5 stroke-2" />
-                        Crear Nuevo Perfil
-                    </button>
+                    <div className="help-chip">
+                        <ShieldCheck /> Control de accesos
+                    </div>
                 </div>
 
-                <TablaPerfiles 
-                    perfiles={perfiles} 
-                    onEdit={handleEdit}
-                    onAssign={handleAssignPermisos}
-                    onDelete={handleDelete}
-                />
+                {/* Pestañas (Tabs) */}
+                <div className="tabs" role="tablist">
+                    {[
+                        ['profiles', 'Perfiles'],
+                        ['modules', 'Módulos'],
+                        ['users', 'Asignar perfiles a usuarios']
+                    ].map(([id, label]) => (
+                        <button
+                            key={id}
+                            role="tab"
+                            aria-selected={tab === id}
+                            className={tab === id ? 'tab-active' : ''}
+                            onClick={() => setTab(id)}
+                        >
+                            {label}
+                        </button>
+                    ))}
+                </div>
 
-                {/* Componentes Modales (Se renderizan encima del DOM cuando isOpen es true) */}
-                <ModalFormularioPerfil 
-                    isOpen={isFormOpen} 
-                    onClose={() => setIsFormOpen(false)} 
-                    perfil={perfilSeleccionado}
-                />
+                {/* Contenido Dinámico */}
+                {renderContent()}
 
-                <GestorPermisos 
-                    isOpen={isPermisosOpen} 
-                    onClose={() => setIsPermisosOpen(false)} 
-                    perfil={perfilSeleccionado}
-                />
-            </main>
-        </div>
+                {/* Modales */}
+                {modal && (
+                    <ModalDinamico 
+                        type={modal} 
+                        onClose={() => setModal(null)}
+                        profiles={mockProfiles}
+                    />
+                )}
+            </div>
+        </AuthenticatedLayout>
     );
 }
