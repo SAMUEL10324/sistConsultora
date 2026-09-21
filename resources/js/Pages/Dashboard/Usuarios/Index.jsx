@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import DashboardLayout from '@/Layouts/DashboardLayout';
 import { Head } from '@inertiajs/react';
 import { Home, ChevronRight } from 'lucide-react';
 import BarraFiltros from './Components/BarraFiltros';
@@ -97,24 +97,11 @@ export default function Index({ auth }) {
     };
 
     return (
-        <AuthenticatedLayout
-            user={auth.user}
-            header={null} // Omitido porque se agregará dentro del contenido principal para tener más control visual
-        >
+        <>
             <Head title="Gestión de Usuarios" />
 
             <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
                 
-                {/* Breadcrumbs */}
-                <div className="flex items-center text-sm text-gray-500 mb-6">
-                    <a href="#" className="flex items-center hover:text-gray-900 transition-colors font-medium">
-                        <Home className="h-4 w-4 mr-1.5" />
-                        Dashboard
-                    </a>
-                    <ChevronRight className="h-4 w-4 mx-2 text-gray-400" />
-                    <span className="font-semibold text-gray-900">Gestión de Usuarios</span>
-                </div>
-
                 {/* Header de la Página */}
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
                     <div>
@@ -155,6 +142,15 @@ export default function Index({ auth }) {
                 onClose={() => setIsSlideOpen(false)}
                 usuario={selectedUser}
             />
-        </AuthenticatedLayout>
+        </>
     );
 }
+
+Index.layout = page => (
+    <DashboardLayout 
+        titulo="Gestión de Usuarios" 
+        migas="Gestión → Usuarios"
+    >
+        {page}
+    </DashboardLayout>
+);
