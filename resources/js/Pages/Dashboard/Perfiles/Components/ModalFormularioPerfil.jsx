@@ -1,23 +1,38 @@
-import React, { useEffect } from 'react';
-import { XMarkIcon } from '@heroicons/react/24/outline';
+import React, { useEffect, useState } from 'react';
+import { X, ChevronDown, ChevronRight } from 'lucide-react';
 import { useForm } from '@inertiajs/react';
 
-export default function ModalFormularioPerfil({ isOpen, onClose, perfil = null }) {
+export default function ModalFormularioPerfil({ isOpen, onClose, perfil = null, modulos = [] }) {
     const isEdit = !!perfil;
 
     const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
         nombre: '',
         descripcion: '',
         estado: true,
+        permisos: []
     });
+
+    const [openModules, setOpenModules] = useState({});
 
     useEffect(() => {
         if (isOpen) {
             if (isEdit && perfil) {
+                // Mapear permisos existentes (soportar camelCase y snake_case)
+                const permisos = perfil.perfil_permisos || perfil.perfilPermisos || [];
+                let permisosExistentes = [];
+                if (permisos.length > 0) {
+                    permisosExistentes = permisos.map(p => ({
+                        id_modulo: p.id_modulo,
+                        id_funcionalidad: p.id_funcionalidad,
+                        id_permiso: p.id_permiso
+                    }));
+                }
+
                 setData({
                     nombre: perfil.nombre || '',
                     descripcion: perfil.descripcion || '',
-                    estado: perfil.estado === true || perfil.estado === 1 || perfil.estado === 'Activo'
+                    estado: perfil.estado === true || perfil.estado === 1 || perfil.estado === 'Activo',
+                    permisos: permisosExistentes
                 });
             } else {
                 reset();
@@ -32,7 +47,7 @@ export default function ModalFormularioPerfil({ isOpen, onClose, perfil = null }
         e.preventDefault();
         
         if (isEdit) {
-            put(`/admin/seguridad/perfiles/${perfil.id}`, {
+            put(route('admin.perfiles.editar', perfil.id), {
                 onSuccess: () => {
                     onClose();
                     reset();
@@ -40,7 +55,7 @@ export default function ModalFormularioPerfil({ isOpen, onClose, perfil = null }
                 preserveScroll: true
             });
         } else {
-            post('/admin/seguridad/perfiles', {
+            post(route('admin.perfiles.crear'), {
                 onSuccess: () => {
                     onClose();
                     reset();
@@ -50,62 +65,68 @@ export default function ModalFormularioPerfil({ isOpen, onClose, perfil = null }
         }
     };
 
+    const toggleModule = (moduleId) => {
+        setOpenModules(prev => ({ ...prev, [moduleId]: !prev[moduleId] }));
+    };
+
+    const handleCheckboxChange = (id_modulo, id_funcionalidad, id_permiso, isChecked) => {
+        if (isChecked) {
+            setData('permisos', [...data.permisos, { id_modulo, id_funcionalidad, id_permiso }]);
+        } else {
+            setData('permisos', data.permisos.filter(p => 
+                !(String(p.id_funcionalidad) === String(id_funcionalidad) && 
+                  String(p.id_permiso) === String(id_permiso))
+            ));
+        }
+    };
+
+    const isPermisoChecked = (id_modulo, id_funcionalidad, id_permiso) => {
+        return data.permisos.some(p => 
+            String(p.id_funcionalidad) === String(id_funcionalidad) && 
+            String(p.id_permiso) === String(id_permiso)
+        );
+    };
+
     return (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-            {/* Overlay */}
-            <div 
-                className="absolute inset-0 bg-sej-primary/40 backdrop-blur-sm transition-opacity"
-                onClick={onClose}
-            ></div>
+            <div className="absolute inset-0 bg-[#0f172a]/40 backdrop-blur-sm transition-opacity" onClick={onClose}></div>
 
-            {/* Modal Box */}
-            <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all border border-gray-100">
-                <form onSubmit={handleSubmit}>
-                    {/* Header */}
-                    <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
-                        <h3 className="text-lg font-bold text-sej-primary">
-                            {isEdit ? 'Editar Perfil' : 'Nuevo Perfil'}
-                        </h3>
-                        <button 
-                            type="button"
-                            onClick={onClose}
-                            className="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-1.5 rounded-lg transition-colors"
-                        >
-                            <XMarkIcon className="w-5 h-5" />
+            <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl h-[85vh] overflow-hidden transform transition-all border border-gray-100 flex flex-col">
+                <form onSubmit={handleSubmit} className="flex flex-col h-full">
+                    <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100 shrink-0">
+                        <h2 className="text-xl font-bold text-gray-900 m-0">
+                            {isEdit ? 'Editar perfil' : 'Nuevo perfil'}
+                        </h2>
+                        <button type="button" onClick={onClose} className="text-gray-500 hover:text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 p-1.5 rounded-lg transition-colors">
+                            <X className="w-4 h-4" />
                         </button>
                     </div>
 
-                    {/* Body */}
-                    <div className="p-6 space-y-6">
+                    <div className="p-6 space-y-6 overflow-y-auto flex-1">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                                Nombre del perfil
-                            </label>
+                            <label className="block text-sm font-semibold text-gray-700 mb-2">Nombre del perfil</label>
                             <input 
                                 type="text" 
                                 value={data.nombre}
                                 onChange={(e) => setData('nombre', e.target.value)}
-                                className={`w-full border-gray-300 rounded-lg shadow-sm focus:border-sej-highlight focus:ring-sej-highlight sm:text-sm px-4 py-2.5 transition-colors ${errors.nombre ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}`}
-                                placeholder="Ej. Analista Contable"
+                                className={`w-full border-gray-200 rounded-xl shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm px-4 py-3 transition-colors ${errors.nombre ? 'border-red-500' : ''}`}
+                                placeholder="Ej. Dueño"
                             />
                             {errors.nombre && <p className="mt-1.5 text-sm text-red-600">{errors.nombre}</p>}
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                                Descripción
-                            </label>
+                            <label className="block text-sm font-semibold text-gray-700 mb-2">Descripción</label>
                             <input 
                                 type="text" 
                                 value={data.descripcion}
                                 onChange={(e) => setData('descripcion', e.target.value)}
-                                className={`w-full border-gray-300 rounded-lg shadow-sm focus:border-sej-highlight focus:ring-sej-highlight sm:text-sm px-4 py-2.5 transition-colors ${errors.descripcion ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}`}
-                                placeholder="Breve descripción de la función del perfil"
+                                className={`w-full border-gray-200 rounded-xl shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm px-4 py-3 transition-colors ${errors.descripcion ? 'border-red-500' : ''}`}
+                                placeholder="Perfil principal del dueño..."
                             />
                             {errors.descripcion && <p className="mt-1.5 text-sm text-red-600">{errors.descripcion}</p>}
                         </div>
 
-                        {/* Toggle Switch */}
                         <div className="flex items-center gap-3 pt-2">
                             <label className="relative inline-flex items-center cursor-pointer">
                                 <input 
@@ -114,28 +135,74 @@ export default function ModalFormularioPerfil({ isOpen, onClose, perfil = null }
                                     checked={data.estado}
                                     onChange={(e) => setData('estado', e.target.checked)}
                                 />
-                                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500"></div>
+                                <div className="w-12 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500"></div>
                             </label>
-                            <span className="text-sm font-medium text-gray-700">Perfil activo</span>
+                            <span className="text-sm font-semibold text-gray-700">Perfil activo</span>
                         </div>
                         {errors.estado && <p className="mt-1.5 text-sm text-red-600">{errors.estado}</p>}
+
+                        <div className="border-t border-gray-100 pt-6">
+                            <h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-4">
+                                MÓDULOS HABILITADOS Y PERMISOS
+                            </h3>
+
+                            <div className="space-y-3">
+                                {modulos.map((modulo) => {
+                                    const isOpen = openModules[modulo.id];
+                                    return (
+                                        <div key={modulo.id} className="border border-gray-200 rounded-xl overflow-hidden bg-white">
+                                            <button 
+                                                type="button" 
+                                                onClick={() => toggleModule(modulo.id)}
+                                                className={`w-full flex items-center justify-between p-4 transition-colors ${isOpen ? 'bg-gray-50/50 border-b border-gray-100' : 'hover:bg-gray-50/50'}`}
+                                            >
+                                                <span className="text-sm font-bold text-gray-900">{modulo.nombre}</span>
+                                                {isOpen ? <ChevronDown className="w-4 h-4 text-gray-500" /> : <ChevronRight className="w-4 h-4 text-gray-500" />}
+                                            </button>
+                                            
+                                            {isOpen && (
+                                                <div className="p-4 bg-white grid grid-cols-1 md:grid-cols-2 gap-6">
+                                                    {modulo.funcionalidades && modulo.funcionalidades.map((func) => (
+                                                        <div key={func.id_funcionalidad} className="space-y-3">
+                                                            <h4 className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">{func.nombre}</h4>
+                                                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                                                                {func.permisos && func.permisos.map((perm) => (
+                                                                    <label key={perm.id_permiso} className="flex items-center gap-2 cursor-pointer group">
+                                                                        <div className="relative flex items-center justify-center">
+                                                                            <input 
+                                                                                type="checkbox" 
+                                                                                className="peer appearance-none w-4 h-4 border border-gray-300 rounded focus:ring-0 checked:bg-white checked:border-gray-800 transition-colors cursor-pointer"
+                                                                                checked={isPermisoChecked(modulo.id, func.id_funcionalidad, perm.id_permiso)}
+                                                                                onChange={(e) => handleCheckboxChange(modulo.id, func.id_funcionalidad, perm.id_permiso, e.target.checked)}
+                                                                            />
+                                                                            <svg className="absolute w-3 h-3 text-gray-800 pointer-events-none opacity-0 peer-checked:opacity-100" viewBox="0 0 14 14" fill="none">
+                                                                                <path d="M2.5 7.5L5.5 10.5L11.5 3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                                                            </svg>
+                                                                        </div>
+                                                                        <span className="text-sm text-gray-600 group-hover:text-gray-900 transition-colors">{perm.nombre}</span>
+                                                                    </label>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                    {(!modulo.funcionalidades || modulo.funcionalidades.length === 0) && (
+                                                        <p className="text-sm text-gray-400 italic">No hay funcionalidades configuradas para este módulo.</p>
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
                     </div>
 
-                    {/* Footer */}
-                    <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-3">
-                        <button 
-                            type="button"
-                            onClick={onClose}
-                            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none transition-colors"
-                        >
+                    <div className="px-6 py-4 bg-gray-50/50 border-t border-gray-100 flex justify-end gap-3 shrink-0">
+                        <button type="button" onClick={onClose} className="px-5 py-2.5 text-sm font-bold text-gray-900 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 focus:outline-none transition-colors">
                             Cancelar
                         </button>
-                        <button 
-                            type="submit"
-                            disabled={processing}
-                            className={`px-4 py-2 text-sm font-medium text-white bg-sej-accent rounded-lg hover:bg-sej-accentHover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sej-accent shadow-sm transition-colors ${processing ? 'opacity-70 cursor-not-allowed' : ''}`}
-                        >
-                            {processing ? 'Guardando...' : (isEdit ? 'Guardar Cambios' : 'Crear Perfil')}
+                        <button type="submit" disabled={processing} className={`px-5 py-2.5 text-sm font-bold text-gray-900 bg-[#E8B931] rounded-xl hover:bg-[#d6a928] focus:outline-none shadow-sm transition-colors ${processing ? 'opacity-70 cursor-not-allowed' : ''}`}>
+                            {processing ? 'Guardando...' : (isEdit ? 'Guardar cambios' : 'Crear perfil')}
                         </button>
                     </div>
                 </form>

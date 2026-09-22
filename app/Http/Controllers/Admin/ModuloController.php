@@ -35,7 +35,7 @@ class ModuloController extends Controller
             'descripcion'          => 'nullable|string',
             'estado'               => 'boolean',
             'funcionalidades_id'   => 'nullable|array',
-            'funcionalidades_id.*' => 'exists:funcionalidades,id_funcionalidad'
+            'funcionalidades_id.*' => 'exists:funcionalidad,id_funcionalidad'
         ]);
 
         $modulo = Modulo::create([
@@ -61,7 +61,7 @@ class ModuloController extends Controller
             'descripcion'          => 'nullable|string',
             'estado'               => 'boolean',
             'funcionalidades_id'   => 'nullable|array',
-            'funcionalidades_id.*' => 'exists:funcionalidades,id_funcionalidad'
+            'funcionalidades_id.*' => 'exists:funcionalidad,id_funcionalidad'
         ]);
 
         $modulo->update([

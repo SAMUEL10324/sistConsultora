@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import DashboardLayout from '@/Layouts/DashboardLayout';
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import { Home, ChevronRight } from 'lucide-react';
 import BarraFiltros from './Components/BarraFiltros';
 import TablaUsuarios from './Components/TablaUsuarios';
@@ -8,73 +8,12 @@ import ModalFormularioUsuario from './Components/ModalFormularioUsuario';
 import SlideDetalleUsuario from './Components/SlideDetalleUsuario';
 
 export default function Index({ auth }) {
+    const { usuarios, filters, sedes, areas, perfiles } = usePage().props;
     const [isFormModalOpen, setIsFormModalOpen] = useState(false);
     const [isSlideOpen, setIsSlideOpen] = useState(false);
     const [selectedUser, setSelectedUser] = useState(null);
 
-    // Mock de los 5 usuarios según la imagen y plan
-    const mockUsuarios = [
-        {
-            id: 1,
-            avatar: 'https://ui-avatars.com/api/?name=Elena+Rivera&background=random',
-            nombre: 'Elena Rivera',
-            codigo: 'USR-001',
-            correo: 'e.rivera@sejconsultora.com',
-            telefono: '+54 11 4567-8901',
-            area: 'Recursos Humanos',
-            sede: 'Buenos Aires',
-            perfil: 'Administrador',
-            estado: 'Activo'
-        },
-        {
-            id: 2,
-            avatar: 'https://ui-avatars.com/api/?name=Carlos+Mendoza&background=random',
-            nombre: 'Carlos Mendoza',
-            codigo: 'USR-002',
-            correo: 'c.mendoza@sejconsultora.com',
-            telefono: '+54 351 234-5678',
-            area: 'Ingeniería Civil',
-            sede: 'Córdoba',
-            perfil: 'Supervisor Técnico',
-            estado: 'Activo'
-        },
-        {
-            id: 3,
-            avatar: 'https://ui-avatars.com/api/?name=Lucia+Torres&background=random',
-            nombre: 'Lucía Torres',
-            codigo: 'USR-003',
-            correo: 'l.torres@sejconsultora.com',
-            telefono: '+54 341 987-6543',
-            area: 'Impacto Ambiental',
-            sede: 'Santa Fe',
-            perfil: 'Consultor Senior',
-            estado: 'Inactivo'
-        },
-        {
-            id: 4,
-            avatar: 'https://ui-avatars.com/api/?name=Ricardo+Gomez&background=random',
-            nombre: 'Ricardo Gómez',
-            codigo: 'USR-004',
-            correo: 'r.gomez@sejconsultora.com',
-            telefono: '+54 261 555-0192',
-            area: 'Geotecnia',
-            sede: 'Mendoza',
-            perfil: 'Analista de Datos',
-            estado: 'Activo'
-        },
-        {
-            id: 5,
-            avatar: 'https://ui-avatars.com/api/?name=Mariana+Paz&background=random',
-            nombre: 'Mariana Paz',
-            codigo: 'USR-005',
-            correo: 'm.paz@sejconsultora.com',
-            telefono: '+54 381 444-2233',
-            area: 'Legal & Técnica',
-            sede: 'Tucumán',
-            perfil: 'Auditor Externo',
-            estado: 'Pendiente'
-        }
-    ];
+
 
     const handleCreate = () => {
         setSelectedUser(null);
@@ -123,7 +62,7 @@ export default function Index({ auth }) {
                     <BarraFiltros />
                     
                     <TablaUsuarios 
-                        usuarios={mockUsuarios}
+                        usuarios={usuarios.data}
                         onViewDetails={handleViewDetails}
                         onEdit={handleEdit}
                         onToggleStatus={handleToggleStatus}
@@ -135,6 +74,9 @@ export default function Index({ auth }) {
                 isOpen={isFormModalOpen}
                 onClose={() => setIsFormModalOpen(false)}
                 usuario={selectedUser}
+                sedes={sedes}
+                areas={areas}
+                perfiles={perfiles}
             />
 
             <SlideDetalleUsuario

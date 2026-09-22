@@ -1,148 +1,259 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Search, ChevronDown, ShieldCheck } from 'lucide-react';
+import { useForm } from '@inertiajs/react';
 
-export default function ModalDinamico({ type, onClose, profiles = [] }) {
-    const [open, setOpen] = useState('Admisión');
+export default function ModalDinamico({ type, onClose, item = null, profiles = [], modules = [], funcionalidades = [] }) {
+    const isModule = type === 'module';
+    const isAssign = type === 'assign';
+    const isEdit = !!item;
 
-    if (type === 'assign') {
+    const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm(
+        isAssign 
+            ? { perfiles_id: [] }
+            : { nombre: '', descripcion: '', estado: true, funcionalidades_id: [] }
+    );
+
+    useEffect(() => {
+        if (isAssign && item) {
+            // item is a User
+            const assignedIds = item.perfiles ? item.perfiles.map(p => p.id) : [];
+            setData('perfiles_id', assignedIds);
+        } else if (isModule && item) {
+            // item is a Module
+            const funcIds = item.funcionalidades ? item.funcionalidades.map(f => f.id_funcionalidad) : [];
+            setData({
+                nombre: item.nombre || '',
+                descripcion: item.descripcion || '',
+                estado: item.estado === true || item.estado === 1,
+                funcionalidades_id: funcIds
+            });
+        } else {
+            reset();
+        }
+        clearErrors();
+    }, [type, item]);
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        
+        if (isAssign) {
+            put(route('admin.usuarios.perfiles.actualizar', item.id), {
+                onSuccess: () => {
+                    onClose();
+                    reset();
+                },
+                preserveScroll: true
+            });
+        } else if (isModule) {
+            if (isEdit) {
+                put(route('admin.modulos.editar', item.id), {
+                    onSuccess: () => {
+                        onClose();
+                        reset();
+                    },
+                    preserveScroll: true
+                });
+            } else {
+                post(route('admin.modulos.crear'), {
+                    onSuccess: () => {
+                        onClose();
+                        reset();
+                    },
+                    preserveScroll: true
+                });
+            }
+        }
+    };
+
+    const handleProfileToggle = (perfilId) => {
+        const newPerfiles = data.perfiles_id.includes(perfilId)
+            ? data.perfiles_id.filter(id => id !== perfilId)
+            : [...data.perfiles_id, perfilId];
+        setData('perfiles_id', newPerfiles);
+    };
+
+    const handleFuncionalidadToggle = (funcId) => {
+        const newFuncIds = data.funcionalidades_id.includes(funcId)
+            ? data.funcionalidades_id.filter(id => id !== funcId)
+            : [...data.funcionalidades_id, funcId];
+        setData('funcionalidades_id', newFuncIds);
+    };
+
+    if (isAssign) {
         return (
-            <div className="modal-backdrop">
-                <div className="custom-modal assign-modal">
-                    <div className="modal-head">
+            <div className="modal-backdrop z-[60] flex items-center justify-center fixed inset-0 bg-sej-primary/40 backdrop-blur-sm">
+                <form onSubmit={handleSubmit} className="custom-modal assign-modal bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all border border-gray-100 flex flex-col max-h-[90vh]">
+                    <div className="modal-head flex items-center justify-between px-6 py-5 border-b border-gray-100">
                         <div>
-                            <span className="eyebrow">ASIGNACIÓN DE PERFILES</span>
-                            <h2>Gestionar perfiles</h2>
+                            <span className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1">ASIGNACIÓN DE PERFILES</span>
+                            <h2 className="text-lg font-bold text-sej-primary m-0">Gestionar perfiles</h2>
                         </div>
-                        <button onClick={onClose} className="close-button">
-                            <X />
+                        <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-1.5 rounded-lg transition-colors">
+                            <X className="w-5 h-5" />
                         </button>
                     </div>
-                    <div className="selected-user">
-                        <div className="avatar">SB</div>
-                        <div>
-                            <b>Sergio Brites</b>
-                            <span>sergio.brites@sej.com.ar</span>
+                    
+                    <div className="p-6 overflow-y-auto">
+                        {item && (
+                            <div className="selected-user flex items-center p-4 bg-gray-50 rounded-xl mb-6">
+                                <div className="flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-xl font-bold text-white shadow-sm bg-[#0056b3]">
+                                    {item.name ? item.name.substring(0, 2).toUpperCase() : 'US'}
+                                </div>
+                                <div className="ml-4">
+                                    <b className="block text-sm font-bold text-gray-900">{item.name} {item.apellido}</b>
+                                    <span className="block text-sm text-gray-500">{item.email}</span>
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="modal-section mb-2">
+                            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">PERFILES DISPONIBLES</h3>
+                            <div className="space-y-3">
+                                {profiles.map((p) => (
+                                    <label className="flex items-start gap-3 p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50 transition-colors" key={p.id}>
+                                        <input 
+                                            type="checkbox" 
+                                            className="mt-1 w-4 h-4 text-sej-highlight border-gray-300 rounded focus:ring-sej-highlight cursor-pointer"
+                                            checked={data.perfiles_id.includes(p.id)}
+                                            onChange={() => handleProfileToggle(p.id)}
+                                        />
+                                        <div>
+                                            <b className="block text-sm font-bold text-gray-900">{p.nombre}</b>
+                                            <small className="block text-xs text-gray-500 mt-0.5">{p.descripcion}</small>
+                                        </div>
+                                    </label>
+                                ))}
+                            </div>
                         </div>
+                        {errors.perfiles_id && <p className="mt-1.5 text-sm text-red-600">{errors.perfiles_id}</p>}
+                        
+                        <p className="hint text-xs text-gray-500 mt-4 italic">Los cambios se aplican al próximo inicio de sesión del usuario.</p>
                     </div>
-                    <div className="modal-section">
-                        <h3>PERFILES DISPONIBLES</h3>
-                        {profiles.map((p, i) => (
-                            <label className="profile-option" key={p.name}>
-                                <input type="checkbox" defaultChecked={i === 0} />
-                                <span>
-                                    <b>{p.name}</b>
-                                    <small>{p.description}</small>
-                                </span>
-                            </label>
-                        ))}
+
+                    <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-3">
+                        <button type="button" className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none transition-colors" onClick={onClose}>Cancelar</button>
+                        <button type="submit" disabled={processing} className={`px-4 py-2 text-sm font-medium text-white bg-sej-accent rounded-lg hover:bg-sej-accentHover focus:outline-none shadow-sm transition-colors ${processing ? 'opacity-70 cursor-not-allowed' : ''}`}>
+                            {processing ? 'Guardando...' : 'Guardar cambios'}
+                        </button>
                     </div>
-                    <p className="hint">Los cambios se aplican al próximo inicio de sesión del usuario.</p>
-                    <div className="modal-footer">
-                        <button className="outline-button" onClick={onClose}>Cancelar</button>
-                        <button className="gold-button" onClick={onClose}>Guardar cambios</button>
-                    </div>
-                </div>
+                </form>
             </div>
         );
     }
 
-    const isModule = type === 'module';
-    const items = isModule
-        ? ['Registrar clientes', 'Asignar profesional', 'Editar información', 'Consultar historial', 'Exportar reportes']
-        : ['Admisión', 'Cartera de Clientes', 'Servicios y Honorarios', 'Seguridad y Accesos'];
-
     return (
-        <div className="modal-backdrop">
-            <div className="custom-modal">
-                <div className="modal-head">
-                    <div>
-                        <span className="eyebrow">
-                            {isModule ? 'CONFIGURACIÓN DE MÓDULO' : 'CONFIGURACIÓN DE PERFIL'}
-                        </span>
-                        <h2>{isModule ? 'Nuevo módulo' : 'Nuevo perfil'}</h2>
-                    </div>
-                    <button onClick={onClose} className="close-button">
-                        <X />
+        <div className="modal-backdrop z-[60] flex items-center justify-center fixed inset-0 bg-sej-primary/40 backdrop-blur-sm p-4">
+            <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden transform transition-all border border-gray-100 flex flex-col max-h-[90vh]">
+                <div className="modal-head flex items-center justify-between px-6 py-5 border-b border-gray-100">
+                    <h2 className="text-xl font-bold text-gray-900 m-0">{isEdit ? 'Editar módulo' : 'Nuevo módulo'}</h2>
+                    <button type="button" onClick={onClose} className="text-gray-500 hover:text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 p-1.5 rounded-lg transition-colors">
+                        <X className="w-4 h-4" />
                     </button>
                 </div>
                 
-                <div className="form-grid">
-                    <label>
-                        <span>{isModule ? 'Nombre del módulo' : 'Nombre del perfil'}</span>
-                        <input placeholder={isModule ? 'Ej. Admisión' : 'Ej. Supervisor'} />
-                    </label>
-                    <label>
-                        <span>Descripción</span>
-                        <input placeholder="Agrega una descripción breve" />
-                    </label>
-                </div>
+                <div className="p-6 overflow-y-auto space-y-6">
+                    <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Nombre del módulo</label>
+                        <input 
+                            type="text"
+                            value={data.nombre}
+                            onChange={e => setData('nombre', e.target.value)}
+                            className={`w-full border-gray-200 rounded-xl shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm px-4 py-3 transition-colors ${errors.nombre ? 'border-red-500' : ''}`}
+                            placeholder="Ej. Turnos" 
+                        />
+                        {errors.nombre && <p className="mt-1.5 text-sm text-red-600">{errors.nombre}</p>}
+                    </div>
+                    <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Descripción</label>
+                        <input 
+                            type="text"
+                            value={data.descripcion}
+                            onChange={e => setData('descripcion', e.target.value)}
+                            className={`w-full border-gray-200 rounded-xl shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm px-4 py-3 transition-colors ${errors.descripcion ? 'border-red-500' : ''}`}
+                            placeholder="¿Qué gestiona este módulo?" 
+                        />
+                        {errors.descripcion && <p className="mt-1.5 text-sm text-red-600">{errors.descripcion}</p>}
+                    </div>
 
-                {isModule && (
-                    <label className="select-label">
-                        <span>Sección en el menú</span>
-                        <select>
-                            <option>Menú principal</option>
-                            <option>Configuración</option>
-                        </select>
-                    </label>
-                )}
-
-                <label className="toggle-row">
-                    <span>
-                        <b>{isModule ? 'Módulo activo' : 'Perfil activo'}</b>
-                        <small>Disponible para asignar y utilizar</small>
-                    </span>
-                    <input type="checkbox" defaultChecked />
-                    <i />
-                </label>
-
-                <div className="accordion-section">
-                    <h3>
-                        {isModule ? 'FUNCIONALIDADES DISPONIBLES' : 'MÓDULOS HABILITADOS Y PERMISOS'}
-                    </h3>
-                    
-                    {isModule && (
-                        <div className="search-input">
-                            <Search />
-                            <input placeholder="Buscar funcionalidad" />
+                    <div className="grid grid-cols-2 gap-6 pt-2 pb-2">
+                        <div className="flex items-center gap-3">
+                            <label className="relative inline-flex items-center cursor-pointer">
+                                <input 
+                                    type="checkbox" 
+                                    className="sr-only peer"
+                                    checked={data.estado}
+                                    onChange={e => setData('estado', e.target.checked)}
+                                />
+                                <div className="w-12 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500"></div>
+                            </label>
+                            <span className="text-sm font-semibold text-gray-700">Módulo activo</span>
                         </div>
-                    )}
-                    
-                    {items.map((item) => (
-                        <div className="accordion-item" key={item}>
-                            <button onClick={() => setOpen(open === item ? '' : item)}>
-                                <span>
-                                    {isModule ? (
-                                        <input type="checkbox" defaultChecked onClick={(e) => e.stopPropagation()} />
-                                    ) : (
-                                        <ShieldCheck />
-                                    )}
-                                    {item}
-                                </span>
-                                {!isModule && (
-                                    <ChevronDown className={open === item ? 'rotate' : ''} />
-                                )}
-                            </button>
-                            
-                            {!isModule && open === item && (
-                                <div className="permissions">
-                                    {['Ver', 'Crear', 'Editar', 'Deshabilitar'].map((permission) => (
-                                        <label key={permission}>
-                                            <input type="checkbox" defaultChecked={permission === 'Ver'} />
-                                            {permission}
-                                        </label>
-                                    ))}
-                                </div>
-                            )}
+                        <div className="flex items-center gap-3 justify-end">
+                            <span className="text-sm font-semibold text-gray-700 whitespace-nowrap">Sección en el menú</span>
+                            <div className="relative w-40">
+                                <select className="appearance-none bg-white border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-blue-500 focus:border-blue-500 block w-full px-4 py-2 pr-8 shadow-sm font-medium cursor-pointer outline-none">
+                                    <option>Principal</option>
+                                    <option>Configuración</option>
+                                </select>
+                                <ChevronDown className="w-4 h-4 text-gray-500 absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none" />
+                            </div>
                         </div>
-                    ))}
+                    </div>
+
+                    <div className="border-t border-gray-100 pt-6">
+                        <div className="flex items-center gap-3 mb-4">
+                            <h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest">
+                                FUNCIONALIDADES DISPONIBLES
+                            </h3>
+                            <span className="px-2.5 py-1 text-xs font-bold text-blue-700 bg-blue-50 rounded-full">
+                                {data.funcionalidades_id.length} seleccionadas
+                            </span>
+                        </div>
+                        
+                        <div className="mb-4">
+                            <input 
+                                type="text"
+                                className="w-full border-gray-200 rounded-xl shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm px-4 py-3 transition-colors"
+                                placeholder="Buscar funcionalidad..." 
+                            />
+                        </div>
+
+                        <div className="space-y-3 pr-2">
+                            {funcionalidades.map((item, index) => {
+                                const isChecked = data.funcionalidades_id.includes(item.id_funcionalidad);
+                                return (
+                                    <label 
+                                        key={item.id_funcionalidad || index} 
+                                        className={`flex items-start gap-4 p-4 border rounded-xl cursor-pointer transition-colors ${isChecked ? 'border-blue-400 bg-blue-50/20' : 'border-gray-200 hover:bg-gray-50'}`}
+                                    >
+                                        <input 
+                                            type="checkbox" 
+                                            className="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
+                                            checked={isChecked}
+                                            onChange={() => handleFuncionalidadToggle(item.id_funcionalidad)}
+                                        />
+                                        <div>
+                                            <b className="block text-sm font-bold text-gray-900 leading-none mb-1.5">{item.nombre}</b>
+                                            <span className="block text-xs font-mono text-blue-600 mb-1">
+                                                {/* Simulando un código tipo slug basado en el nombre */}
+                                                {item.nombre.toLowerCase().replace(/[^a-z0-9]/g, '.')}
+                                            </span>
+                                            <small className="block text-xs text-gray-500">{item.descripcion}</small>
+                                        </div>
+                                    </label>
+                                );
+                            })}
+                        </div>
+                    </div>
                 </div>
 
-                <div className="modal-footer">
-                    <button className="outline-button" onClick={onClose}>Cancelar</button>
-                    <button className="gold-button" onClick={onClose}>Guardar cambios</button>
+                <div className="px-6 py-4 bg-gray-50/50 border-t border-gray-100 flex justify-end gap-3">
+                    <button type="button" className="px-5 py-2.5 text-sm font-bold text-gray-900 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 focus:outline-none transition-colors" onClick={onClose}>Cancelar</button>
+                    <button type="submit" disabled={processing} className={`px-5 py-2.5 text-sm font-bold text-gray-900 bg-[#E8B931] rounded-xl hover:bg-[#d6a928] focus:outline-none shadow-sm transition-colors ${processing ? 'opacity-70 cursor-not-allowed' : ''}`}>
+                        {processing ? 'Guardando...' : (isEdit ? 'Guardar Cambios' : 'Crear módulo')}
+                    </button>
                 </div>
-            </div>
+            </form>
         </div>
     );
 }

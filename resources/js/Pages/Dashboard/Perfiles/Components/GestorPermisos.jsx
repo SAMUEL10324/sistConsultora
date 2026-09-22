@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { XMarkIcon, ChevronDownIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
+import { X, ChevronDown, ChevronRight } from 'lucide-react';
 import { router } from '@inertiajs/react';
 import axios from 'axios';
 
@@ -125,7 +125,7 @@ export default function GestorPermisos({ isOpen, onClose, perfil = null }) {
                             Configurar Permisos
                         </h3>
                         <button type="button" disabled={saving} onClick={onClose} className="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-1.5 rounded-lg transition-colors">
-                            <XMarkIcon className="w-5 h-5" />
+                            <X className="w-5 h-5" />
                         </button>
                     </div>
                     <p className="text-sm text-gray-500 mt-1">
@@ -159,7 +159,7 @@ export default function GestorPermisos({ isOpen, onClose, perfil = null }) {
                                         >
                                             <div className="flex items-center gap-3 flex-1">
                                                 <div className="text-gray-400">
-                                                    {isExpanded ? <ChevronDownIcon className="w-4 h-4 stroke-2"/> : <ChevronRightIcon className="w-4 h-4 stroke-2"/>}
+                                                    {isExpanded ? <ChevronDown className="w-4 h-4 stroke-2"/> : <ChevronRight className="w-4 h-4 stroke-2"/>}
                                                 </div>
                                                 <span className="text-sm font-semibold text-gray-800">{mod.nombre}</span>
                                             </div>

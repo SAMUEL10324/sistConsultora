@@ -47,45 +47,46 @@ export default function TablaUsuarios({ usuarios, onViewDetails, onEdit, onToggl
                                 <td className="px-6 py-4 whitespace-nowrap">
                                     <div className="flex items-center">
                                         <div className="flex-shrink-0 h-10 w-10">
-                                            <img className="h-10 w-10 rounded-full object-cover border border-gray-100" src={usuario.avatar} alt="" />
+                                            <img className="h-10 w-10 rounded-full object-cover border border-gray-100" src={`https://ui-avatars.com/api/?name=${usuario.name}+${usuario.apellido}&background=random`} alt="" />
                                         </div>
                                         <div className="ml-4">
-                                            <div className="text-sm font-semibold text-gray-900">{usuario.nombre}</div>
-                                            <div className="text-xs text-gray-500">{usuario.codigo}</div>
+                                            <div className="text-sm font-semibold text-gray-900">{usuario.name} {usuario.apellido}</div>
+                                            <div className="text-xs text-gray-500">{usuario.matricula || `USR-${usuario.id.toString().padStart(3, '0')}`}</div>
                                         </div>
                                     </div>
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap">
                                     <div className="flex items-center text-sm text-gray-600 mb-1">
                                         <Mail className="h-3.5 w-3.5 mr-2 text-gray-400" />
-                                        {usuario.correo}
+                                        {usuario.email}
                                     </div>
                                     <div className="flex items-center text-xs text-gray-500">
                                         <Phone className="h-3.5 w-3.5 mr-2 text-gray-400" />
-                                        {usuario.telefono}
+                                        {usuario.telefono || 'Sin teléfono'}
                                     </div>
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap">
                                     <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200 shadow-sm">
-                                        {usuario.area}
+                                        {usuario.area ? usuario.area.nombre : 'Sin área'}
                                     </span>
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap">
                                     <div className="flex items-center text-sm text-gray-900">
                                         <MapPin className="h-4 w-4 mr-1.5 text-gray-400" />
-                                        {usuario.sede}
+                                        {usuario.sede ? usuario.sede.nombre : 'Sin sede'}
                                     </div>
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">
-                                    {usuario.perfil}
+                                    {usuario.perfiles && usuario.perfiles.length > 0 
+                                        ? usuario.perfiles.map(p => p.nombre).join(', ') 
+                                        : 'Sin perfil'}
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap">
                                     <div className="flex items-center">
                                         <span className={`h-2 w-2 rounded-full mr-2 ${
-                                            usuario.estado === 'Activo' ? 'bg-green-500' :
-                                            usuario.estado === 'Inactivo' ? 'bg-gray-400' : 'bg-yellow-400'
+                                            usuario.estado ? 'bg-green-500' : 'bg-gray-400'
                                         }`}></span>
-                                        <span className="text-sm text-gray-700">{usuario.estado}</span>
+                                        <span className="text-sm text-gray-700">{usuario.estado ? 'Activo' : 'Inactivo'}</span>
                                     </div>
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium relative">

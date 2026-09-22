@@ -144,13 +144,15 @@ class UserController extends Controller
     public function asignarPerfiles(Request $request, User $usuario)
     {
         $request->validate([
-            'perfiles_id'   => 'required|array',
+            'perfiles_id'   => 'nullable|array',
             'perfiles_id.*' => 'exists:perfiles,id'
         ]);
 
         $perfilesConEstado = [];
-        foreach($request->perfiles_id as $pid) {
-            $perfilesConEstado[$pid] = ['estado' => true];
+        if ($request->has('perfiles_id') && is_array($request->perfiles_id)) {
+            foreach($request->perfiles_id as $pid) {
+                $perfilesConEstado[$pid] = ['estado' => true];
+            }
         }
         $usuario->perfiles()->sync($perfilesConEstado);
 

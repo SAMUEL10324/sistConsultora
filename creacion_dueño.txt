@@ -1,0 +1,89 @@
+-- ============================================================
+-- SEJ CONSULTORA — Creación Completa de Usuario Titular/Dueño
+-- Motor: PostgreSQL
+-- Base de Datos: sistemaConsultora
+-- ============================================================
+
+-- ============================================================
+-- 1. CREAR PERFIL DUEÑO
+-- ============================================================
+INSERT INTO perfiles (nombre, descripcion, estado)
+VALUES (
+    'Dueño',
+    'Perfil principal del titular de la consultora con acceso total',
+    TRUE
+) ON CONFLICT DO NOTHING;
+
+-- ============================================================
+-- 2. CREAR MÓDULOS ESPECÍFICOS Y ASIGNAR FUNCIONALIDADES
+-- ============================================================
+-- Creamos los dos módulos solicitados
+INSERT INTO modulos (nombre, descripcion, estado) VALUES 
+('Perfiles y Permisos', 'Administración de roles, módulos y accesos del sistema', TRUE),
+('Gestión de Usuarios', 'Directorio y administración de especialistas', TRUE)
+ON CONFLICT DO NOTHING;
+
+-- Vinculamos las funcionalidades al módulo "Perfiles y Permisos"
+INSERT INTO modulo_funcionalidad (id_modulo, id_funcionalidad)
+SELECT m.id, f.id_funcionalidad
+FROM modulos m, funcionalidad f
+WHERE m.nombre = 'Perfiles y Permisos'
+AND f.codigo IN ('perfiles.perfiles', 'perfiles.modulos', 'perfiles.configurar_permisos', 'perfiles.asignar_modulos', 'perfiles.asignar_usuarios')
+ON CONFLICT DO NOTHING;
+
+-- Vinculamos las funcionalidades al módulo "Gestión de Usuarios"
+INSERT INTO modulo_funcionalidad (id_modulo, id_funcionalidad)
+SELECT m.id, f.id_funcionalidad
+FROM modulos m, funcionalidad f
+WHERE m.nombre = 'Gestión de Usuarios'
+AND f.codigo IN ('usuarios.usuarios')
+ON CONFLICT DO NOTHING;
+
+-- ============================================================
+-- 3. ASIGNAR MÓDULOS Y PERMISOS AL PERFIL DUEÑO
+-- ============================================================
+-- Cruzamos el perfil "Dueño" con TODOS los módulos existentes y 
+-- sus respectivos permisos, incluyendo los dos que acabamos de crear.
+INSERT INTO perfil_permiso (id_perfil, id_modulo, id_funcionalidad, id_permiso, habilitado)
+SELECT 
+    (SELECT id FROM perfiles WHERE nombre = 'Dueño'),
+    m.id,
+    f.id_funcionalidad,
+    p.id_permiso,
+    TRUE
+FROM modulos m
+JOIN modulo_funcionalidad mf ON mf.id_modulo = m.id
+JOIN funcionalidad f ON f.id_funcionalidad = mf.id_funcionalidad
+JOIN funcionalidad_permiso fp ON fp.id_funcionalidad = f.id_funcionalidad
+JOIN permiso p ON p.id_permiso = fp.id_permiso
+ON CONFLICT DO NOTHING;
+
+-- ============================================================
+-- 4. CREAR USUARIO DUEÑO
+-- ============================================================
+INSERT INTO users (
+    name,
+    apellido,
+    email,
+    password,
+    estado,
+    require_password_change
+)
+VALUES (
+    'Shamixto',
+    'Caceres',
+    'aridan045@gmail.com',
+    '$2y$12$rUabAvur9Xi/OAYxsEzpx.onIQWHvs5CN8PoBfdnMfERBe9EgLgPy',
+    TRUE,
+    FALSE
+) ON CONFLICT DO NOTHING;
+
+-- ============================================================
+-- 5. VINCULAR USUARIO AL PERFIL (Tabla Pivote)
+-- ============================================================
+INSERT INTO usuario_perfil (id_user, id_perfil, estado)
+SELECT 
+    (SELECT id FROM users WHERE email = 'aridan045@gmail.com'),
+    (SELECT id FROM perfiles WHERE nombre = 'Dueño'),
+    TRUE
+ON CONFLICT DO NOTHING;
