@@ -69,14 +69,22 @@ export default function ModalFormularioPerfil({ isOpen, onClose, perfil = null, 
         setOpenModules(prev => ({ ...prev, [moduleId]: !prev[moduleId] }));
     };
 
-    const handleCheckboxChange = (id_modulo, id_funcionalidad, id_permiso, isChecked) => {
+    const handleCheckboxChange = (id_modulo, id_funcionalidad, perm, isChecked) => {
         if (isChecked) {
-            setData('permisos', [...data.permisos, { id_modulo, id_funcionalidad, id_permiso }]);
+            setData('permisos', [...data.permisos, { id_modulo, id_funcionalidad, id_permiso: perm.id_permiso }]);
         } else {
-            setData('permisos', data.permisos.filter(p => 
-                !(String(p.id_funcionalidad) === String(id_funcionalidad) && 
-                  String(p.id_permiso) === String(id_permiso))
-            ));
+            // Si se destilda 'Ver', se quitan todos los permisos de esa funcionalidad
+            if (perm.nombre.toLowerCase() === 'ver') {
+                setData('permisos', data.permisos.filter(p => 
+                    String(p.id_funcionalidad) !== String(id_funcionalidad)
+                ));
+            } else {
+                // Si se destilda cualquier otro, solo se quita ese
+                setData('permisos', data.permisos.filter(p => 
+                    !(String(p.id_funcionalidad) === String(id_funcionalidad) && 
+                      String(p.id_permiso) === String(perm.id_permiso))
+                ));
+            }
         }
     };
 
@@ -173,7 +181,7 @@ export default function ModalFormularioPerfil({ isOpen, onClose, perfil = null, 
                                                                                 type="checkbox" 
                                                                                 className="peer appearance-none w-4 h-4 border border-gray-300 rounded focus:ring-0 checked:bg-white checked:border-gray-800 transition-colors cursor-pointer"
                                                                                 checked={isPermisoChecked(modulo.id, func.id_funcionalidad, perm.id_permiso)}
-                                                                                onChange={(e) => handleCheckboxChange(modulo.id, func.id_funcionalidad, perm.id_permiso, e.target.checked)}
+                                                                                onChange={(e) => handleCheckboxChange(modulo.id, func.id_funcionalidad, perm, e.target.checked)}
                                                                             />
                                                                             <svg className="absolute w-3 h-3 text-gray-800 pointer-events-none opacity-0 peer-checked:opacity-100" viewBox="0 0 14 14" fill="none">
                                                                                 <path d="M2.5 7.5L5.5 10.5L11.5 3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
