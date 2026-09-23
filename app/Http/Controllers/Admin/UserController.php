@@ -60,7 +60,7 @@ class UserController extends Controller
             'email'         => 'required|string|email|max:255|unique:users',
             'celular'       => 'nullable|string|max:50',
             'matricula'     => 'nullable|string|max:50',
-            'perfiles_id'   => 'required|array',
+            'perfiles_id'   => 'nullable|array',
             'perfiles_id.*' => 'exists:perfiles,id',
             'area_id'       => 'nullable|exists:areas,id',
             'sede_id'       => 'nullable|exists:sedes,id',
@@ -123,6 +123,8 @@ class UserController extends Controller
             'matricula'     => 'nullable|string|max:50',
             'area_id'       => 'nullable|exists:areas,id',
             'sede_id'       => 'nullable|exists:sedes,id',
+            'perfiles_id'   => 'nullable|array',
+            'perfiles_id.*' => 'exists:perfiles,id',
         ]);
 
         $usuario->update([
@@ -134,6 +136,16 @@ class UserController extends Controller
             'area_id'   => $request->area_id,
             'sede_id'   => $request->sede_id,
         ]);
+
+        if ($request->has('perfiles_id')) {
+            $perfilesConEstado = [];
+            foreach($request->perfiles_id as $pid) {
+                if (!empty($pid)) {
+                    $perfilesConEstado[$pid] = ['estado' => true];
+                }
+            }
+            $usuario->perfiles()->sync($perfilesConEstado);
+        }
 
         return redirect()->back()->with('success', 'Datos de usuario actualizados correctamente.');
     }

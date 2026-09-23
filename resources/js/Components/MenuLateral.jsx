@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { MAPA_DOMINIOS } from '../config/mapaModulos';
+import { User, Globe, LogOut, ChevronUp } from 'lucide-react';
 
 export default function MenuLateral({ user, userPermissions = [] }) {
     const { url } = usePage();
@@ -9,6 +10,20 @@ export default function MenuLateral({ user, userPermissions = [] }) {
     const hasPermission = (domain) => {
         return userPermissions.includes(`ver_${domain}`); 
     };
+
+    const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+    const userMenuRef = useRef(null);
+
+    // Cerrar menú si se hace click fuera
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
+                setIsUserMenuOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
 
     // Estructura lógica para el Sidebar (Agrupando dominios bajo secciones)
     const sidebarStructure = [
@@ -88,16 +103,66 @@ export default function MenuLateral({ user, userPermissions = [] }) {
             </nav>
 
             {/* Footer de Usuario */}
-            <div className="p-4 border-t border-slate-800 bg-slate-900/50">
-                <div className="flex items-center gap-3 mb-4">
-                    <div className="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center text-sm font-bold shadow-lg text-white">
+            <div className="p-4 border-t border-slate-800 bg-slate-900/50 relative" ref={userMenuRef}>
+                
+                {/* Menú Desplegable (Popover) */}
+                {isUserMenuOpen && (
+                    <div className="absolute bottom-full left-4 right-4 mb-2 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-50 animate-in fade-in slide-in-from-bottom-2 duration-200">
+                        <div className="px-4 py-3 border-b border-gray-100">
+                            <p className="text-sm font-semibold text-gray-900 truncate">
+                                {user?.email}
+                            </p>
+                        </div>
+                        <div className="py-1">
+                            <Link 
+                                href="/profile" 
+                                className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                                onClick={() => setIsUserMenuOpen(false)}
+                            >
+                                <User className="w-4 h-4 text-gray-500" />
+                                Mi cuenta
+                            </Link>
+                            <Link 
+                                href="/" 
+                                className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                                onClick={() => setIsUserMenuOpen(false)}
+                            >
+                                <Globe className="w-4 h-4 text-gray-500" />
+                                Ir al sitio
+                            </Link>
+                        </div>
+                        <div className="border-t border-gray-100 py-1">
+                            <Link 
+                                href={route('logout')} 
+                                method="post" 
+                                as="button" 
+                                className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors text-left"
+                            >
+                                <LogOut className="w-4 h-4" />
+                                Cerrar sesión
+                            </Link>
+                        </div>
+                    </div>
+                )}
+
+                {/* Botón de Perfil */}
+                <button 
+                    onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                    className="w-full flex items-center gap-3 p-2 -m-2 rounded-xl hover:bg-slate-800/80 transition-colors focus:outline-none"
+                >
+                    <div className="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center text-sm font-bold shadow-lg text-white shrink-0">
                         {user?.name?.charAt(0) || 'U'}
                     </div>
-                    <div className="flex-1 min-w-0">
+                    <div className="flex-1 min-w-0 text-left">
                         <p className="text-sm font-medium text-white truncate">{user?.name || 'Usuario'}</p>
-                        <p className="text-xs text-slate-400 truncate">{user?.email}</p>
+                        <p className="text-xs text-slate-400 truncate">
+                            {user?.perfiles?.length > 0 
+                                ? user.perfiles.map(p => p.nombre).join(', ') 
+                                : 'Sin perfil'}
+                        </p>
                     </div>
-                </div>
+                    <ChevronUp className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${isUserMenuOpen ? 'rotate-180' : ''}`} />
+                </button>
             </div>
         </aside>
     );

@@ -1,140 +1,180 @@
-import React from 'react';
-import { X, AlertCircle } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { X } from 'lucide-react';
+import { useForm } from '@inertiajs/react';
 
-export default function ModalFormularioUsuario({ isOpen, onClose, usuario }) {
+export default function ModalFormularioUsuario({ isOpen, onClose, usuario, sedes, areas, perfiles }) {
+    const isEditing = !!usuario;
+
+    const { data, setData, post, put, processing, errors, reset } = useForm({
+        name: '',
+        apellido: '',
+        email: '',
+        celular: '',
+        matricula: '',
+        perfiles_id: [],
+        area_id: '',
+        sede_id: ''
+    });
+
+    useEffect(() => {
+        if (isOpen) {
+            if (isEditing) {
+                setData({
+                    name: usuario.name || '',
+                    apellido: usuario.apellido || '',
+                    email: usuario.email || '',
+                    celular: usuario.telefono || '',
+                    matricula: usuario.matricula || '',
+                    perfiles_id: usuario.perfiles?.map(p => p.id) || [],
+                    area_id: usuario.area_id || '',
+                    sede_id: usuario.sede_id || ''
+                });
+            } else {
+                reset();
+            }
+        }
+    }, [isOpen, usuario]);
+
     if (!isOpen) return null;
 
-    const isEditing = !!usuario;
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        if (isEditing) {
+            put(route('admin.usuarios.editar', usuario.id), {
+                onSuccess: () => onClose(),
+            });
+        } else {
+            post(route('admin.usuarios.crear'), {
+                onSuccess: () => onClose(),
+            });
+        }
+    };
 
     return (
         <div className="fixed inset-0 z-50 overflow-y-auto">
             {/* Backdrop */}
-            <div className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity" onClick={onClose}></div>
+            <div className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity" onClick={onClose}></div>
 
             {/* Modal Panel */}
             <div className="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
-                <div className="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl border border-gray-100">
+                <div className="relative transform overflow-hidden rounded-xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl">
                     
                     {/* Header */}
-                    <div className="bg-white px-6 py-5 border-b border-gray-100 flex items-center justify-between">
-                        <div>
-                            <h3 className="text-xl font-bold leading-6 text-gray-900 tracking-tight">
-                                {isEditing ? 'Editar Usuario Interno' : 'Registrar Usuario Interno'}
-                            </h3>
-                            <p className="mt-1 text-sm text-gray-500">
-                                {isEditing ? 'Modifique los datos del especialista.' : 'Complete la información para dar de alta al nuevo especialista.'}
-                            </p>
-                        </div>
+                    <div className="bg-white px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                        <h3 className="text-lg font-bold text-gray-900 tracking-tight">
+                            {isEditing ? 'Editar usuario interno' : 'Nuevo usuario interno'}
+                        </h3>
                         <button
                             type="button"
-                            className="rounded-full bg-white p-1 text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none transition-colors"
+                            className="rounded-md bg-white border border-gray-200 p-1.5 text-gray-400 hover:text-gray-500 hover:bg-gray-50 focus:outline-none transition-colors shadow-sm"
                             onClick={onClose}
                         >
                             <span className="sr-only">Cerrar</span>
-                            <X className="h-5 w-5" aria-hidden="true" />
+                            <X className="h-4 w-4" aria-hidden="true" />
                         </button>
                     </div>
 
-                    {/* Body */}
-                    <div className="px-6 py-6">
-                        {!isEditing && (
-                            <div className="mb-6 rounded-lg bg-blue-50 p-4 border border-blue-100 shadow-sm">
-                                <div className="flex">
-                                    <div className="flex-shrink-0">
-                                        <AlertCircle className="h-5 w-5 text-blue-600" aria-hidden="true" />
+                    <form onSubmit={handleSubmit}>
+                        {/* Body */}
+                        <div className="px-6 py-6">
+                            
+                            <h4 className="text-[11px] font-bold text-gray-500 uppercase tracking-widest mb-5 border-b border-gray-100 pb-2">
+                                Datos Personales
+                            </h4>
+
+                            <div className="space-y-5">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    <div>
+                                        <label htmlFor="name" className="block text-[13px] font-bold leading-6 text-gray-700">Nombre *</label>
+                                        <input type="text" id="name" placeholder="Ej. Carlos" value={data.name} onChange={e => setData('name', e.target.value)} className={`mt-1 block w-full rounded-md border py-2 px-3 text-gray-900 shadow-sm focus:ring-1 sm:text-sm sm:leading-6 outline-none transition-shadow ${errors.name ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'}`} />
+                                        {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
                                     </div>
-                                    <div className="ml-3 flex-1 md:flex md:justify-between">
-                                        <p className="text-sm text-blue-800 font-medium">
-                                            Al registrar, el sistema generará y enviará una contraseña temporal al correo del especialista.
+                                    <div>
+                                        <label htmlFor="apellido" className="block text-[13px] font-bold leading-6 text-gray-700">Apellido *</label>
+                                        <input type="text" id="apellido" placeholder="Ej. Medina" value={data.apellido} onChange={e => setData('apellido', e.target.value)} className={`mt-1 block w-full rounded-md border py-2 px-3 text-gray-900 shadow-sm focus:ring-1 sm:text-sm sm:leading-6 outline-none transition-shadow ${errors.apellido ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'}`} />
+                                        {errors.apellido && <p className="mt-1 text-xs text-red-500">{errors.apellido}</p>}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label htmlFor="email" className="block text-[13px] font-bold leading-6 text-gray-700">Email *</label>
+                                    <input type="email" id="email" placeholder="carlos@barberbrizu.com" value={data.email} onChange={e => setData('email', e.target.value)} className={`mt-1 block w-full rounded-md border py-2 px-3 text-gray-900 shadow-sm focus:ring-1 sm:text-sm sm:leading-6 outline-none transition-shadow ${errors.email ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'}`} />
+                                    {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email}</p>}
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    <div>
+                                        <label htmlFor="celular" className="block text-[13px] font-bold leading-6 text-gray-700">Celular</label>
+                                        <input type="text" id="celular" placeholder="3704 123456" value={data.celular} onChange={e => setData('celular', e.target.value)} className={`mt-1 block w-full rounded-md border py-2 px-3 text-gray-900 shadow-sm focus:ring-1 sm:text-sm sm:leading-6 outline-none transition-shadow ${errors.celular ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'}`} />
+                                        {errors.celular ? (
+                                            <p className="mt-1 text-xs text-red-500">{errors.celular}</p>
+                                        ) : (
+                                            <p className="mt-1.5 text-xs text-gray-500">Sin el 0, el 15 ni el +549. Ej: 3704123456</p>
+                                        )}
+                                    </div>
+                                    <div>
+                                        <label htmlFor="matricula" className="block text-[13px] font-bold leading-6 text-gray-700">Matrícula</label>
+                                        <input type="text" id="matricula" placeholder="Ej. 12345 (Opcional)" value={data.matricula} onChange={e => setData('matricula', e.target.value)} className={`mt-1 block w-full rounded-md border py-2 px-3 text-gray-900 shadow-sm focus:ring-1 sm:text-sm sm:leading-6 outline-none transition-shadow ${errors.matricula ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'}`} />
+                                        {errors.matricula && <p className="mt-1 text-xs text-red-500">{errors.matricula}</p>}
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    <div>
+                                        <label htmlFor="area_id" className="block text-[13px] font-bold leading-6 text-gray-700">Área</label>
+                                        <select id="area_id" value={data.area_id} onChange={e => setData('area_id', e.target.value)} className={`mt-1 block w-full rounded-md border py-2 px-3 text-gray-900 shadow-sm focus:ring-1 sm:text-sm sm:leading-6 outline-none cursor-pointer ${errors.area_id ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'}`}>
+                                            <option value="">Seleccionar Área</option>
+                                            {areas.map(area => (
+                                                <option key={area.id} value={area.id}>{area.nombre}</option>
+                                            ))}
+                                        </select>
+                                        {errors.area_id && <p className="mt-1 text-xs text-red-500">{errors.area_id}</p>}
+                                    </div>
+                                    <div>
+                                        <label htmlFor="sede_id" className="block text-[13px] font-bold leading-6 text-gray-700">Sede</label>
+                                        <select id="sede_id" value={data.sede_id} onChange={e => setData('sede_id', e.target.value)} className={`mt-1 block w-full rounded-md border py-2 px-3 text-gray-900 shadow-sm focus:ring-1 sm:text-sm sm:leading-6 outline-none cursor-pointer ${errors.sede_id ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'}`}>
+                                            <option value="">Seleccionar Sede</option>
+                                            {sedes.map(sede => (
+                                                <option key={sede.id} value={sede.id}>{sede.nombre}</option>
+                                            ))}
+                                        </select>
+                                        {errors.sede_id && <p className="mt-1 text-xs text-red-500">{errors.sede_id}</p>}
+                                    </div>
+                                </div>
+
+                                {!isEditing && (
+                                    <div className="pt-2">
+                                        <label className="block text-[13px] font-bold leading-6 text-gray-700">Contraseña temporal *</label>
+                                        <div className="mt-1 block w-full rounded-md border border-gray-200 bg-gray-50 py-2 px-3 text-gray-500 sm:text-sm sm:leading-6">
+                                            Generada automáticamente por el sistema
+                                        </div>
+                                        <p className="mt-2 text-[13px] text-gray-500 leading-relaxed">
+                                            La contraseña temporal será enviada al correo del usuario cuando el sistema de correo esté configurado. El usuario deberá cambiarla en su primer inicio de sesión.
                                         </p>
                                     </div>
-                                </div>
+                                )}
                             </div>
-                        )}
+                        </div>
 
-                        <form className="space-y-5">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                <div>
-                                    <label htmlFor="nombre" className="block text-sm font-semibold leading-6 text-gray-700">Nombre</label>
-                                    <input type="text" id="nombre" defaultValue={usuario?.nombre.split(' ')[0]} className="mt-1 block w-full rounded-lg border border-gray-300 py-2 px-3 text-gray-900 shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 sm:text-sm sm:leading-6 outline-none transition-shadow" />
-                                </div>
-                                <div>
-                                    <label htmlFor="apellido" className="block text-sm font-semibold leading-6 text-gray-700">Apellido</label>
-                                    <input type="text" id="apellido" defaultValue={usuario?.nombre.split(' ')[1]} className="mt-1 block w-full rounded-lg border border-gray-300 py-2 px-3 text-gray-900 shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 sm:text-sm sm:leading-6 outline-none transition-shadow" />
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                <div>
-                                    <label htmlFor="celular" className="block text-sm font-semibold leading-6 text-gray-700">Celular</label>
-                                    <input type="text" id="celular" defaultValue={usuario?.telefono} className="mt-1 block w-full rounded-lg border border-gray-300 py-2 px-3 text-gray-900 shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 sm:text-sm sm:leading-6 outline-none transition-shadow" />
-                                </div>
-                                <div>
-                                    <label htmlFor="matricula" className="block text-sm font-semibold leading-6 text-gray-700">Matrícula (Opcional)</label>
-                                    <input type="text" id="matricula" className="mt-1 block w-full rounded-lg border border-gray-300 py-2 px-3 text-gray-900 shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 sm:text-sm sm:leading-6 outline-none transition-shadow" />
-                                </div>
-                            </div>
-
-                            <div>
-                                <label htmlFor="correo" className="block text-sm font-semibold leading-6 text-gray-700">Correo Electrónico</label>
-                                <input type="email" id="correo" defaultValue={usuario?.correo} className="mt-1 block w-full rounded-lg border border-gray-300 py-2 px-3 text-gray-900 shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 sm:text-sm sm:leading-6 outline-none transition-shadow" />
-                            </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 border-t border-gray-100 pt-6 mt-2">
-                                <div>
-                                    <label htmlFor="perfil" className="block text-sm font-semibold leading-6 text-gray-700">Perfil</label>
-                                    <select id="perfil" defaultValue={usuario?.perfil} className="mt-1 block w-full rounded-lg border border-gray-300 py-2 px-3 text-gray-900 shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 sm:text-sm sm:leading-6 outline-none cursor-pointer">
-                                        <option value="">Seleccionar Perfil</option>
-                                        <option>Administrador</option>
-                                        <option>Supervisor Técnico</option>
-                                        <option>Consultor Senior</option>
-                                        <option>Analista de Datos</option>
-                                        <option>Auditor Externo</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label htmlFor="area" className="block text-sm font-semibold leading-6 text-gray-700">Área</label>
-                                    <select id="area" defaultValue={usuario?.area} className="mt-1 block w-full rounded-lg border border-gray-300 py-2 px-3 text-gray-900 shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 sm:text-sm sm:leading-6 outline-none cursor-pointer">
-                                        <option value="">Seleccionar Área</option>
-                                        <option>Recursos Humanos</option>
-                                        <option>Ingeniería Civil</option>
-                                        <option>Impacto Ambiental</option>
-                                        <option>Geotecnia</option>
-                                        <option>Legal & Técnica</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label htmlFor="sede" className="block text-sm font-semibold leading-6 text-gray-700">Sede</label>
-                                    <select id="sede" defaultValue={usuario?.sede} className="mt-1 block w-full rounded-lg border border-gray-300 py-2 px-3 text-gray-900 shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 sm:text-sm sm:leading-6 outline-none cursor-pointer">
-                                        <option value="">Seleccionar Sede</option>
-                                        <option>Buenos Aires</option>
-                                        <option>Córdoba</option>
-                                        <option>Santa Fe</option>
-                                        <option>Mendoza</option>
-                                        <option>Tucumán</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-
-                    {/* Footer */}
-                    <div className="bg-gray-50 px-6 py-4 flex items-center justify-end gap-3 border-t border-gray-100 rounded-b-2xl">
-                        <button
-                            type="button"
-                            className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm border border-gray-300 hover:bg-gray-50 transition-colors"
-                            onClick={onClose}
-                        >
-                            Cancelar
-                        </button>
-                        <button
-                            type="button"
-                            className="rounded-lg bg-[#0056b3] px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 transition-colors"
-                            onClick={onClose}
-                        >
-                            {isEditing ? 'Guardar Cambios' : 'Registrar Usuario'}
-                        </button>
-                    </div>
+                        {/* Footer */}
+                        <div className="bg-gray-50/50 px-6 py-4 flex items-center justify-end gap-3 border-t border-gray-100 rounded-b-xl">
+                            <button
+                                type="button"
+                                className="rounded-lg bg-white px-5 py-2 text-[13px] font-bold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition-colors"
+                                onClick={onClose}
+                                disabled={processing}
+                            >
+                                Cancelar
+                            </button>
+                            <button
+                                type="submit"
+                                className="rounded-lg bg-[#f5b025] px-5 py-2 text-[13px] font-bold text-gray-900 shadow-sm hover:bg-[#dca021] transition-colors disabled:opacity-50"
+                                disabled={processing}
+                            >
+                                {isEditing ? 'Guardar cambios' : 'Crear usuario'}
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>

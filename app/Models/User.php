@@ -18,7 +18,7 @@ class User extends Authenticatable
         'apellido',
         'email',
         'password',
-        'celular',
+        'telefono',
         'matricula',
         'estado',
         'require_password_change',

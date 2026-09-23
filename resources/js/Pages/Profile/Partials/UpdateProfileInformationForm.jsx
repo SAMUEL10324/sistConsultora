@@ -4,6 +4,7 @@ import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
 import { Transition } from '@headlessui/react';
 import { Link, useForm, usePage } from '@inertiajs/react';
+import { User, Mail, Phone, IdCard, Save } from 'lucide-react';
 
 export default function UpdateProfileInformation({
     mustVerifyEmail,
@@ -14,8 +15,10 @@ export default function UpdateProfileInformation({
 
     const { data, setData, patch, errors, processing, recentlySuccessful } =
         useForm({
-            name: user.name,
-            email: user.email,
+            name: user.name || '',
+            email: user.email || '',
+            telefono: user.telefono || '',
+            matricula: user.matricula || '',
         });
 
     const submit = (e) => {
@@ -26,47 +29,97 @@ export default function UpdateProfileInformation({
 
     return (
         <section className={className}>
-            <header>
-                <h2 className="text-lg font-medium text-gray-900">
-                    Profile Information
-                </h2>
-
-                <p className="mt-1 text-sm text-gray-600">
-                    Update your account's profile information and email address.
-                </p>
+            <header className="flex items-start gap-4">
+                <div className="flex-shrink-0 p-3 bg-blue-50 text-blue-600 rounded-lg">
+                    <User size={24} />
+                </div>
+                <div>
+                    <h2 className="text-lg font-medium text-gray-900">
+                        Información del perfil
+                    </h2>
+                    <p className="mt-1 text-sm text-gray-500">
+                        Actualice la información de su cuenta y dirección de correo electrónico institucional.
+                    </p>
+                </div>
             </header>
 
-            <form onSubmit={submit} className="mt-6 space-y-6">
-                <div>
-                    <InputLabel htmlFor="name" value="Name" />
+            <form onSubmit={submit} className="mt-8 space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Nombre */}
+                    <div>
+                        <InputLabel htmlFor="name" value="NOMBRE COMPLETO" className="text-xs font-semibold text-gray-600 uppercase mb-2" />
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <User className="h-5 w-5 text-gray-400" />
+                            </div>
+                            <TextInput
+                                id="name"
+                                className="pl-10 block w-full border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                value={data.name}
+                                onChange={(e) => setData('name', e.target.value)}
+                                required
+                                autoComplete="name"
+                            />
+                        </div>
+                        <InputError className="mt-2" message={errors.name} />
+                    </div>
 
-                    <TextInput
-                        id="name"
-                        className="mt-1 block w-full"
-                        value={data.name}
-                        onChange={(e) => setData('name', e.target.value)}
-                        required
-                        isFocused
-                        autoComplete="name"
-                    />
+                    {/* Correo Electrónico */}
+                    <div>
+                        <InputLabel htmlFor="email" value="CORREO ELECTRÓNICO" className="text-xs font-semibold text-gray-600 uppercase mb-2" />
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <Mail className="h-5 w-5 text-gray-400" />
+                            </div>
+                            <TextInput
+                                id="email"
+                                type="email"
+                                className="pl-10 block w-full border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                value={data.email}
+                                onChange={(e) => setData('email', e.target.value)}
+                                required
+                                autoComplete="username"
+                            />
+                        </div>
+                        <InputError className="mt-2" message={errors.email} />
+                    </div>
 
-                    <InputError className="mt-2" message={errors.name} />
-                </div>
+                    {/* Teléfono / Celular */}
+                    <div>
+                        <InputLabel htmlFor="telefono" value="TELÉFONO / CELULAR" className="text-xs font-semibold text-gray-600 uppercase mb-2" />
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <Phone className="h-5 w-5 text-gray-400" />
+                            </div>
+                            <TextInput
+                                id="telefono"
+                                className="pl-10 block w-full border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                value={data.telefono}
+                                onChange={(e) => setData('telefono', e.target.value)}
+                                placeholder="+54 11 4567-8901"
+                            />
+                        </div>
+                        <InputError className="mt-2" message={errors.telefono} />
+                    </div>
 
-                <div>
-                    <InputLabel htmlFor="email" value="Email" />
-
-                    <TextInput
-                        id="email"
-                        type="email"
-                        className="mt-1 block w-full"
-                        value={data.email}
-                        onChange={(e) => setData('email', e.target.value)}
-                        required
-                        autoComplete="username"
-                    />
-
-                    <InputError className="mt-2" message={errors.email} />
+                    {/* Matrícula Profesional */}
+                    <div>
+                        <InputLabel htmlFor="matricula" value="MATRÍCULA PROFESIONAL" className="text-xs font-semibold text-gray-600 uppercase mb-2" />
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <IdCard className="h-5 w-5 text-gray-400" />
+                            </div>
+                            <TextInput
+                                id="matricula"
+                                className="pl-10 block w-full border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                value={data.matricula}
+                                onChange={(e) => setData('matricula', e.target.value)}
+                                placeholder="MP-99281-B"
+                            />
+                        </div>
+                        <p className="mt-1 text-[10px] text-gray-400 uppercase tracking-wider">Dato requerido para la firma de reportes técnicos</p>
+                        <InputError className="mt-2" message={errors.matricula} />
+                    </div>
                 </div>
 
                 {mustVerifyEmail && user.email_verified_at === null && (
@@ -77,7 +130,7 @@ export default function UpdateProfileInformation({
                                 href={route('verification.send')}
                                 method="post"
                                 as="button"
-                                className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                                className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                             >
                                 Click here to re-send the verification email.
                             </Link>
@@ -92,20 +145,26 @@ export default function UpdateProfileInformation({
                     </div>
                 )}
 
-                <div className="flex items-center gap-4">
-                    <PrimaryButton disabled={processing}>Save</PrimaryButton>
-
+                <div className="flex items-center justify-end gap-4 mt-8">
                     <Transition
                         show={recentlySuccessful}
-                        enter="transition ease-in-out"
+                        enter="transition ease-in-out duration-300"
                         enterFrom="opacity-0"
-                        leave="transition ease-in-out"
+                        leave="transition ease-in-out duration-300"
                         leaveTo="opacity-0"
                     >
                         <p className="text-sm text-gray-600">
-                            Saved.
+                            Guardado.
                         </p>
                     </Transition>
+                    
+                    <button
+                        disabled={processing}
+                        className="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 focus:bg-blue-700 active:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                    >
+                        <Save className="h-4 w-4 mr-2" />
+                        Guardar cambios
+                    </button>
                 </div>
             </form>
         </section>

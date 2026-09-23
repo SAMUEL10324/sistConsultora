@@ -20,7 +20,7 @@ class PerfilController extends Controller
         
         $modulos = \App\Models\Modulo::with(['funcionalidades.permisos'])->orderBy('id', 'asc')->get();
         $usuarios = \App\Models\User::with('perfiles')->orderBy('id', 'desc')->get();
-        $todasFuncionalidades = \App\Models\Funcionalidad::all();
+        $todasFuncionalidades = \App\Models\Funcionalidad::all()->unique('nombre')->values();
 
         return Inertia::render('Dashboard/Perfiles/Index', [
             'perfiles' => $perfiles,

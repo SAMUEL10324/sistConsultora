@@ -7,6 +7,8 @@ export default function ModalDinamico({ type, onClose, item = null, profiles = [
     const isAssign = type === 'assign';
     const isEdit = !!item;
 
+    const [searchTerm, setSearchTerm] = useState('');
+
     const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm(
         isAssign 
             ? { perfiles_id: [] }
@@ -213,13 +215,20 @@ export default function ModalDinamico({ type, onClose, item = null, profiles = [
                         <div className="mb-4">
                             <input 
                                 type="text"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
                                 className="w-full border-gray-200 rounded-xl shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm px-4 py-3 transition-colors"
                                 placeholder="Buscar funcionalidad..." 
                             />
                         </div>
 
                         <div className="space-y-3 pr-2">
-                            {funcionalidades.map((item, index) => {
+                            {funcionalidades
+                                .filter(item => 
+                                    item.nombre.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                                    (item.descripcion && item.descripcion.toLowerCase().includes(searchTerm.toLowerCase()))
+                                )
+                                .map((item, index) => {
                                 const isChecked = data.funcionalidades_id.includes(item.id_funcionalidad);
                                 return (
                                     <label 

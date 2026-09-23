@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import DashboardLayout from '@/Layouts/DashboardLayout';
-import { Head, usePage } from '@inertiajs/react';
+import { Head, usePage, router } from '@inertiajs/react';
 import { Home, ChevronRight } from 'lucide-react';
 import BarraFiltros from './Components/BarraFiltros';
 import TablaUsuarios from './Components/TablaUsuarios';
@@ -31,8 +31,11 @@ export default function Index({ auth }) {
     };
 
     const handleToggleStatus = (usuario) => {
-        // En una implementación real, se llamaría a la API
-        alert(`Cambiar estado de ${usuario.nombre}`);
+        if (confirm(`¿Está seguro de cambiar el estado de ${usuario.name}?`)) {
+            router.patch(route('admin.usuarios.cambiar_estado', usuario.id), {}, {
+                preserveScroll: true
+            });
+        }
     };
 
     return (
@@ -53,16 +56,16 @@ export default function Index({ auth }) {
                         onClick={handleCreate}
                         className="mt-5 md:mt-0 flex items-center justify-center rounded-lg bg-[#0056b3] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 transition-all hover:-translate-y-0.5"
                     >
-                        + Registrar Usuario Interno
+                        + Nuevo usuario
                     </button>
                 </div>
 
                 {/* Contenido Principal */}
                 <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                    <BarraFiltros />
+                    <BarraFiltros filters={filters} sedes={sedes} areas={areas} />
                     
                     <TablaUsuarios 
-                        usuarios={usuarios.data}
+                        usuarios={usuarios}
                         onViewDetails={handleViewDetails}
                         onEdit={handleEdit}
                         onToggleStatus={handleToggleStatus}

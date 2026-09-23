@@ -1,48 +1,25 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { MoreHorizontal, MapPin, Mail, Phone, ChevronLeft, ChevronRight } from 'lucide-react';
+import React from 'react';
+import { MapPin, Mail, Phone, ChevronLeft, ChevronRight, Eye, Edit, Ban, CheckCircle } from 'lucide-react';
+import { Link } from '@inertiajs/react';
 
 export default function TablaUsuarios({ usuarios, onViewDetails, onEdit, onToggleStatus }) {
-    const [openMenuId, setOpenMenuId] = useState(null);
-    const menuRef = useRef(null);
-
-    const toggleMenu = (id) => {
-        if (openMenuId === id) {
-            setOpenMenuId(null);
-        } else {
-            setOpenMenuId(id);
-        }
-    };
-
-    // Close menu when clicking outside
-    useEffect(() => {
-        function handleClickOutside(event) {
-            if (menuRef.current && !menuRef.current.contains(event.target)) {
-                setOpenMenuId(null);
-            }
-        }
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-        };
-    }, [menuRef]);
-
     return (
-        <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-visible">
-            <div className="overflow-x-auto overflow-y-visible">
-                <table className="min-w-full divide-y divide-gray-200">
+        <div className="border border-gray-200 rounded-xl bg-white shadow-sm overflow-hidden flex flex-col">
+            <div className="table-wrap flex-1">
+                <table className="data-table">
                     <thead className="bg-gray-50/80">
                         <tr>
-                            <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">USUARIO</th>
-                            <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">CONTACTO</th>
-                            <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">ÁREA TÉCNICA</th>
-                            <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">SEDE</th>
-                            <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">PERFIL</th>
-                            <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">ESTADO</th>
-                            <th className="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider"></th>
+                            <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">USUARIO</th>
+                            <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">CONTACTO</th>
+                            <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">ÁREA TÉCNICA</th>
+                            <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">SEDE</th>
+                            <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">PERFIL</th>
+                            <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">ESTADO</th>
+                            <th className="px-6 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider">ACCIONES</th>
                         </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-100">
-                        {usuarios.map((usuario) => (
+                        {usuarios.data && usuarios.data.map((usuario) => (
                             <tr key={usuario.id} className="hover:bg-gray-50/50 transition-colors">
                                 <td className="px-6 py-4 whitespace-nowrap">
                                     <div className="flex items-center">
@@ -89,67 +66,88 @@ export default function TablaUsuarios({ usuarios, onViewDetails, onEdit, onToggl
                                         <span className="text-sm text-gray-700">{usuario.estado ? 'Activo' : 'Inactivo'}</span>
                                     </div>
                                 </td>
-                                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium relative">
-                                    <button 
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            toggleMenu(usuario.id);
-                                        }}
-                                        className="text-gray-400 hover:text-gray-600 focus:outline-none p-1.5 rounded-md hover:bg-gray-100 transition-colors"
-                                    >
-                                        <MoreHorizontal className="h-5 w-5" />
-                                    </button>
-                                    
-                                    {openMenuId === usuario.id && (
-                                        <div ref={menuRef} className="absolute right-8 top-10 mt-1 w-48 bg-white rounded-md shadow-lg border border-gray-100 z-50 py-1 text-left">
-                                            <button
-                                                onClick={() => { onViewDetails(usuario); setOpenMenuId(null); }}
-                                                className="block w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 text-left transition-colors"
-                                            >
-                                                Ver Detalle
-                                            </button>
-                                            <button
-                                                onClick={() => { onEdit(usuario); setOpenMenuId(null); }}
-                                                className="block w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 text-left transition-colors"
-                                            >
-                                                Editar
-                                            </button>
-                                            <button
-                                                onClick={() => { onToggleStatus(usuario); setOpenMenuId(null); }}
-                                                className="block w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 text-left transition-colors"
-                                            >
-                                                Cambiar Estado
-                                            </button>
-                                        </div>
-                                    )}
+                                <td className="px-6 py-4 whitespace-nowrap text-center">
+                                    <div className="flex items-center justify-center gap-2">
+                                        <button
+                                            onClick={() => onViewDetails(usuario)}
+                                            className="p-1.5 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-50 transition-colors focus:outline-none"
+                                            title="Ver detalle"
+                                        >
+                                            <Eye className="w-4 h-4" />
+                                        </button>
+                                        <button
+                                            onClick={() => onEdit(usuario)}
+                                            className="p-1.5 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-50 transition-colors focus:outline-none"
+                                            title="Editar usuario"
+                                        >
+                                            <Edit className="w-4 h-4" />
+                                        </button>
+                                        <button
+                                            onClick={() => onToggleStatus(usuario)}
+                                            className={`p-1.5 border border-gray-200 rounded-lg transition-colors focus:outline-none ${usuario.estado ? 'text-red-500 hover:bg-red-50' : 'text-green-500 hover:bg-green-50'}`}
+                                            title={usuario.estado ? "Deshabilitar usuario" : "Activar usuario"}
+                                        >
+                                            {usuario.estado ? <Ban className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         ))}
+                        {(!usuarios.data || usuarios.data.length === 0) && (
+                            <tr>
+                                <td colSpan="7" className="px-6 py-8 text-center text-gray-500 text-sm">
+                                    No se encontraron usuarios que coincidan con la búsqueda.
+                                </td>
+                            </tr>
+                        )}
                     </tbody>
                 </table>
             </div>
             
-            {/* Paginación */}
-            <div className="px-6 py-4 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between bg-gray-50/50 gap-4">
+            {/* Paginación Dinámica */}
+            <div className="px-6 py-4 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between bg-gray-50/50 gap-4 mt-auto">
                 <div className="text-sm text-gray-600">
-                    Mostrando <span className="font-semibold text-gray-900">5</span> de <span className="font-semibold text-gray-900">5</span> usuarios
+                    Mostrando <span className="font-semibold text-gray-900">{usuarios.from || 0}</span> a <span className="font-semibold text-gray-900">{usuarios.to || 0}</span> de <span className="font-semibold text-gray-900">{usuarios.total || 0}</span> usuarios
                 </div>
                 <div className="flex items-center space-x-1">
-                    <button className="p-1 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-200 transition-colors disabled:opacity-50">
-                        <ChevronLeft className="h-5 w-5" />
-                    </button>
-                    <button className="px-3 py-1 rounded-md text-sm font-semibold bg-yellow-500 text-white shadow-sm transition-transform hover:scale-105">
-                        1
-                    </button>
-                    <button className="px-3 py-1 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-200 transition-colors">
-                        2
-                    </button>
-                    <button className="px-3 py-1 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-200 transition-colors">
-                        3
-                    </button>
-                    <button className="p-1 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-200 transition-colors disabled:opacity-50">
-                        <ChevronRight className="h-5 w-5" />
-                    </button>
+                    {usuarios.links && usuarios.links.map((link, index) => {
+                        if (index === 0) {
+                            return (
+                                <Link 
+                                    key={index} 
+                                    href={link.url || '#'} 
+                                    preserveScroll 
+                                    className={`p-1 rounded-md transition-colors flex items-center justify-center ${link.url ? 'text-gray-500 hover:text-gray-700 hover:bg-gray-200' : 'text-gray-300 cursor-not-allowed pointer-events-none'}`}
+                                >
+                                    <ChevronLeft className="h-5 w-5" />
+                                </Link>
+                            );
+                        }
+                        
+                        if (index === usuarios.links.length - 1) {
+                            return (
+                                <Link 
+                                    key={index} 
+                                    href={link.url || '#'} 
+                                    preserveScroll 
+                                    className={`p-1 rounded-md transition-colors flex items-center justify-center ${link.url ? 'text-gray-500 hover:text-gray-700 hover:bg-gray-200' : 'text-gray-300 cursor-not-allowed pointer-events-none'}`}
+                                >
+                                    <ChevronRight className="h-5 w-5" />
+                                </Link>
+                            );
+                        }
+                        
+                        return (
+                            <Link 
+                                key={index} 
+                                href={link.url || '#'} 
+                                preserveScroll 
+                                className={`px-3 py-1 rounded-md text-sm transition-colors ${link.active ? 'font-semibold bg-yellow-500 text-white shadow-sm hover:scale-105 transition-transform' : 'font-medium text-gray-600 hover:bg-gray-200'} ${!link.url ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''}`}
+                            >
+                                {link.label}
+                            </Link>
+                        );
+                    })}
                 </div>
             </div>
         </div>
