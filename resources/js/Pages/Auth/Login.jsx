@@ -1,10 +1,8 @@
-import Checkbox from '@/Components/Checkbox';
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
-import GuestLayout from '@/Layouts/GuestLayout';
+import { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
+import AuthSplitLayout from '@/Layouts/AuthSplitLayout';
+import InputError from '@/Components/InputError';
+import { ArrowRight } from 'lucide-react';
 
 export default function Login({ status, canResetPassword }) {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -12,6 +10,8 @@ export default function Login({ status, canResetPassword }) {
         password: '',
         remember: false,
     });
+
+    const [showPassword, setShowPassword] = useState(false);
 
     const submit = (e) => {
         e.preventDefault();
@@ -22,79 +22,151 @@ export default function Login({ status, canResetPassword }) {
     };
 
     return (
-        <GuestLayout>
-            <Head title="Log in" />
+        <AuthSplitLayout>
+            <Head title="Ingresar - SEJ Consultora" />
 
+            {/* Encabezado del Formulario */}
+            <div className="mb-8">
+                <div className="lg:hidden inline-flex items-center gap-2 mb-4">
+                    <div className="w-6 h-6 rounded-full border border-[#C9A144]/60 flex items-center justify-center">
+                        <span className="w-2 h-2 rounded-full bg-[#C9A144] shadow-[0_0_6px_#C9A144]" />
+                    </div>
+                    <span className="text-xs font-bold tracking-[0.2em] uppercase text-[#C9A144]">
+                        SEJ Consultora
+                    </span>
+                </div>
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0A2342] tracking-tight leading-tight">
+                    Ingresá a SEJ<br />
+                    Consultora
+                </h2>
+                <p className="mt-2.5 text-sm text-gray-500 font-normal">
+                    Continuá exactamente donde lo dejaste.
+                </p>
+            </div>
+
+            {/* Mensaje de Estado de Sesión (ej. recuperación de contraseña exitosa) */}
             {status && (
-                <div className="mb-4 text-sm font-medium text-green-600">
+                <div className="mb-6 rounded-lg bg-emerald-50 border border-emerald-200 p-4 text-sm font-medium text-emerald-700">
                     {status}
                 </div>
             )}
 
-            <form onSubmit={submit}>
+            {/* Formulario de Login */}
+            <form onSubmit={submit} className="space-y-5">
+                {/* Campo: Correo Electrónico */}
                 <div>
-                    <InputLabel htmlFor="email" value="Email" />
+                    <label
+                        htmlFor="email"
+                        className="block text-sm font-semibold text-gray-700 mb-1.5"
+                    >
+                        Correo electrónico
+                    </label>
 
-                    <TextInput
+                    <input
                         id="email"
                         type="email"
                         name="email"
                         value={data.email}
-                        className="mt-1 block w-full"
+                        placeholder="tu@correo.com"
+                        className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0A2342] focus:ring-2 focus:ring-[#0A2342]/10 transition-all outline-none bg-white"
                         autoComplete="username"
-                        isFocused={true}
+                        autoFocus
                         onChange={(e) => setData('email', e.target.value)}
+                        required
                     />
 
-                    <InputError message={errors.email} className="mt-2" />
+                    <InputError message={errors.email} className="mt-1.5" />
                 </div>
 
-                <div className="mt-4">
-                    <InputLabel htmlFor="password" value="Password" />
+                {/* Campo: Contraseña con Toggle SHOW / HIDE */}
+                <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                        <label
+                            htmlFor="password"
+                            className="text-sm font-semibold text-gray-700"
+                        >
+                            Contraseña
+                        </label>
 
-                    <TextInput
-                        id="password"
-                        type="password"
-                        name="password"
-                        value={data.password}
-                        className="mt-1 block w-full"
-                        autoComplete="current-password"
-                        onChange={(e) => setData('password', e.target.value)}
-                    />
+                        {canResetPassword && (
+                            <Link
+                                href={route('password.request')}
+                                className="text-xs font-semibold text-[#C9A144] hover:text-[#B5903D] transition-colors"
+                            >
+                                ¿Olvidaste tu contraseña?
+                            </Link>
+                        )}
+                    </div>
 
-                    <InputError message={errors.password} className="mt-2" />
+                    <div className="relative">
+                        <input
+                            id="password"
+                            type={showPassword ? 'text' : 'password'}
+                            name="password"
+                            value={data.password}
+                            placeholder="Ingresá tu contraseña"
+                            className="w-full rounded-lg border border-gray-200 px-4 py-3 pr-16 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0A2342] focus:ring-2 focus:ring-[#0A2342]/10 transition-all outline-none bg-white"
+                            autoComplete="current-password"
+                            onChange={(e) => setData('password', e.target.value)}
+                            required
+                        />
+
+                        <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400 hover:text-gray-700 tracking-wider px-2 py-1 select-none transition-colors"
+                            tabIndex={-1}
+                        >
+                            {showPassword ? 'HIDE' : 'SHOW'}
+                        </button>
+                    </div>
+
+                    <InputError message={errors.password} className="mt-1.5" />
                 </div>
 
-                <div className="mt-4 block">
-                    <label className="flex items-center">
-                        <Checkbox
+                {/* Checkbox: Mantener mi sesión iniciada */}
+                <div className="pt-1">
+                    <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                        <input
+                            type="checkbox"
                             name="remember"
                             checked={data.remember}
-                            onChange={(e) =>
-                                setData('remember', e.target.checked)
-                            }
+                            onChange={(e) => setData('remember', e.target.checked)}
+                            className="w-4 h-4 rounded border-gray-300 text-[#C9A144] focus:ring-[#C9A144] focus:ring-offset-0 transition-colors cursor-pointer"
                         />
-                        <span className="ms-2 text-sm text-gray-600">
-                            Remember me
+                        <span className="text-sm text-gray-600 font-normal">
+                            Mantener mi sesión iniciada
                         </span>
                     </label>
                 </div>
 
-                <div className="mt-4 flex items-center justify-end">
-                    {canResetPassword && (
-                        <Link
-                            href={route('password.request')}
-                            className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                        >
-                            Forgot your password?
-                        </Link>
+                {/* Botón Principal: Ingresar */}
+                <button
+                    type="submit"
+                    disabled={processing}
+                    className="w-full mt-6 bg-[#0A2342] hover:bg-[#071930] text-white py-3.5 px-6 rounded-lg font-semibold text-sm flex items-center justify-center gap-2.5 shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                >
+                    {processing ? (
+                        <span>Ingresando...</span>
+                    ) : (
+                        <>
+                            <span>Ingresar</span>
+                            <ArrowRight className="w-4 h-4 stroke-[2.2]" />
+                        </>
                     )}
-
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Log in
-                    </PrimaryButton>
-                </div>
+                </button>
             </form>
-        </GuestLayout>
+
+            {/* Enlace Inferior: ¿Todavía no tenés una cuenta? Crear una cuenta */}
+            <div className="mt-8 text-center text-sm text-gray-600">
+                ¿Todavía no tenés una cuenta?{' '}
+                <Link
+                    href={route('register')}
+                    className="font-bold text-[#C9A144] hover:text-[#B5903D] hover:underline transition-colors"
+                >
+                    Crear una cuenta
+                </Link>
+            </div>
+        </AuthSplitLayout>
     );
 }
