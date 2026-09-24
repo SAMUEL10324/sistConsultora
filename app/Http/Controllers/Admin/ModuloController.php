@@ -16,8 +16,8 @@ class ModuloController extends Controller
     {
         // Traemos todos los módulos y anidamos sus funcionalidades relacionadas.
         $modulos = Modulo::with('funcionalidades')->orderBy('id', 'asc')->get();
-        // También pasamos todas las funcionalidades para el modal
-        $todasFuncionalidades = \App\Models\Funcionalidad::all();
+        // También pasamos todas las funcionalidades para el modal (agrupadas por nombre por si hay duplicados en DB)
+        $todasFuncionalidades = \App\Models\Funcionalidad::all()->unique('nombre')->values();
 
         return Inertia::render('Dashboard/Modulos/Index', [
             'modulos' => $modulos,
@@ -35,7 +35,7 @@ class ModuloController extends Controller
             'descripcion'          => 'nullable|string',
             'estado'               => 'boolean',
             'funcionalidades_id'   => 'nullable|array',
-            'funcionalidades_id.*' => 'exists:funcionalidades,id_funcionalidad'
+            'funcionalidades_id.*' => 'exists:funcionalidad,id_funcionalidad'
         ]);
 
         $modulo = Modulo::create([
@@ -61,7 +61,7 @@ class ModuloController extends Controller
             'descripcion'          => 'nullable|string',
             'estado'               => 'boolean',
             'funcionalidades_id'   => 'nullable|array',
-            'funcionalidades_id.*' => 'exists:funcionalidades,id_funcionalidad'
+            'funcionalidades_id.*' => 'exists:funcionalidad,id_funcionalidad'
         ]);
 
         $modulo->update([

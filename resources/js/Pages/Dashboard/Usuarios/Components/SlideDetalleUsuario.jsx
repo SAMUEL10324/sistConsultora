@@ -4,6 +4,19 @@ import { X, Mail, Phone, MapPin, Briefcase, FileText, Activity, Clock } from 'lu
 export default function SlideDetalleUsuario({ isOpen, onClose, usuario }) {
     if (!isOpen || !usuario) return null;
 
+    const nombreCompleto = usuario.name ? `${usuario.name} ${usuario.apellido || ''}`.trim() : (usuario.nombre || 'Usuario');
+    const avatar = usuario.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(nombreCompleto)}&background=random`;
+    const isActive = usuario.estado === true || usuario.estado === 1 || usuario.estado === 'Activo';
+    const estadoTexto = isActive ? 'Activo' : 'Inactivo';
+    const codigo = usuario.matricula || (usuario.id ? `USR-${usuario.id.toString().padStart(3, '0')}` : usuario.codigo || '');
+    const email = usuario.email || usuario.correo || 'Sin correo registrado';
+    const telefono = usuario.telefono || usuario.celular || 'Sin teléfono';
+    const areaNombre = usuario.area?.nombre || (typeof usuario.area === 'string' ? usuario.area : 'Sin área');
+    const sedeNombre = usuario.sede?.nombre || (typeof usuario.sede === 'string' ? usuario.sede : 'Sin sede');
+    const perfilNombre = usuario.perfiles && usuario.perfiles.length > 0
+        ? usuario.perfiles.map(p => p.nombre).join(', ')
+        : (usuario.perfil || 'Sin perfil');
+
     return (
         <div className="fixed inset-0 z-50 overflow-hidden">
             {/* Backdrop */}
@@ -16,15 +29,14 @@ export default function SlideDetalleUsuario({ isOpen, onClose, usuario }) {
                     {/* Header */}
                     <div className="px-6 py-6 border-b border-gray-100 flex items-start justify-between bg-gray-50/80">
                         <div className="flex items-center">
-                            <img className="h-16 w-16 rounded-full object-cover border-4 border-white shadow-sm" src={usuario.avatar} alt="" />
+                            <img className="h-16 w-16 rounded-full object-cover border-4 border-white shadow-sm" src={avatar} alt="" />
                             <div className="ml-4">
-                                <h2 className="text-xl font-bold text-gray-900 tracking-tight">{usuario.nombre}</h2>
+                                <h2 className="text-xl font-bold text-gray-900 tracking-tight">{nombreCompleto}</h2>
                                 <p className="text-sm font-medium text-gray-500 flex items-center mt-1">
                                     <span className={`h-2.5 w-2.5 rounded-full mr-2 shadow-sm ${
-                                        usuario.estado === 'Activo' ? 'bg-green-500' :
-                                        usuario.estado === 'Inactivo' ? 'bg-gray-400' : 'bg-yellow-400'
+                                        isActive ? 'bg-green-500' : 'bg-gray-400'
                                     }`}></span>
-                                    {usuario.estado} • {usuario.codigo}
+                                    {estadoTexto} {codigo ? `• ${codigo}` : ''}
                                 </p>
                             </div>
                         </div>
@@ -55,7 +67,7 @@ export default function SlideDetalleUsuario({ isOpen, onClose, usuario }) {
                                         </div>
                                         <div className="ml-4">
                                             <p className="text-xs font-semibold text-gray-500">Correo Electrónico</p>
-                                            <p className="text-sm font-medium text-gray-900">{usuario.correo}</p>
+                                            <p className="text-sm font-medium text-gray-900">{email}</p>
                                         </div>
                                     </div>
                                     <div className="flex items-center">
@@ -64,7 +76,7 @@ export default function SlideDetalleUsuario({ isOpen, onClose, usuario }) {
                                         </div>
                                         <div className="ml-4">
                                             <p className="text-xs font-semibold text-gray-500">Teléfono Celular</p>
-                                            <p className="text-sm font-medium text-gray-900">{usuario.telefono}</p>
+                                            <p className="text-sm font-medium text-gray-900">{telefono}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -83,7 +95,7 @@ export default function SlideDetalleUsuario({ isOpen, onClose, usuario }) {
                                         </div>
                                         <div className="ml-4">
                                             <p className="text-xs font-semibold text-gray-500">Área Técnica</p>
-                                            <p className="text-sm font-medium text-gray-900">{usuario.area}</p>
+                                            <p className="text-sm font-medium text-gray-900">{areaNombre}</p>
                                         </div>
                                     </div>
                                     <div className="flex items-center">
@@ -92,7 +104,7 @@ export default function SlideDetalleUsuario({ isOpen, onClose, usuario }) {
                                         </div>
                                         <div className="ml-4">
                                             <p className="text-xs font-semibold text-gray-500">Sede Principal</p>
-                                            <p className="text-sm font-medium text-gray-900">{usuario.sede}</p>
+                                            <p className="text-sm font-medium text-gray-900">{sedeNombre}</p>
                                         </div>
                                     </div>
                                     <div className="flex items-center">
@@ -101,7 +113,7 @@ export default function SlideDetalleUsuario({ isOpen, onClose, usuario }) {
                                         </div>
                                         <div className="ml-4">
                                             <p className="text-xs font-semibold text-gray-500">Perfil de Acceso</p>
-                                            <p className="text-sm font-medium text-gray-900">{usuario.perfil}</p>
+                                            <p className="text-sm font-medium text-gray-900">{perfilNombre}</p>
                                         </div>
                                     </div>
                                 </div>

@@ -1,14 +1,16 @@
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
 import { Transition } from '@headlessui/react';
 import { useForm } from '@inertiajs/react';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { ShieldCheck, Lock, Key, Info, Eye, EyeOff } from 'lucide-react';
 
 export default function UpdatePasswordForm({ className = '' }) {
     const passwordInput = useRef();
     const currentPasswordInput = useRef();
+
+    const [showPasswords, setShowPasswords] = useState(false);
 
     const {
         data,
@@ -44,97 +46,141 @@ export default function UpdatePasswordForm({ className = '' }) {
         });
     };
 
+    const inputType = showPasswords ? "text" : "password";
+
     return (
         <section className={className}>
-            <header>
-                <h2 className="text-lg font-medium text-gray-900">
-                    Update Password
-                </h2>
-
-                <p className="mt-1 text-sm text-gray-600">
-                    Ensure your account is using a long, random password to stay
-                    secure.
-                </p>
+            <header className="flex items-start gap-4">
+                <div className="flex-shrink-0 p-3 bg-yellow-50 text-yellow-600 rounded-lg">
+                    <ShieldCheck size={24} />
+                </div>
+                <div>
+                    <h2 className="text-lg font-medium text-gray-900">
+                        Actualización de contraseña
+                    </h2>
+                    <p className="mt-1 text-sm text-gray-500">
+                        Asegúrese de que su cuenta esté utilizando una contraseña larga y aleatoria para mantenerse segura.
+                    </p>
+                </div>
             </header>
 
-            <form onSubmit={updatePassword} className="mt-6 space-y-6">
+            <form onSubmit={updatePassword} className="mt-8 space-y-6">
                 <div>
                     <InputLabel
                         htmlFor="current_password"
-                        value="Current Password"
+                        value="CONTRASEÑA ACTUAL"
+                        className="text-xs font-semibold text-gray-600 uppercase mb-2"
                     />
-
-                    <TextInput
-                        id="current_password"
-                        ref={currentPasswordInput}
-                        value={data.current_password}
-                        onChange={(e) =>
-                            setData('current_password', e.target.value)
-                        }
-                        type="password"
-                        className="mt-1 block w-full"
-                        autoComplete="current-password"
-                    />
-
+                    <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <Lock className="h-5 w-5 text-gray-400" />
+                        </div>
+                        <TextInput
+                            id="current_password"
+                            ref={currentPasswordInput}
+                            value={data.current_password}
+                            onChange={(e) =>
+                                setData('current_password', e.target.value)
+                            }
+                            type={inputType}
+                            className="pl-10 block w-full border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                            autoComplete="current-password"
+                        />
+                    </div>
                     <InputError
                         message={errors.current_password}
                         className="mt-2"
                     />
                 </div>
 
-                <div>
-                    <InputLabel htmlFor="password" value="New Password" />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <InputLabel htmlFor="password" value="NUEVA CONTRASEÑA" className="text-xs font-semibold text-gray-600 uppercase mb-2" />
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <Key className="h-5 w-5 text-gray-400" />
+                            </div>
+                            <TextInput
+                                id="password"
+                                ref={passwordInput}
+                                value={data.password}
+                                onChange={(e) => setData('password', e.target.value)}
+                                type={inputType}
+                                className="pl-10 block w-full border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                autoComplete="new-password"
+                            />
+                        </div>
+                        <InputError message={errors.password} className="mt-2" />
+                    </div>
 
-                    <TextInput
-                        id="password"
-                        ref={passwordInput}
-                        value={data.password}
-                        onChange={(e) => setData('password', e.target.value)}
-                        type="password"
-                        className="mt-1 block w-full"
-                        autoComplete="new-password"
-                    />
-
-                    <InputError message={errors.password} className="mt-2" />
+                    <div>
+                        <InputLabel
+                            htmlFor="password_confirmation"
+                            value="CONFIRMAR NUEVA CONTRASEÑA"
+                            className="text-xs font-semibold text-gray-600 uppercase mb-2"
+                        />
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <Key className="h-5 w-5 text-gray-400" />
+                            </div>
+                            <TextInput
+                                id="password_confirmation"
+                                value={data.password_confirmation}
+                                onChange={(e) =>
+                                    setData('password_confirmation', e.target.value)
+                                }
+                                type={inputType}
+                                className="pl-10 block w-full border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                autoComplete="new-password"
+                            />
+                        </div>
+                        <InputError
+                            message={errors.password_confirmation}
+                            className="mt-2"
+                        />
+                    </div>
                 </div>
 
-                <div>
-                    <InputLabel
-                        htmlFor="password_confirmation"
-                        value="Confirm Password"
-                    />
-
-                    <TextInput
-                        id="password_confirmation"
-                        value={data.password_confirmation}
-                        onChange={(e) =>
-                            setData('password_confirmation', e.target.value)
-                        }
-                        type="password"
-                        className="mt-1 block w-full"
-                        autoComplete="new-password"
-                    />
-
-                    <InputError
-                        message={errors.password_confirmation}
-                        className="mt-2"
-                    />
+                {/* Info Box */}
+                <div className="bg-gray-50 border border-gray-100 rounded-lg p-4 flex gap-3">
+                    <Info className="h-5 w-5 text-blue-500 flex-shrink-0" />
+                    <p className="text-sm text-gray-600">
+                        La contraseña debe tener al menos 8 caracteres, incluir una letra mayúscula, un número y un símbolo especial.
+                    </p>
                 </div>
 
-                <div className="flex items-center gap-4">
-                    <PrimaryButton disabled={processing}>Save</PrimaryButton>
+                <div className="flex items-center justify-between mt-8">
+                    <label className="flex items-center cursor-pointer">
+                        <button
+                            type="button"
+                            onClick={() => setShowPasswords(!showPasswords)}
+                            className="mr-2 text-gray-400 hover:text-gray-600 focus:outline-none"
+                        >
+                            {showPasswords ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                        </button>
+                        <span className="text-sm text-gray-600">Mostrar contraseñas</span>
+                    </label>
 
-                    <Transition
-                        show={recentlySuccessful}
-                        enter="transition ease-in-out"
-                        enterFrom="opacity-0"
-                        leave="transition ease-in-out"
-                        leaveTo="opacity-0"
-                    >
-                        <p className="text-sm text-gray-600">
-                            Saved.
-                        </p>
-                    </Transition>
+                    <div className="flex items-center gap-4">
+                        <Transition
+                            show={recentlySuccessful}
+                            enter="transition ease-in-out duration-300"
+                            enterFrom="opacity-0"
+                            leave="transition ease-in-out duration-300"
+                            leaveTo="opacity-0"
+                        >
+                            <p className="text-sm text-gray-600">
+                                Guardado.
+                            </p>
+                        </Transition>
+                        
+                        <button
+                            disabled={processing}
+                            className="inline-flex items-center px-4 py-2 bg-[#0B1B3D] border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-900 focus:bg-blue-900 active:bg-blue-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                        >
+                            Actualizar contraseña
+                        </button>
+                    </div>
                 </div>
             </form>
         </section>

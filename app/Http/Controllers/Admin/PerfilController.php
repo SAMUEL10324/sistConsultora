@@ -14,10 +14,19 @@ class PerfilController extends Controller
      */
     public function ver()
     {
-        $perfiles = Perfil::withCount('usuarios')->orderBy('id', 'desc')->get();
+        $perfiles = Perfil::withCount('usuarios')->with(['perfilPermisos' => function($q) {
+            $q->where('habilitado', true);
+        }])->orderBy('id', 'desc')->get();
+        
+        $modulos = \App\Models\Modulo::with(['funcionalidades.permisos'])->orderBy('id', 'asc')->get();
+        $usuarios = \App\Models\User::with('perfiles')->orderBy('id', 'desc')->get();
+        $todasFuncionalidades = \App\Models\Funcionalidad::all()->unique('nombre')->values();
 
         return Inertia::render('Dashboard/Perfiles/Index', [
-            'perfiles' => $perfiles
+            'perfiles' => $perfiles,
+            'modulos' => $modulos,
+            'usuarios' => $usuarios,
+            'funcionalidades_disponibles' => $todasFuncionalidades
         ]);
     }
 
@@ -37,6 +46,19 @@ class PerfilController extends Controller
             'descripcion' => $request->descripcion,
             'estado'      => $request->estado ?? true,
         ]);
+
+        if ($request->has('permisos') && is_array($request->permisos)) {
+            foreach ($request->permisos as $p) {
+                // p contains: id_modulo, id_funcionalidad, id_permiso
+                \App\Models\PerfilPermiso::create([
+                    'id_perfil' => $perfil->id,
+                    'id_modulo' => $p['id_modulo'],
+                    'id_funcionalidad' => $p['id_funcionalidad'],
+                    'id_permiso' => $p['id_permiso'],
+                    'habilitado' => true
+                ]);
+            }
+        }
 
         return redirect()->back()->with('success', 'Perfil creado exitosamente.');
     }
@@ -58,6 +80,23 @@ class PerfilController extends Controller
             'estado'      => $request->has('estado') ? $request->estado : $perfil->estado,
         ]);
 
+        // Deshabilitar todos los permisos actuales SIEMPRE
+        \App\Models\PerfilPermiso::where('id_perfil', $perfil->id)->update(['habilitado' => false]);
+
+        if ($request->has('permisos') && is_array($request->permisos)) {
+            foreach ($request->permisos as $p) {
+                \App\Models\PerfilPermiso::updateOrCreate(
+                    [
+                        'id_perfil' => $perfil->id,
+                        'id_modulo' => $p['id_modulo'],
+                        'id_funcionalidad' => $p['id_funcionalidad'],
+                        'id_permiso' => $p['id_permiso']
+                    ],
+                    ['habilitado' => true]
+                );
+            }
+        }
+
         return redirect()->back()->with('success', 'Perfil actualizado exitosamente.');
     }
 
@@ -67,15 +106,12 @@ class PerfilController extends Controller
     public function deshabilitar(Perfil $perfil)
     {
         if ($perfil->usuarios()->count() > 0) {
-            abort(400, 'Operación denegada. El perfil no puede ser eliminado porque tiene usuarios asignados.');
+            abort(400, 'Operación denegada. El perfil no puede ser deshabilitado porque tiene usuarios asignados.');
         }
 
-        // Eliminar asignación de usuarios y la matriz de permisos
-        $perfil->usuarios()->detach();
-        $perfil->perfilPermisos()->delete();
-        $perfil->delete();
+        $perfil->update(['estado' => false]);
 
-        return redirect()->back()->with('success', 'Perfil eliminado correctamente.');
+        return redirect()->back()->with('success', 'Perfil deshabilitado correctamente.');
     }
 
     /**

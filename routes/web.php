@@ -91,6 +91,9 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
         Route::put('/modulos/{modulo}', [ModuloController::class, 'editar'])
             ->middleware('permission:perfiles.modulos.editar')
             ->name('modulos.editar');
+        Route::delete('/modulos/{modulo}', [ModuloController::class, 'deshabilitar'])
+            ->middleware('permission:perfiles.modulos.deshabilitar')
+            ->name('modulos.deshabilitar');
     });
 
     // --------------------------------------------------------

@@ -7,10 +7,7 @@ export default function TablaAsignaciones({ users, onManage }) {
             <div className="table-toolbar">
                 <div>
                     <h2>Usuarios y sus perfiles</h2>
-                    <p>Gestiona los perfiles asignados a cada usuario.</p>
-                </div>
-                <div className="toolbar-note">
-                    <Users /> {users.length} usuarios activos
+                    <p>Gestioná los perfiles asignados a cada usuario</p>
                 </div>
             </div>
             <div className="table-wrap">
@@ -23,28 +20,32 @@ export default function TablaAsignaciones({ users, onManage }) {
                         </tr>
                     </thead>
                     <tbody>
-                        {users.map((item) => (
-                            <tr key={item.email}>
+                        {users.map((item, index) => (
+                            <tr key={item.id || index}>
                                 <td>
                                     <div className="person">
                                         <div className="avatar">
-                                            {item.name.split(' ').map((n) => n[0]).join('')}
+                                            {item.name ? item.name.charAt(0).toUpperCase() : 'U'}
                                         </div>
                                         <div>
-                                            <b>{item.name}</b>
+                                            <b>{item.name} {item.apellido || ''}</b>
                                             <small>{item.email}</small>
                                         </div>
                                     </div>
                                 </td>
                                 <td>
                                     <div className="role-badges">
-                                        {item.roles.map((role) => (
-                                            <span key={role}>{role}</span>
-                                        ))}
+                                        {item.perfiles && item.perfiles.length > 0 ? (
+                                            item.perfiles.map((role) => (
+                                                <span key={role.id}>{role.nombre}</span>
+                                            ))
+                                        ) : (
+                                            <span className="text-gray-400">Sin perfil</span>
+                                        )}
                                     </div>
                                 </td>
                                 <td>
-                                    <button className="outline-button" onClick={() => onManage(item.name)}>
+                                    <button className="outline-button" onClick={() => onManage(item)}>
                                         Gestionar perfiles
                                     </button>
                                 </td>

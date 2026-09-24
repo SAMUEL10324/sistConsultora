@@ -10,7 +10,7 @@ export const consultoraInfo = {
     tituloHero: "Protegemos su patrimonio con rigor legal y visión estratégica.",
     subtituloHero: "En SEJ Consultora, nuestra misión es brindar tranquilidad jurídica y solvencia económica a empresas y particulares mediante un asesoramiento de alto nivel.",
     experienciaAnios: "Más de 20 años de experiencia",
-    
+
     // RF-4.1: Información general
     mision: "Salvaguardar el patrimonio y la estabilidad jurídica de las organizaciones en un entorno global cambiante.",
     vision: "Ser el referente indiscutible en consultoría de seguridad integral, siendo reconocidos por nuestra capacidad de anticipación ante riesgos sistémicos y regulatorios.",
@@ -325,7 +325,7 @@ export const especialistasDirectorio = [
         rating: "4.9/5.0",
         destacado: true,
         image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?fit=crop&w=400&h=400&q=80",
-        
+
         // Datos detallados para la vista/modal de la Página 3 del PDF
         disponibilidad: "Próxima cita disponible: Lunes, 24 de Mayo",
         idiomas: "Español, Inglés, Alemán",

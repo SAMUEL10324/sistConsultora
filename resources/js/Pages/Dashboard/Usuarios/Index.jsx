@@ -1,80 +1,16 @@
 import React, { useState } from 'react';
 import DashboardLayout from '@/Layouts/DashboardLayout';
-import { Head } from '@inertiajs/react';
-import { Home, ChevronRight } from 'lucide-react';
+import { Head, usePage, router } from '@inertiajs/react';
 import BarraFiltros from './Components/BarraFiltros';
 import TablaUsuarios from './Components/TablaUsuarios';
 import ModalFormularioUsuario from './Components/ModalFormularioUsuario';
 import SlideDetalleUsuario from './Components/SlideDetalleUsuario';
 
 export default function Index({ auth }) {
+    const { usuarios, filters, sedes, areas, perfiles } = usePage().props;
     const [isFormModalOpen, setIsFormModalOpen] = useState(false);
     const [isSlideOpen, setIsSlideOpen] = useState(false);
     const [selectedUser, setSelectedUser] = useState(null);
-
-    // Mock de los 5 usuarios según la imagen y plan
-    const mockUsuarios = [
-        {
-            id: 1,
-            avatar: 'https://ui-avatars.com/api/?name=Elena+Rivera&background=random',
-            nombre: 'Elena Rivera',
-            codigo: 'USR-001',
-            correo: 'e.rivera@sejconsultora.com',
-            telefono: '+54 11 4567-8901',
-            area: 'Recursos Humanos',
-            sede: 'Buenos Aires',
-            perfil: 'Administrador',
-            estado: 'Activo'
-        },
-        {
-            id: 2,
-            avatar: 'https://ui-avatars.com/api/?name=Carlos+Mendoza&background=random',
-            nombre: 'Carlos Mendoza',
-            codigo: 'USR-002',
-            correo: 'c.mendoza@sejconsultora.com',
-            telefono: '+54 351 234-5678',
-            area: 'Ingeniería Civil',
-            sede: 'Córdoba',
-            perfil: 'Supervisor Técnico',
-            estado: 'Activo'
-        },
-        {
-            id: 3,
-            avatar: 'https://ui-avatars.com/api/?name=Lucia+Torres&background=random',
-            nombre: 'Lucía Torres',
-            codigo: 'USR-003',
-            correo: 'l.torres@sejconsultora.com',
-            telefono: '+54 341 987-6543',
-            area: 'Impacto Ambiental',
-            sede: 'Santa Fe',
-            perfil: 'Consultor Senior',
-            estado: 'Inactivo'
-        },
-        {
-            id: 4,
-            avatar: 'https://ui-avatars.com/api/?name=Ricardo+Gomez&background=random',
-            nombre: 'Ricardo Gómez',
-            codigo: 'USR-004',
-            correo: 'r.gomez@sejconsultora.com',
-            telefono: '+54 261 555-0192',
-            area: 'Geotecnia',
-            sede: 'Mendoza',
-            perfil: 'Analista de Datos',
-            estado: 'Activo'
-        },
-        {
-            id: 5,
-            avatar: 'https://ui-avatars.com/api/?name=Mariana+Paz&background=random',
-            nombre: 'Mariana Paz',
-            codigo: 'USR-005',
-            correo: 'm.paz@sejconsultora.com',
-            telefono: '+54 381 444-2233',
-            area: 'Legal & Técnica',
-            sede: 'Tucumán',
-            perfil: 'Auditor Externo',
-            estado: 'Pendiente'
-        }
-    ];
 
     const handleCreate = () => {
         setSelectedUser(null);
@@ -92,8 +28,11 @@ export default function Index({ auth }) {
     };
 
     const handleToggleStatus = (usuario) => {
-        // En una implementación real, se llamaría a la API
-        alert(`Cambiar estado de ${usuario.nombre}`);
+        if (confirm(`¿Está seguro de cambiar el estado de ${usuario.name}?`)) {
+            router.patch(route('admin.usuarios.cambiar_estado', usuario.id), {}, {
+                preserveScroll: true
+            });
+        }
     };
 
     return (
@@ -101,7 +40,7 @@ export default function Index({ auth }) {
             <Head title="Gestión de Usuarios" />
 
             <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-                
+
                 {/* Header de la Página */}
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
                     <div>
@@ -114,16 +53,16 @@ export default function Index({ auth }) {
                         onClick={handleCreate}
                         className="mt-5 md:mt-0 flex items-center justify-center rounded-lg bg-[#0056b3] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 transition-all hover:-translate-y-0.5"
                     >
-                        + Registrar Usuario Interno
+                        + Nuevo usuario
                     </button>
                 </div>
 
                 {/* Contenido Principal */}
                 <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                    <BarraFiltros />
-                    
-                    <TablaUsuarios 
-                        usuarios={mockUsuarios}
+                    <BarraFiltros filters={filters} sedes={sedes} areas={areas} />
+
+                    <TablaUsuarios
+                        usuarios={usuarios}
                         onViewDetails={handleViewDetails}
                         onEdit={handleEdit}
                         onToggleStatus={handleToggleStatus}
@@ -135,6 +74,9 @@ export default function Index({ auth }) {
                 isOpen={isFormModalOpen}
                 onClose={() => setIsFormModalOpen(false)}
                 usuario={selectedUser}
+                sedes={sedes}
+                areas={areas}
+                perfiles={perfiles}
             />
 
             <SlideDetalleUsuario
@@ -147,8 +89,8 @@ export default function Index({ auth }) {
 }
 
 Index.layout = page => (
-    <DashboardLayout 
-        titulo="Gestión de Usuarios" 
+    <DashboardLayout
+        titulo="Gestión de Usuarios"
         migas="Gestión → Usuarios"
     >
         {page}
