@@ -45,7 +45,7 @@ export default function ModalSede({ isOpen, onClose, sede }) {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        const url = isEditing ? route('admin.sedes.editar', sede.id) : route('admin.sedes.crear');
+        const url = isEditing ? route('dashboard.sedes.editar', sede.id) : route('dashboard.sedes.crear');
         
         post(url, {
             forceFormData: true,

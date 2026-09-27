@@ -127,6 +127,10 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
             ->middleware('permission:usuarios.usuarios.ver')
             ->name('usuarios.detalle');
     });
+});
+
+// Grupo de Rutas del Dashboard (Módulos Operativos)
+Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')->group(function () {
     // --------------------------------------------------------
     // Gestión de Sedes Provinciales
     // --------------------------------------------------------
@@ -157,5 +161,6 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
             ->name('sedes.asociar');
     });
 });
+
 
 require __DIR__ . '/auth.php';
