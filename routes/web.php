@@ -1,13 +1,13 @@
 <?php
 
+use App\Http\Controllers\Admin\ModuloController;
+use App\Http\Controllers\Admin\PerfilController;
+use App\Http\Controllers\Admin\SolicitudController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
-
-use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\Admin\PerfilController;
-use App\Http\Controllers\Admin\ModuloController;
 
 // --- RUTAS PÚBLICAS (LANDING PAGE) ---
 Route::get('/', function () {
@@ -37,12 +37,29 @@ Route::get('/servicios', function () {
 Route::get('/contacto', function () {
     return Inertia::render('Contact');
 });
+Route::post('/contacto', [SolicitudController::class, 'storePublic'])->name('contacto.enviar');
 
 // --- PANEL ADMINISTRATIVO ---
 // Redirección post-login: Dashboard hacia Usuarios
 Route::get('/dashboard', function () {
     return redirect()->route('admin.usuarios.ver');
 })->middleware(['auth', 'verified'])->name('dashboard');
+
+// Bandeja de Solicitud (RF-5 / Admisión)
+Route::middleware(['auth', 'verified'])->prefix('dashboard/admision')->name('admision.')->group(function () {
+    Route::get('/', [SolicitudController::class, 'index'])->name('solicitudes');
+    Route::post('/', [SolicitudController::class, 'store'])->name('store');
+    Route::patch('/{solicitud}/estado', [SolicitudController::class, 'cambiarEstado'])->name('cambiar_estado');
+    Route::post('/{solicitud}/convertir', [SolicitudController::class, 'convertir'])->name('convertir');
+    Route::delete('/{solicitud}', [SolicitudController::class, 'destroy'])->name('destroy');
+});
+
+// Gestión de Información de Especialistas (RF-14)
+Route::middleware(['auth', 'verified'])->prefix('dashboard/especialistas')->name('dashboard.especialistas.')->group(function () {
+    Route::get('/', function () {
+        return Inertia::render('Dashboard/Especialistas/Index');
+    })->name('index');
+});
 
 // Rutas de Perfil (Breeze)
 Route::middleware('auth')->group(function () {
@@ -125,4 +142,4 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     });
 });
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';

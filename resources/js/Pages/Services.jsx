@@ -5,6 +5,7 @@ import {
     especialistasDirectorio, 
     areasDeServicio 
 } from '@/data/consultoraData';
+import ModalDetalleEspecialista from '@/Components/ModalDetalleEspecialista';
 
 export default function Services({ auth }) {
     // Parámetros de URL para filtros iniciales si existen
@@ -301,15 +302,45 @@ export default function Services({ auth }) {
                                                 {esp.shortBio}
                                             </p>
 
-                                            {/* Ficha métrica breve */}
-                                            <div className="w-full flex items-center justify-center gap-3 py-2 border-y border-gray-100 text-xs text-gray-500 mb-5">
-                                                <span className="flex items-center gap-1">
-                                                    <svg className="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            {/* Sede y Tags de Especialidad */}
+                                            {esp.sede && (
+                                                <p className="text-[11px] font-medium text-slate-500 flex items-center justify-center gap-1 mb-2">
+                                                    <svg className="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                                                     </svg>
-                                                    {esp.experience}
-                                                </span>
-                                                <span>&bull;</span>
+                                                    <span className="truncate max-w-[200px]">{esp.sede}</span>
+                                                </p>
+                                            )}
+
+                                            {esp.tags && esp.tags.length > 0 && (
+                                                <div className="flex flex-wrap justify-center gap-1 mb-3">
+                                                    {esp.tags.slice(0, 2).map((t, idx) => (
+                                                        <span key={idx} className="text-[10px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">
+                                                            #{t}
+                                                        </span>
+                                                    ))}
+                                                    {esp.tags.length > 2 && (
+                                                        <span className="text-[10px] font-semibold text-slate-400">
+                                                            +{esp.tags.length - 2}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            )}
+
+                                            {/* Ficha métrica breve (respetando visibilidad) */}
+                                            <div className="w-full flex items-center justify-center gap-3 py-2 border-y border-gray-100 text-xs text-gray-500 mb-5">
+                                                {esp.visibilidad?.mostrarExperiencia !== false && (
+                                                    <>
+                                                        <span className="flex items-center gap-1">
+                                                            <svg className="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                            </svg>
+                                                            {esp.experience}
+                                                        </span>
+                                                        <span>&bull;</span>
+                                                    </>
+                                                )}
                                                 <span className="text-amber-500 font-bold flex items-center gap-0.5">
                                                     ★ {esp.rating}
                                                 </span>
@@ -373,202 +404,13 @@ export default function Services({ auth }) {
             </section>
 
             {/* ============================================================== */}
-            {/* MODAL DETALLE DE ESPECIALISTA (Fiel a la Página 3 del PDF)     */}
+            {/* MODAL DETALLE DE ESPECIALISTA (RF-14 Modular Reutilizable)     */}
             {/* ============================================================== */}
-            {selectedSpecialist && (
-                <div className="fixed inset-0 z-50 overflow-y-auto bg-sej-primary/70 backdrop-blur-sm flex justify-center items-start p-4 sm:p-6 lg:p-8 animate-fadeIn">
-                    <div className="bg-white w-full max-w-5xl rounded-3xl shadow-2xl overflow-hidden my-6 border border-gray-100 relative">
-                        
-                        {/* Barra Superior con Botón Volver */}
-                        <div className="bg-sej-surface border-b border-gray-100 px-6 py-4 flex items-center justify-between">
-                            <button 
-                                onClick={() => setSelectedSpecialist(null)}
-                                className="inline-flex items-center gap-2 text-sm font-semibold text-sej-primary hover:text-sej-highlight transition cursor-pointer"
-                            >
-                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                                </svg>
-                                Volver al Directorio de Especialistas
-                            </button>
-
-                            <button 
-                                onClick={() => setSelectedSpecialist(null)}
-                                className="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center text-gray-600 transition"
-                            >
-                                &times;
-                            </button>
-                        </div>
-
-                        {/* Contenido en 2 Columnas (Fiel a la Página 3 del PDF) */}
-                        <div className="p-6 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
-                            
-                            {/* COLUMNA IZQUIERDA: Tarjeta Personal del Especialista */}
-                            <div className="lg:col-span-4 space-y-6">
-                                <div className="card-sej p-6 text-center border border-gray-100">
-                                    <img 
-                                        src={selectedSpecialist.image} 
-                                        alt={selectedSpecialist.name} 
-                                        className="w-32 h-32 rounded-2xl mx-auto object-cover mb-4 shadow-md border-2 border-sej-accent/30"
-                                    />
-                                    <h3 className="text-xl font-extrabold text-sej-primary leading-tight">
-                                        {selectedSpecialist.name}
-                                    </h3>
-                                    <p className="text-xs font-semibold text-sej-accent mt-1 mb-3">
-                                        {selectedSpecialist.role}
-                                    </p>
-
-                                    <div className="flex justify-center gap-2 mb-6">
-                                        <span className="badge-blue text-[10px]">Verificado</span>
-                                        <span className="badge-gold text-[10px]">Especialista Senior</span>
-                                    </div>
-
-                                    {/* Ficha técnica lateral */}
-                                    <div className="text-left space-y-4 pt-4 border-t border-gray-100 text-xs">
-                                        <div>
-                                            <span className="font-bold text-gray-400 block uppercase tracking-wider text-[10px]">Disponibilidad</span>
-                                            <span className="font-semibold text-gray-700">{selectedSpecialist.disponibilidad}</span>
-                                        </div>
-                                        <div>
-                                            <span className="font-bold text-gray-400 block uppercase tracking-wider text-[10px]">Años de práctica</span>
-                                            <span className="font-semibold text-gray-700">{selectedSpecialist.experience} de trayectoria</span>
-                                        </div>
-                                        <div>
-                                            <span className="font-bold text-gray-400 block uppercase tracking-wider text-[10px]">Idiomas</span>
-                                            <span className="font-semibold text-gray-700">{selectedSpecialist.idiomas}</span>
-                                        </div>
-                                    </div>
-
-                                    {/* Botones de Acción */}
-                                    <div className="space-y-3 pt-6">
-                                        <Link 
-                                            href="/contacto" 
-                                            className="w-full bg-sej-primary text-white font-bold py-3 rounded-xl hover:bg-opacity-95 transition shadow block text-center text-sm"
-                                        >
-                                            Agendar Consulta
-                                        </Link>
-                                        <a 
-                                            href="#linkedin" 
-                                            className="w-full border border-gray-300 text-gray-700 font-semibold py-2.5 rounded-xl hover:bg-gray-50 transition block text-center text-xs"
-                                        >
-                                            Ver perfil LinkedIn
-                                        </a>
-                                    </div>
-
-                                    {/* Estado en vivo */}
-                                    <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-center gap-2 text-xs text-emerald-600 font-medium">
-                                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                                        <span>{selectedSpecialist.estado} &bull; {selectedSpecialist.tiempoRespuesta}</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* COLUMNA DERECHA: Bio, Trayectoria, Servicios y Testimonios */}
-                            <div className="lg:col-span-8 space-y-8">
-                                
-                                {/* Sobre el Especialista */}
-                                <div>
-                                    <span className="badge-blue text-[10px] mb-2">Sobre el Especialista</span>
-                                    <h2 className="text-2xl font-bold text-sej-primary mt-1 mb-3">
-                                        {selectedSpecialist.sobreTitulo}
-                                    </h2>
-                                    <p className="text-sm text-gray-600 leading-relaxed">
-                                        {selectedSpecialist.sobreTexto}
-                                    </p>
-                                </div>
-
-                                {/* Estadísticas del especialista */}
-                                <div className="grid grid-cols-3 gap-4 p-4 rounded-2xl bg-sej-surface border border-gray-100 text-center">
-                                    {selectedSpecialist.stats?.map((st, i) => (
-                                        <div key={i}>
-                                            <div className="text-2xl font-extrabold text-sej-highlight">{st.valor}</div>
-                                            <div className="text-[11px] font-semibold text-gray-500">{st.etiqueta}</div>
-                                        </div>
-                                    ))}
-                                </div>
-
-                                {/* Trayectoria Profesional (Timeline) */}
-                                <div>
-                                    <h4 className="text-sm font-bold text-sej-primary uppercase tracking-wider mb-4 border-l-2 border-sej-accent pl-3">
-                                        Trayectoria Profesional
-                                    </h4>
-                                    <div className="space-y-4">
-                                        {selectedSpecialist.trayectoria?.map((tray, i) => (
-                                            <div key={i} className="p-4 rounded-xl border border-gray-100 bg-white">
-                                                <div className="flex justify-between items-center text-xs mb-1">
-                                                    <span className="font-bold text-sej-highlight">{tray.periodo}</span>
-                                                    <span className="text-gray-400 font-medium">{tray.entidad}</span>
-                                                </div>
-                                                <h5 className="font-bold text-sej-primary text-sm mb-1">{tray.cargo}</h5>
-                                                <p className="text-xs text-gray-600">{tray.descripcion}</p>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Servicios Especializados */}
-                                <div>
-                                    <h4 className="text-sm font-bold text-sej-primary uppercase tracking-wider mb-4 border-l-2 border-sej-accent pl-3">
-                                        Servicios Especializados
-                                    </h4>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                        {selectedSpecialist.serviciosEspecializados?.map((srv, i) => (
-                                            <div key={i} className="p-4 rounded-xl border border-gray-100 bg-sej-surface">
-                                                <h5 className="font-bold text-sej-primary text-xs mb-1 flex items-center gap-1.5">
-                                                    <span className="text-sej-accent">&bull;</span> {srv.titulo}
-                                                </h5>
-                                                <p className="text-xs text-gray-600">{srv.descripcion}</p>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Testimonios del Especialista */}
-                                {selectedSpecialist.testimoniosEspecialista && (
-                                    <div>
-                                        <h4 className="text-sm font-bold text-sej-primary uppercase tracking-wider mb-4 border-l-2 border-sej-accent pl-3">
-                                            Testimonios
-                                        </h4>
-                                        <div className="space-y-3">
-                                            {selectedSpecialist.testimoniosEspecialista.map((test, i) => (
-                                                <div key={i} className="p-4 rounded-xl bg-blue-50/50 border border-blue-100 text-xs italic text-gray-700">
-                                                    “{test.cita}”
-                                                    <div className="mt-2 not-italic font-bold text-sej-primary flex items-center justify-between">
-                                                        <span>{test.autor}</span>
-                                                        <span className="text-gray-400 font-normal">{test.cargo}</span>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-
-                                {/* CTA Card inferior del perfil */}
-                                <div className="bg-sej-primary text-white p-6 rounded-2xl text-center space-y-3 shadow-lg">
-                                    <h4 className="text-base font-extrabold">
-                                        Asegure su futuro económico con {selectedSpecialist.name}
-                                    </h4>
-                                    <p className="text-xs text-gray-300 max-w-md mx-auto">
-                                        Agende hoy mismo una consulta estratégica inicial y comience a construir un marco de seguridad jurídica total.
-                                    </p>
-                                    <div className="pt-2 flex justify-center gap-3">
-                                        <Link href="/contacto" className="btn-primary text-xs py-2 px-5">
-                                            Agendar Cita Ahora
-                                        </Link>
-                                        <button 
-                                            onClick={() => setSelectedSpecialist(null)}
-                                            className="btn-outline-white text-xs py-2 px-5"
-                                        >
-                                            Explorar otros expertos
-                                        </button>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-            )}
+            <ModalDetalleEspecialista 
+                especialista={selectedSpecialist}
+                isOpen={Boolean(selectedSpecialist)}
+                onClose={() => setSelectedSpecialist(null)}
+            />
         </PublicLayout>
     );
 }

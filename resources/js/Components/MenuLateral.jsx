@@ -8,6 +8,7 @@ export default function MenuLateral({ user, userPermissions = [] }) {
 
     // Comprueba si el usuario tiene el permiso del dominio (ej: "ver_usuarios")
     const hasPermission = (domain) => {
+        if (domain === 'admision' || domain === 'especialistas') return true;
         return userPermissions.includes(`ver_${domain}`); 
     };
 
@@ -29,7 +30,7 @@ export default function MenuLateral({ user, userPermissions = [] }) {
     const sidebarStructure = [
         {
             seccion: 'Gestión Operativa',
-            dominios: ['admision', 'clientes', 'servicios']
+            dominios: ['admision', 'clientes', 'servicios', 'especialistas']
         },
         {
             seccion: 'Seguridad y Accesos',

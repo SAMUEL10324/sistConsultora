@@ -1,5 +1,5 @@
 -- =====================================================================
--- SCRIPT LIMPIO DE CREACIÓN DE BASE DE DATOS
+-- SCRIPT COMPLETO Y UNIFICADO DE BASE DE DATOS (CON MÓDULO RF-14)
 -- Motor: PostgreSQL
 -- Base de Datos: sistemaConsultora
 -- =====================================================================
