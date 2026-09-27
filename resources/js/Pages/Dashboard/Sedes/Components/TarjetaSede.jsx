@@ -1,0 +1,90 @@
+import React from 'react';
+import { MapPin, Phone, Mail, Users, MoreVertical, ChevronRight, CheckCircle2, Clock, Building2 } from 'lucide-react';
+
+export default function TarjetaSede({ sede, onEdit, onManage }) {
+    const isActive = !!sede.estado;
+
+    return (
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden group hover:shadow-md transition-all duration-300 flex flex-col">
+            {/* Image & Status Pill */}
+            <div className="relative h-48 w-full overflow-hidden bg-slate-100 flex items-center justify-center">
+                {sede.imagen_url ? (
+                    <img 
+                        src={sede.imagen_url} 
+                        alt={sede.nombre} 
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                    />
+                ) : (
+                    <Building2 className="w-16 h-16 text-slate-300" />
+                )}
+                
+                <div className="absolute top-4 right-4">
+                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold shadow-sm backdrop-blur-md ${
+                        isActive 
+                            ? 'bg-emerald-100/90 text-emerald-700 border border-emerald-200/50' 
+                            : 'bg-slate-100/90 text-slate-700 border border-slate-200/50'
+                    }`}>
+                        {isActive ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
+                        {isActive ? 'Activo' : 'Inactivo'}
+                    </span>
+                </div>
+            </div>
+
+            {/* Content */}
+            <div className="p-6 flex-1 flex flex-col">
+                <div className="flex justify-between items-start mb-4">
+                    <div>
+                        <h3 className="text-[19px] font-bold text-slate-900 mb-1 leading-tight">{sede.nombre}</h3>
+                        <div className="flex items-center gap-1.5 text-[13px] text-slate-500 font-medium">
+                            <MapPin className="w-4 h-4 text-slate-400" />
+                            {sede.provincia}
+                        </div>
+                    </div>
+                    <button 
+                        onClick={() => onEdit(sede)}
+                        className="p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                    >
+                        <MoreVertical className="w-5 h-5" />
+                    </button>
+                </div>
+
+                <div className="space-y-3 mb-6 mt-2">
+                    <div className="flex items-center gap-3 text-sm text-slate-600 font-medium">
+                        <Phone className="w-4 h-4 text-slate-400" />
+                        {sede.telefono_contacto || 'Sin teléfono'}
+                    </div>
+                    <div className="flex items-center gap-3 text-sm text-slate-600 font-medium">
+                        <Mail className="w-4 h-4 text-slate-400" />
+                        <span className="truncate">{sede.email || 'Sin email asignado'}</span>
+                    </div>
+                </div>
+
+                {/* Divider */}
+                <div className="h-px bg-slate-100 -mx-6 mb-5 mt-auto"></div>
+
+                {/* Footer Info */}
+                <div className="flex items-center justify-between mb-5">
+                    <div>
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Especialistas</p>
+                        <div className="flex items-center gap-1.5 font-bold text-slate-800">
+                            <Users className="w-4 h-4 text-slate-400" />
+                            {sede.usuarios_count || 0}
+                        </div>
+                    </div>
+                    <div className="text-right">
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Director</p>
+                        <p className="font-bold text-slate-800 text-sm">No definido</p>
+                    </div>
+                </div>
+
+                <button 
+                    onClick={() => onManage(sede)}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-700 text-sm font-semibold rounded-lg transition-colors border border-slate-200"
+                >
+                    Gestionar Jurisdicción
+                    <ChevronRight className="w-4 h-4 text-slate-400" />
+                </button>
+            </div>
+        </div>
+    );
+}

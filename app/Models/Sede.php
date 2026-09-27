@@ -16,7 +16,9 @@ class Sede extends Model
         'nombre',
         'provincia',
         'telefono_contacto',
-        'estado'
+        'estado',
+        'imagen_url',
+        'email'
     ];
 
     // Relación: Una sede tiene muchos especialistas asignados

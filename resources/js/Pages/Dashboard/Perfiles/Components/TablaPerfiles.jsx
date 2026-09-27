@@ -1,11 +1,17 @@
 import React from 'react';
-import { Ban, Plus, Edit } from 'lucide-react';
+import { Ban, Plus, Edit, RefreshCcw } from 'lucide-react';
 import { router } from '@inertiajs/react';
 
 export default function TablaPerfiles({ profiles, onNew, onEdit }) {
-    const handleDisable = (id) => {
-        if (confirm('¿Estás seguro de que deseas deshabilitar este perfil?')) {
-            router.delete(route('admin.perfiles.deshabilitar', id));
+    const handleToggleState = (item) => {
+        if (item.estado) {
+            if (confirm('¿Estás seguro de que deseas deshabilitar este perfil?')) {
+                router.delete(route('admin.perfiles.deshabilitar', item.id));
+            }
+        } else {
+            if (confirm('¿Estás seguro de que deseas reactivar este perfil?')) {
+                router.patch(route('admin.perfiles.reactivar', item.id));
+            }
         }
     };
 
@@ -68,11 +74,15 @@ export default function TablaPerfiles({ profiles, onNew, onEdit }) {
                                             <Edit className="w-4 h-4" />
                                         </button>
                                         <button
-                                            onClick={() => handleDisable(item.id)}
+                                            onClick={() => handleToggleState(item)}
                                             className="p-1.5 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-50 transition-colors focus:outline-none"
-                                            title="Deshabilitar perfil"
+                                            title={item.estado ? "Deshabilitar perfil" : "Reactivar perfil"}
                                         >
-                                            <Ban className="w-4 h-4" />
+                                            {item.estado ? (
+                                                <Ban className="w-4 h-4" />
+                                            ) : (
+                                                <RefreshCcw className="w-4 h-4" />
+                                            )}
                                         </button>
                                     </div>
                                 </td>

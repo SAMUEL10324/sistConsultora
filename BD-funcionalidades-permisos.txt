@@ -55,6 +55,17 @@ INSERT INTO funcionalidad (nombre, codigo, descripcion, estado) VALUES
 ('Gestionar presupuestos', 'servicios.presupuestos', 'Generar y almacenar cotizaciones emitidas a clientes', 'activo')
 ON CONFLICT (codigo) DO NOTHING;
 
+-- ── Gestión de Sedes Provinciales (RF-8) ────────────────────
+INSERT INTO funcionalidad (nombre, codigo, descripcion, estado) VALUES
+('Gestionar sedes',      'sedes.sedes',    'Registrar, consultar, modificar y deshabilitar sedes operativas', 'activo'),
+('Vincular especialistas', 'sedes.vincular', 'Asociar especialistas a las sedes provinciales', 'activo')
+ON CONFLICT (codigo) DO NOTHING;
+
+-- ── Gestión de Áreas Técnicas (RF-9) ────────────────────────
+INSERT INTO funcionalidad (nombre, codigo, descripcion, estado) VALUES
+('Gestionar áreas',      'areas.areas',       'Registrar, consultar, modificar y deshabilitar áreas técnicas', 'activo'),
+('Integrar catálogos',   'areas.integracion', 'Vincular especialistas y servicios a cada departamento', 'activo')
+ON CONFLICT (codigo) DO NOTHING;
 
 -- ============================================================
 -- 3. FUNCIONALIDAD → PERMISOS APLICABLES
@@ -120,3 +131,21 @@ FROM permiso WHERE codigo IN ('ver', 'editar') ON CONFLICT DO NOTHING;
 INSERT INTO funcionalidad_permiso (id_funcionalidad, id_permiso)
 SELECT (SELECT id_funcionalidad FROM funcionalidad WHERE codigo = 'servicios.presupuestos'), id_permiso 
 FROM permiso WHERE codigo IN ('ver', 'crear', 'editar', 'deshabilitar') ON CONFLICT DO NOTHING;
+
+-- ── RF-8 (Sedes) ────────────────────────────────────────────
+INSERT INTO funcionalidad_permiso (id_funcionalidad, id_permiso)
+SELECT (SELECT id_funcionalidad FROM funcionalidad WHERE codigo = 'sedes.sedes'), id_permiso 
+FROM permiso WHERE codigo IN ('ver', 'crear', 'editar', 'deshabilitar', 'activar') ON CONFLICT DO NOTHING;
+
+INSERT INTO funcionalidad_permiso (id_funcionalidad, id_permiso)
+SELECT (SELECT id_funcionalidad FROM funcionalidad WHERE codigo = 'sedes.vincular'), id_permiso 
+FROM permiso WHERE codigo IN ('asociar') ON CONFLICT DO NOTHING;
+
+-- ── RF-9 (Áreas) ────────────────────────────────────────────
+INSERT INTO funcionalidad_permiso (id_funcionalidad, id_permiso)
+SELECT (SELECT id_funcionalidad FROM funcionalidad WHERE codigo = 'areas.areas'), id_permiso 
+FROM permiso WHERE codigo IN ('ver', 'crear', 'editar', 'deshabilitar', 'activar') ON CONFLICT DO NOTHING;
+
+INSERT INTO funcionalidad_permiso (id_funcionalidad, id_permiso)
+SELECT (SELECT id_funcionalidad FROM funcionalidad WHERE codigo = 'areas.integracion'), id_permiso 
+FROM permiso WHERE codigo IN ('asociar') ON CONFLICT DO NOTHING;

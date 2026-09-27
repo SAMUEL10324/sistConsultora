@@ -115,6 +115,16 @@ class PerfilController extends Controller
     }
 
     /**
+     * Reactiva el perfil.
+     */
+    public function reactivar(Perfil $perfil)
+    {
+        $perfil->update(['estado' => true]);
+
+        return redirect()->back()->with('success', 'Perfil reactivado correctamente.');
+    }
+
+    /**
      * Retorna la matriz de permisos y el estado actual para un perfil.
      */
     public function obtenerPermisos(Perfil $perfil)

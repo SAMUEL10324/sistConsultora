@@ -8,6 +8,7 @@ use Inertia\Inertia;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\PerfilController;
 use App\Http\Controllers\Admin\ModuloController;
+use App\Http\Controllers\Dashboard\Sedes\SedesController;
 
 // --- RUTAS PÚBLICAS (LANDING PAGE) ---
 Route::get('/', function () {
@@ -72,6 +73,9 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
         Route::delete('/perfiles/{perfil}', [PerfilController::class, 'deshabilitar'])
             ->middleware('permission:perfiles.perfiles.deshabilitar')
             ->name('perfiles.deshabilitar');
+        Route::patch('/perfiles/{perfil}/reactivar', [PerfilController::class, 'reactivar'])
+            ->middleware('permission:perfiles.perfiles.deshabilitar')
+            ->name('perfiles.reactivar');
 
         // --- Gestión de Permisos ---
         Route::get('/perfiles/{perfil}/permisos', [PerfilController::class, 'obtenerPermisos'])
@@ -122,6 +126,35 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
         Route::get('/{usuario}/detalle', [UserController::class, 'detalle'])
             ->middleware('permission:usuarios.usuarios.ver')
             ->name('usuarios.detalle');
+    });
+    // --------------------------------------------------------
+    // Gestión de Sedes Provinciales
+    // --------------------------------------------------------
+    Route::prefix('sedes')->group(function () {
+        Route::get('/', [SedesController::class, 'ver'])
+            ->middleware('permission:sedes.sedes.ver')
+            ->name('sedes.ver');
+            
+        Route::post('/', [SedesController::class, 'crear'])
+            ->middleware('permission:sedes.sedes.crear')
+            ->name('sedes.crear');
+            
+        Route::put('/{sede}', [SedesController::class, 'editar'])
+            ->middleware('permission:sedes.sedes.editar')
+            ->name('sedes.editar');
+            
+        Route::delete('/{sede}', [SedesController::class, 'deshabilitar'])
+            ->middleware('permission:sedes.sedes.deshabilitar')
+            ->name('sedes.deshabilitar');
+            
+        Route::patch('/{sede}/activar', [SedesController::class, 'activar'])
+            ->middleware('permission:sedes.sedes.activar')
+            ->name('sedes.activar');
+            
+        // --- Vincular Especialistas ---
+        Route::post('/{sede}/asociar', [SedesController::class, 'asociar'])
+            ->middleware('permission:sedes.vincular.asociar')
+            ->name('sedes.asociar');
     });
 });
 
