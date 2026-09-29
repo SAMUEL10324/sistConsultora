@@ -1,13 +1,13 @@
 <?php
 
+use App\Http\Controllers\Admin\ModuloController;
+use App\Http\Controllers\Admin\PerfilController;
+use App\Http\Controllers\Dashboard\Solicitudes\SolicitudController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
-
-use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\Admin\PerfilController;
-use App\Http\Controllers\Admin\ModuloController;
 use App\Http\Controllers\Dashboard\Sedes\SedesController;
 
 // --- RUTAS PÚBLICAS (LANDING PAGE) ---
@@ -38,12 +38,43 @@ Route::get('/servicios', function () {
 Route::get('/contacto', function () {
     return Inertia::render('Contact');
 });
+Route::post('/contacto', [SolicitudController::class, 'crearPublica'])->name('contacto.enviar');
 
 // --- PANEL ADMINISTRATIVO ---
 // Redirección post-login: Dashboard hacia Usuarios
 Route::get('/dashboard', function () {
     return redirect()->route('admin.usuarios.ver');
 })->middleware(['auth', 'verified'])->name('dashboard');
+
+// Bandeja de Solicitud (RF-5 / Admisión)
+Route::middleware(['auth', 'verified'])->prefix('dashboard/admision')->name('admision.')->group(function () {
+    Route::get('/', [SolicitudController::class, 'ver'])
+        ->middleware('permission:admision.solicitudes.ver')
+        ->name('ver');
+        
+    Route::post('/', [SolicitudController::class, 'crear'])
+        ->middleware('permission:admision.solicitudes.editar')
+        ->name('crear');
+        
+    Route::patch('/{solicitud}/estado', [SolicitudController::class, 'cambiarEstado'])
+        ->middleware('permission:admision.solicitudes.editar')
+        ->name('cambiar_estado');
+        
+    Route::post('/{solicitud}/convertir', [SolicitudController::class, 'convertir'])
+        ->middleware('permission:admision.transformar.convertir')
+        ->name('convertir');
+        
+    Route::delete('/{solicitud}', [SolicitudController::class, 'deshabilitar'])
+        ->middleware('permission:admision.solicitudes.deshabilitar')
+        ->name('deshabilitar');
+});
+
+// Gestión de Información de Especialistas (RF-14)
+Route::middleware(['auth', 'verified'])->prefix('dashboard/especialistas')->name('dashboard.especialistas.')->group(function () {
+    Route::get('/', function () {
+        return Inertia::render('Dashboard/Especialistas/Index');
+    })->name('index');
+});
 
 // Rutas de Perfil (Breeze)
 Route::middleware('auth')->group(function () {
@@ -138,23 +169,23 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
         Route::get('/', [SedesController::class, 'ver'])
             ->middleware('permission:sedes.sedes.ver')
             ->name('sedes.ver');
-            
+
         Route::post('/', [SedesController::class, 'crear'])
             ->middleware('permission:sedes.sedes.crear')
             ->name('sedes.crear');
-            
+
         Route::put('/{sede}', [SedesController::class, 'editar'])
             ->middleware('permission:sedes.sedes.editar')
             ->name('sedes.editar');
-            
+
         Route::delete('/{sede}', [SedesController::class, 'deshabilitar'])
             ->middleware('permission:sedes.sedes.deshabilitar')
             ->name('sedes.deshabilitar');
-            
+
         Route::patch('/{sede}/activar', [SedesController::class, 'activar'])
             ->middleware('permission:sedes.sedes.activar')
             ->name('sedes.activar');
-            
+
         // --- Vincular Especialistas ---
         Route::post('/{sede}/asociar', [SedesController::class, 'asociar'])
             ->middleware('permission:sedes.vincular.asociar')

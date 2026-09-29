@@ -320,13 +320,22 @@ export const especialistasDirectorio = [
         role: "Socio Senior - Seguridad Económica y Derecho Mercantil",
         category: "Asesoría Legal",
         area: "Seguridad Jurídica",
+        sede: "Sede Central - Ciudad de Buenos Aires",
+        matricula: "CPACF T° 88 F° 412",
         shortBio: "Especialista en fusiones y adquisiciones con más de 20 años de trayectoria en el sector corporativo.",
         experience: "22+ años",
         rating: "4.9/5.0",
         destacado: true,
         image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?fit=crop&w=400&h=400&q=80",
-
-        // Datos detallados para la vista/modal de la Página 3 del PDF
+        tags: ["Derecho Mercantil", "Fusiones y Adquisiciones", "Blindaje Patrimonial", "Arbitraje Comercial"],
+        estadoAprobacion: "aprobado",
+        visibilidad: {
+            mostrarExperiencia: true,
+            mostrarCasosExito: true,
+            mostrarPosgrados: true,
+            mostrarMetricas: true,
+            mostrarDisponibilidad: true
+        },
         disponibilidad: "Próxima cita disponible: Lunes, 24 de Mayo",
         idiomas: "Español, Inglés, Alemán",
         estado: "Activo ahora",
@@ -337,6 +346,34 @@ export const especialistasDirectorio = [
             { valor: "500+", etiqueta: "Casos Ganados" },
             { valor: "120+", etiqueta: "Empresas Asesoradas" },
             { valor: "15", etiqueta: "Publicaciones Legales" }
+        ],
+        posgrados: [
+            { id: 1, titulo: "Doctorado en Derecho Económico", institucion: "Universidad de Navarra", anio: "2006", tipo: "Doctorado" },
+            { id: 2, titulo: "Especialización en Fusiones y Adquisiciones", institucion: "Universidad de Buenos Aires (UBA)", anio: "2010", tipo: "Especialización" },
+            { id: 3, titulo: "Certificación Internacional en Arbitraje Comercial", institucion: "IAE Business School", anio: "2016", tipo: "Certificación Profesional" }
+        ],
+        casosExito: [
+            {
+                id: 1,
+                titulo: "Reestructuración y Blindaje Patrimonial Agro-Sur S.A.",
+                cliente: "Sector Agroexportador y Logística",
+                descripcion: "Diseño y ejecución de una estructura societaria holding integral con blindaje de activos frente a contingencias tributarias y de comercio exterior.",
+                resultado: "Protección efectiva del 100% de los activos operativos y reducción de un 28% en exposición a litigios."
+            },
+            {
+                id: 2,
+                titulo: "Arbitraje y Resolución de Disputa Accionaria Internacional",
+                cliente: "Sector Energético e Industrial",
+                descripcion: "Defensa procesal en litigio societario de alta cuantía económica entre accionistas mayoritarios por adquisición de planta.",
+                resultado: "Laudo arbitral favorable por U$S 14.5M y continuidad ininterrumpida de las operaciones fabriles."
+            },
+            {
+                id: 3,
+                titulo: "Readecuación Contractual y Fusión Transfronteriza",
+                cliente: "Grupo Multinacional de Tecnología",
+                descripcion: "Coordinación legal en absorción de 3 filiales provinciales con adecuación regulatoria ante organismos de control.",
+                resultado: "Integración formal completada en tiempo récord sin sanciones ni pasivos contingentes."
+            }
         ],
         trayectoria: [
             {
@@ -356,31 +393,13 @@ export const especialistasDirectorio = [
                 cargo: "Consultor de Derecho Mercantil",
                 entidad: "Asesores Económicos del Norte",
                 descripcion: "Asesoramiento preventivo a PYMES en procesos de expansión nacional y cumplimiento de normativas fiscales."
-            },
-            {
-                periodo: "FORMACIÓN",
-                cargo: "Doctorado en Derecho Económico",
-                entidad: "Universidad de Navarra",
-                descripcion: "Tesis doctoral premiada sobre protección jurídica de patrimonios transfronterizos."
             }
         ],
         serviciosEspecializados: [
-            {
-                titulo: "Litigios Complejos",
-                descripcion: "Defensa jurídica especializada en conflictos de propiedad y derecho societario."
-            },
-            {
-                titulo: "Blindaje Patrimonial",
-                descripcion: "Asesoramiento integral para la protección de activos familiares y empresariales."
-            },
-            {
-                titulo: "Auditoría Forense",
-                descripcion: "Análisis exhaustivo de flujos económicos para detectar irregularidades financieras."
-            },
-            {
-                titulo: "Derecho Concursal",
-                descripcion: "Acompañamiento legal en procesos de insolvencia y reestructuración de deuda."
-            }
+            { titulo: "Litigios Complejos", descripcion: "Defensa jurídica especializada en conflictos de propiedad y derecho societario." },
+            { titulo: "Blindaje Patrimonial", descripcion: "Asesoramiento integral para la protección de activos familiares y empresariales." },
+            { titulo: "Auditoría Forense", descripcion: "Análisis exhaustivo de flujos económicos para detectar irregularidades financieras." },
+            { titulo: "Derecho Concursal", descripcion: "Acompañamiento legal en procesos de insolvencia y reestructuración de deuda." }
         ],
         testimoniosEspecialista: [
             {
@@ -402,11 +421,22 @@ export const especialistasDirectorio = [
         role: "Directora de Auditoría Económica",
         category: "Auditoría y Riesgos",
         area: "Auditoría Económica",
+        sede: "Sede Córdoba Centro",
+        matricula: "CPCE Córdoba Mat. 14.890",
         shortBio: "Experta en auditoría forense y análisis de riesgos financieros para grandes corporaciones industriales y agropecuarias.",
         experience: "18+ años",
         rating: "4.9/5.0",
         destacado: true,
         image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?fit=crop&w=400&h=400&q=80",
+        tags: ["Auditoría Forense", "Control de Riesgo Fiscal", "Peritaje Contable", "Prevención de Fraude"],
+        estadoAprobacion: "aprobado",
+        visibilidad: {
+            mostrarExperiencia: true,
+            mostrarCasosExito: true,
+            mostrarPosgrados: true,
+            mostrarMetricas: true,
+            mostrarDisponibilidad: true
+        },
         disponibilidad: "Próxima cita disponible: Martes, 25 de Mayo",
         idiomas: "Español, Inglés",
         estado: "Activa ahora",
@@ -417,6 +447,19 @@ export const especialistasDirectorio = [
             { valor: "380+", etiqueta: "Auditorías Completadas" },
             { valor: "95+", etiqueta: "Informes Periciales" },
             { valor: "12", etiqueta: "Certificaciones Globales" }
+        ],
+        posgrados: [
+            { id: 1, titulo: "Maestría en Auditoría y Control de Gestión", institucion: "Universidad Nacional de Córdoba", anio: "2011", tipo: "Maestría / Máster" },
+            { id: 2, titulo: "Certificación Forense en Detección de Fraude (CFE)", institucion: "ACFE Internacional", anio: "2015", tipo: "Certificación Profesional" }
+        ],
+        casosExito: [
+            {
+                id: 1,
+                titulo: "Detección de Fuga de Capital y Peritaje Judicial",
+                cliente: "Corporación Agroindustrial",
+                descripcion: "Auditoría forense sobre 5 ejercicios comerciales, detectando desvíos contables internos y aportando peritaje irrefutable.",
+                resultado: "Recuperación de U$S 3.2M y subsanación completa de inconsistencias ante el fisco."
+            }
         ],
         trayectoria: [
             {
@@ -451,11 +494,22 @@ export const especialistasDirectorio = [
         role: "Especialista en Seguridad Jurídica",
         category: "Seguridad y Compliance",
         area: "Seguridad Jurídica",
+        sede: "Sede Santa Fe - Rosario",
+        matricula: "CPACF T° 74 F° 910",
         shortBio: "Consultor senior enfocado en la protección de activos y cumplimiento normativo en materia regulatoria y societaria.",
         experience: "12+ años",
         rating: "4.8/5.0",
         destacado: true,
         image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?fit=crop&w=400&h=400&q=80",
+        tags: ["Programas de Compliance", "Contratación Mercantil", "Protección de Activos", "Resolución Extrajudicial"],
+        estadoAprobacion: "aprobado",
+        visibilidad: {
+            mostrarExperiencia: true,
+            mostrarCasosExito: true,
+            mostrarPosgrados: true,
+            mostrarMetricas: true,
+            mostrarDisponibilidad: true
+        },
         disponibilidad: "Próxima cita disponible: Miércoles, 26 de Mayo",
         idiomas: "Español, Portugués",
         estado: "En consulta",
@@ -466,6 +520,18 @@ export const especialistasDirectorio = [
             { valor: "240+", etiqueta: "Contratos Blindados" },
             { valor: "60+", etiqueta: "Empresas en Compliance" },
             { valor: "100%", etiqueta: "Resolución Extrajudicial" }
+        ],
+        posgrados: [
+            { id: 1, titulo: "Especialización en Derecho de la Empresa", institucion: "Universidad Austral", anio: "2014", tipo: "Especialización" }
+        ],
+        casosExito: [
+            {
+                id: 1,
+                titulo: "Blindaje de Contratos de Cadena de Suministro",
+                cliente: "Distribuidora Mayorista de Alimentos",
+                descripcion: "Reestructuración integral de 80 contratos marco con proveedores e hipermercados con cláusulas de indexación y mitigación de litigio.",
+                resultado: "Cero juicios comerciales en 4 años y reducción del 35% en demoras de cobro."
+            }
         ],
         trayectoria: [
             {
@@ -494,11 +560,22 @@ export const especialistasDirectorio = [
         role: "Asesora de Estrategia Fiscal",
         category: "Consultoría Económica",
         area: "Auditoría Económica",
+        sede: "Sede Central - Ciudad de Buenos Aires",
+        matricula: "CPCE CABA T° 312 F° 89",
         shortBio: "Optimizando estructuras tributarias complejas para empresas de alto patrimonio y grupos familiares de inversión.",
         experience: "10+ años",
         rating: "4.9/5.0",
         destacado: false,
         image: "https://images.unsplash.com/photo-1580489944761-15a19d654956?fit=crop&w=400&h=400&q=80",
+        tags: ["Planificación Fiscal", "Holdings y Fideicomisos", "Optimización Tributaria", "Reestructuraciones"],
+        estadoAprobacion: "aprobado",
+        visibilidad: {
+            mostrarExperiencia: true,
+            mostrarCasosExito: true,
+            mostrarPosgrados: true,
+            mostrarMetricas: true,
+            mostrarDisponibilidad: true
+        },
         disponibilidad: "Próxima cita disponible: Jueves, 27 de Mayo",
         idiomas: "Español, Inglés",
         estado: "Activa ahora",
@@ -509,6 +586,18 @@ export const especialistasDirectorio = [
             { valor: "180+", etiqueta: "Reestructuraciones Fiscales" },
             { valor: "40+", etiqueta: "Holdings Creados" },
             { valor: "30%", etiqueta: "Ahorro Tributario Promedio" }
+        ],
+        posgrados: [
+            { id: 1, titulo: "Maestría en Tributación y Finanzas Públicas", institucion: "Universidad de San Andrés", anio: "2017", tipo: "Maestría / Máster" }
+        ],
+        casosExito: [
+            {
+                id: 1,
+                titulo: "Creación de Fideicomiso y Holding Familiar",
+                cliente: "Grupo Inmobiliario Familiar",
+                descripcion: "Estructuración de vehículos fiduciarios para administración patrimonial y sucesión ordenada con neutralidad impositiva.",
+                resultado: "Ahorro del 32% en carga fiscal y protección total frente a contingencias sucesorias."
+            }
         ],
         trayectoria: [
             {
@@ -537,11 +626,22 @@ export const especialistasDirectorio = [
         role: "Consultor de Litigios Económicos",
         category: "Asesoría Legal",
         area: "Consultoría Estratégica",
+        sede: "Sede Mendoza Cuyo",
+        matricula: "Col. Abogados Mza. T° 55 F° 120",
         shortBio: "Representación experta en disputas comerciales y arbitraje internacional de alta intensidad jurídica.",
         experience: "18+ años",
         rating: "4.9/5.0",
         destacado: true,
         image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?fit=crop&w=400&h=400&q=80",
+        tags: ["Arbitraje Comercial", "Conflictos Societarios", "Litigios Complejos", "Defensa Patrimonial"],
+        estadoAprobacion: "aprobado",
+        visibilidad: {
+            mostrarExperiencia: true,
+            mostrarCasosExito: true,
+            mostrarPosgrados: true,
+            mostrarMetricas: true,
+            mostrarDisponibilidad: true
+        },
         disponibilidad: "Próxima cita disponible: Viernes, 28 de Mayo",
         idiomas: "Español, Inglés, Francés",
         estado: "Activo ahora",
@@ -552,6 +652,18 @@ export const especialistasDirectorio = [
             { valor: "310+", etiqueta: "Arbitrajes Ganados" },
             { valor: "92%", etiqueta: "Acuerdos Favorables" },
             { valor: "18", etiqueta: "Años en Litigación" }
+        ],
+        posgrados: [
+            { id: 1, titulo: "Especialización en Derecho Procesal Profundizado", institucion: "Universidad Nacional de Cuyo", anio: "2009", tipo: "Especialización" }
+        ],
+        casosExito: [
+            {
+                id: 1,
+                titulo: "Defensa en Conflicto entre Socios Bodega Exportadora",
+                cliente: "Industria Vitivinícola",
+                descripcion: "Representación en demanda por disolución societaria forzosa con medidas cautelares sobre marcas y stocks.",
+                resultado: "Levantamiento de medidas cautelares y acuerdo extrajudicial satisfactorio."
+            }
         ],
         trayectoria: [
             {
@@ -580,11 +692,22 @@ export const especialistasDirectorio = [
         role: "Experta en Compliance y Ética",
         category: "Seguridad y Compliance",
         area: "Seguridad Jurídica",
+        sede: "Sede Neuquén Patagonia",
+        matricula: "CPACF T° 92 F° 301",
         shortBio: "Diseño e implementación de sistemas integrales de prevención de delitos y ética corporativa certificada.",
         experience: "14+ años",
         rating: "4.9/5.0",
         destacado: false,
         image: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?fit=crop&w=400&h=400&q=80",
+        tags: ["Compliance Penal", "Manuales de Ética", "Canales de Denuncia", "Prevención de Lavado"],
+        estadoAprobacion: "aprobado",
+        visibilidad: {
+            mostrarExperiencia: true,
+            mostrarCasosExito: true,
+            mostrarPosgrados: true,
+            mostrarMetricas: true,
+            mostrarDisponibilidad: true
+        },
         disponibilidad: "Próxima cita disponible: Lunes, 31 de Mayo",
         idiomas: "Español, Inglés",
         estado: "Activa ahora",
@@ -595,6 +718,18 @@ export const especialistasDirectorio = [
             { valor: "120+", etiqueta: "Programas de Integridad" },
             { valor: "35+", etiqueta: "Capacitaciones a Directorios" },
             { valor: "100%", etiqueta: "Auditorías Aprobadas" }
+        ],
+        posgrados: [
+            { id: 1, titulo: "Certificación Internacional en Compliance (IFCA)", institucion: "Asociación Argentina de Ética y Compliance", anio: "2016", tipo: "Certificación Profesional" }
+        ],
+        casosExito: [
+            {
+                id: 1,
+                titulo: "Implementación de Programa de Integridad Ley 27.401",
+                cliente: "Empresa de Servicios Petroleros",
+                descripcion: "Desarrollo de matriz de riesgos, código de ética, protocolo de investigaciones y canal anónimo de denuncias.",
+                resultado: "Habilitación y homologación formal para licitaciones públicas de gran porte."
+            }
         ],
         trayectoria: [
             {
@@ -617,3 +752,4 @@ export const especialistasDirectorio = [
         ]
     }
 ];
+

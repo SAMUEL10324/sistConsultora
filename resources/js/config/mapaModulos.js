@@ -18,7 +18,7 @@ export const MAPA_DOMINIOS = {
 
     // ---- Admisión y Clientes ----
     admision: {
-        label: 'Admisión',
+        label: 'Bandeja de Solicitud',
         ruta: '/dashboard/admision',
         // Ícono de bandeja de entrada / embudo
         icono: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-7 4h8m-9 4h10m-2.18 4H5.82a2 2 0 0 1-1.926-1.464L3.064 12.33A2 2 0 0 1 5 9.87h14a2 2 0 0 1 1.936 2.46l-.83 3.196A2 2 0 0 1 18.18 17H15m-3 0v4m0 0-3-3m3 3 3-3" />',
@@ -44,6 +44,14 @@ export const MAPA_DOMINIOS = {
         ruta: '/dashboard/sedes',
         // Ícono de edificio
         icono: '<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />'
+    },
+
+    // ---- Especialistas y Autogestión (RF-14) ----
+    especialistas: {
+        label: 'Especialistas',
+        ruta: '/dashboard/especialistas',
+        // Ícono de perfil / credencial
+        icono: '<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />',
     }
 };
 

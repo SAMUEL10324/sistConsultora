@@ -8,7 +8,8 @@ export default function MenuLateral({ user, userPermissions = [] }) {
 
     // Comprueba si el usuario tiene el permiso del dominio (ej: "ver_usuarios")
     const hasPermission = (domain) => {
-        return userPermissions.includes(`ver_${domain}`); 
+        if (domain === 'especialistas') return true;
+        return userPermissions.includes(`ver_${domain}`);
     };
 
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -29,7 +30,7 @@ export default function MenuLateral({ user, userPermissions = [] }) {
     const sidebarStructure = [
         {
             seccion: 'Gestión Operativa',
-            dominios: ['admision', 'clientes', 'servicios', 'sedes']
+            dominios: ['admision', 'clientes', 'servicios', 'sedes', 'especialistas']
         },
         {
             seccion: 'Seguridad y Accesos',
@@ -66,9 +67,9 @@ export default function MenuLateral({ user, userPermissions = [] }) {
                                 {dominiosPermitidos.map((dominioCode) => {
                                     // Buscamos los datos visuales en nuestro Mapper
                                     const moduloInfo = MAPA_DOMINIOS[dominioCode];
-                                    
+
                                     // Prevención de errores si un dominio no existe en el mapper
-                                    if (!moduloInfo) return null; 
+                                    if (!moduloInfo) return null;
 
                                     const isActive = url.startsWith(moduloInfo.ruta);
 
@@ -76,21 +77,20 @@ export default function MenuLateral({ user, userPermissions = [] }) {
                                         <Link
                                             key={dominioCode}
                                             href={moduloInfo.ruta}
-                                            className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 ${
-                                                isActive
-                                                ? 'bg-blue-600/15 text-blue-400 font-medium'
-                                                : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                                            }`}
+                                            className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 ${isActive
+                                                    ? 'bg-blue-600/15 text-blue-400 font-medium'
+                                                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                                                }`}
                                         >
                                             {/* Renderizado de SVG Crudo pasándole las props de Tailwind */}
-                                            <svg 
-                                                xmlns="http://www.w3.org/2000/svg" 
-                                                fill="none" 
-                                                viewBox="0 0 24 24" 
-                                                strokeWidth={1.5} 
-                                                stroke="currentColor" 
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                fill="none"
+                                                viewBox="0 0 24 24"
+                                                strokeWidth={1.5}
+                                                stroke="currentColor"
                                                 className="w-5 h-5 shrink-0"
-                                                dangerouslySetInnerHTML={{ __html: moduloInfo.icono }} 
+                                                dangerouslySetInnerHTML={{ __html: moduloInfo.icono }}
                                             />
                                             <span className="text-sm">{moduloInfo.label}</span>
                                         </Link>
@@ -104,7 +104,7 @@ export default function MenuLateral({ user, userPermissions = [] }) {
 
             {/* Footer de Usuario */}
             <div className="p-4 border-t border-slate-800 bg-slate-900/50 relative" ref={userMenuRef}>
-                
+
                 {/* Menú Desplegable (Popover) */}
                 {isUserMenuOpen && (
                     <div className="absolute bottom-full left-4 right-4 mb-2 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-50 animate-in fade-in slide-in-from-bottom-2 duration-200">
@@ -114,16 +114,16 @@ export default function MenuLateral({ user, userPermissions = [] }) {
                             </p>
                         </div>
                         <div className="py-1">
-                            <Link 
-                                href="/profile" 
+                            <Link
+                                href="/profile"
                                 className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                                 onClick={() => setIsUserMenuOpen(false)}
                             >
                                 <User className="w-4 h-4 text-gray-500" />
                                 Mi cuenta
                             </Link>
-                            <Link 
-                                href="/" 
+                            <Link
+                                href="/"
                                 className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                                 onClick={() => setIsUserMenuOpen(false)}
                             >
@@ -132,10 +132,10 @@ export default function MenuLateral({ user, userPermissions = [] }) {
                             </Link>
                         </div>
                         <div className="border-t border-gray-100 py-1">
-                            <Link 
-                                href={route('logout')} 
-                                method="post" 
-                                as="button" 
+                            <Link
+                                href={route('logout')}
+                                method="post"
+                                as="button"
                                 className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors text-left"
                             >
                                 <LogOut className="w-4 h-4" />
@@ -146,7 +146,7 @@ export default function MenuLateral({ user, userPermissions = [] }) {
                 )}
 
                 {/* Botón de Perfil */}
-                <button 
+                <button
                     onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
                     className="w-full flex items-center gap-3 p-2 -m-2 rounded-xl hover:bg-slate-800/80 transition-colors focus:outline-none"
                 >
@@ -156,8 +156,8 @@ export default function MenuLateral({ user, userPermissions = [] }) {
                     <div className="flex-1 min-w-0 text-left">
                         <p className="text-sm font-medium text-white truncate">{user?.name || 'Usuario'}</p>
                         <p className="text-xs text-slate-400 truncate">
-                            {user?.perfiles?.length > 0 
-                                ? user.perfiles.map(p => p.nombre).join(', ') 
+                            {user?.perfiles?.length > 0
+                                ? user.perfiles.map(p => p.nombre).join(', ')
                                 : 'Sin perfil'}
                         </p>
                     </div>

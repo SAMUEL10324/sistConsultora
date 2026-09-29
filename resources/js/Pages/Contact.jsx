@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { 
     sedesProvinciales, 
@@ -11,7 +11,7 @@ export default function Contact({ auth }) {
     // Sede activa seleccionada para RF-4.3
     const [selectedSedeId, setSelectedSedeId] = useState('formosa');
     
-    // Estado del formulario simulado (Frontend puro sin tocar backend)
+    // Estado del formulario
     const [formData, setFormData] = useState({
         nombre: '',
         apellidos: '',
@@ -21,13 +21,23 @@ export default function Contact({ auth }) {
         mensaje: ''
     });
     const [formSubmitted, setFormSubmitted] = useState(false);
+    const [enviando, setEnviando] = useState(false);
 
     const activeSede = sedesProvinciales.find(s => s.id === selectedSedeId) || sedesProvinciales[0];
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        // Simulación frontend exitosa
-        setFormSubmitted(true);
+        setEnviando(true);
+        router.post(route('contacto.enviar'), formData, {
+            preserveScroll: true,
+            onSuccess: () => {
+                setFormSubmitted(true);
+                setEnviando(false);
+            },
+            onError: () => {
+                setEnviando(false);
+            }
+        });
     };
 
     return (
