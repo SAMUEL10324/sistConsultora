@@ -1,5 +1,4 @@
 import React from 'react';
-import { Plus } from 'lucide-react';
 import KanbanCard from './KanbanCard';
 
 export default function KanbanBoard({ 
@@ -69,15 +68,6 @@ export default function KanbanBoard({
                                     {itemsColumna.length}
                                 </span>
                             </div>
-
-                            <button
-                                type="button"
-                                onClick={() => onNuevaSolicitud(col.id)}
-                                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/80 transition-colors"
-                                title={`Añadir solicitud a ${col.titulo}`}
-                            >
-                                <Plus className="w-4 h-4" />
-                            </button>
                         </div>
 
                         {/* Listado de Tarjetas */}
