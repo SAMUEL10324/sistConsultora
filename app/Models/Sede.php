@@ -14,7 +14,9 @@ class Sede extends Model
 
     protected $fillable = [
         'nombre',
+        'direccion',
         'provincia',
+        'pais',
         'telefono_contacto',
         'estado',
         'imagen_url',

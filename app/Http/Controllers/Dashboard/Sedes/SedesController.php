@@ -35,6 +35,7 @@ class SedesController extends Controller
             return [
                 'id' => $sede->id,
                 'nombre' => $sede->nombre,
+                'direccion' => $sede->direccion,
                 'provincia' => $sede->provincia,
                 'telefono_contacto' => $sede->telefono_contacto,
                 'email' => $sede->email,
@@ -74,7 +75,9 @@ class SedesController extends Controller
     {
         $validated = $request->validate([
             'nombre' => 'required|string|max:100',
+            'direccion' => 'nullable|string|max:255',
             'provincia' => 'required|string|max:100',
+            'pais' => 'nullable|string|max:100',
             'telefono_contacto' => 'nullable|string|max:50',
             'email' => 'nullable|email|max:150',
             'estado' => 'boolean',
@@ -107,7 +110,9 @@ class SedesController extends Controller
 
         $validated = $request->validate([
             'nombre' => 'required|string|max:100',
+            'direccion' => 'nullable|string|max:255',
             'provincia' => 'required|string|max:100',
+            'pais' => 'nullable|string|max:100',
             'telefono_contacto' => 'nullable|string|max:50',
             'email' => 'nullable|email|max:150',
             'estado' => 'boolean',

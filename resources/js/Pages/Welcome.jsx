@@ -83,6 +83,47 @@ export default function Welcome({ auth }) {
                 </div>
             </section>
 
+            {/* Banner CTA Oscuro Curvado (Fiel al PDF Pág. 1) */}
+            <section className="py-20 bg-white">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="cta-dark-box bg-sej-primary text-white rounded-3xl p-10 md:p-14 text-center shadow-2xl relative overflow-hidden">
+                        
+                        {/* Decoración geométrica sutil de fondo */}
+                        <div className="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-white/5 pointer-events-none"></div>
+                        <div className="absolute -left-20 -bottom-20 w-80 h-80 rounded-full bg-sej-accent/10 pointer-events-none"></div>
+
+                        <div className="relative z-10 max-w-3xl mx-auto space-y-6">
+                            <span className="badge-gold bg-white/10 text-sej-accent border-sej-accent/40">
+                                Consulta Gratuita
+                            </span>
+                            
+                            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                                ¿Listo para asegurar el futuro de su empresa?
+                            </h2>
+
+                            <p className="text-base text-gray-300 leading-relaxed">
+                                Agende hoy mismo una consulta inicial sin compromiso con uno de nuestros especialistas senior. Analizaremos su caso con total confidencialidad.
+                            </p>
+
+                            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+                                <Link 
+                                    href="/contacto" 
+                                    className="btn-primary w-full sm:w-auto"
+                                >
+                                    Agendar consulta &rarr;
+                                </Link>
+                                <Link 
+                                    href="/nosotros" 
+                                    className="bg-white text-sej-primary font-medium px-7 py-3 rounded-lg hover:bg-gray-100 transition-colors shadow-md w-full sm:w-auto text-center"
+                                >
+                                    Saber más sobre nosotros
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             {/* RF-4.5: Pilares de Seguridad Integral (3 Áreas Madre) */}
             <section className="py-24 bg-sej-surface">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -207,46 +248,6 @@ export default function Welcome({ auth }) {
                 </div>
             </section>
 
-            {/* Banner CTA Oscuro Curvado (Fiel al PDF Pág. 1) */}
-            <section className="py-20 bg-white">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="cta-dark-box bg-sej-primary text-white rounded-3xl p-10 md:p-14 text-center shadow-2xl relative overflow-hidden">
-                        
-                        {/* Decoración geométrica sutil de fondo */}
-                        <div className="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-white/5 pointer-events-none"></div>
-                        <div className="absolute -left-20 -bottom-20 w-80 h-80 rounded-full bg-sej-accent/10 pointer-events-none"></div>
-
-                        <div className="relative z-10 max-w-3xl mx-auto space-y-6">
-                            <span className="badge-gold bg-white/10 text-sej-accent border-sej-accent/40">
-                                Consulta Gratuita
-                            </span>
-                            
-                            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-                                ¿Listo para asegurar el futuro de su empresa?
-                            </h2>
-
-                            <p className="text-base text-gray-300 leading-relaxed">
-                                Agende hoy mismo una consulta inicial sin compromiso con uno de nuestros especialistas senior. Analizaremos su caso con total confidencialidad.
-                            </p>
-
-                            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-                                <Link 
-                                    href="/contacto" 
-                                    className="btn-primary w-full sm:w-auto"
-                                >
-                                    Solicitar Cita &rarr;
-                                </Link>
-                                <Link 
-                                    href="/nosotros" 
-                                    className="bg-white text-sej-primary font-medium px-7 py-3 rounded-lg hover:bg-gray-100 transition-colors shadow-md w-full sm:w-auto text-center"
-                                >
-                                    Saber más sobre nosotros
-                                </Link>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
 
             {/* Franja: Respaldados por Instituciones Líderes */}
             <section className="py-12 bg-sej-surface border-t border-gray-100">
