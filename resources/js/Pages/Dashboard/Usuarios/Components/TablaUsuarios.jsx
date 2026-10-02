@@ -28,7 +28,7 @@ export default function TablaUsuarios({ usuarios, onViewDetails, onEdit, onToggl
                                         </div>
                                         <div className="ml-4">
                                             <div className="text-sm font-semibold text-gray-900">{usuario.name} {usuario.apellido}</div>
-                                            <div className="text-xs text-gray-500">{usuario.matricula || `USR-${usuario.id.toString().padStart(3, '0')}`}</div>
+                                            {usuario.matricula && <div className="text-xs text-gray-500">{usuario.matricula}</div>}
                                         </div>
                                     </div>
                                 </td>

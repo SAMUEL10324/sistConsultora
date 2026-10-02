@@ -74,7 +74,7 @@ export default function ModalSede({ isOpen, onClose, sede }) {
                             <Building className="w-5 h-5 text-slate-600" />
                         </div>
                         <div>
-                            <h2 className="text-[19px] font-bold text-slate-900 leading-tight">Registro de Sede</h2>
+                            <h2 className="text-[19px] font-bold text-slate-900 leading-tight">{isEditing ? 'Editar Sede' : 'Registro de Sede'}</h2>
                             <p className="text-[13px] text-slate-500 mt-1 font-medium">Complete los datos para {isEditing ? 'editar' : 'crear'} la información de la sede provincial.</p>
                         </div>
                     </div>
