@@ -35,7 +35,7 @@ export default function SedesIndex() {
 
     return (
         <DashboardLayout 
-            titulo="" 
+            titulo="Sedes Operativas" 
             migas="Sedes / Dashboard Principal"
         >
             <Head title="Sedes Provinciales" />

@@ -1,15 +1,18 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import { Building, MapPin, Phone, Mail, Clock } from 'lucide-react';
 import { 
-    sedesProvinciales, 
     guiaDeAtencion, 
     areasDeServicio 
 } from '@/data/consultoraData';
 
-export default function Contact({ auth }) {
-    // Sede activa seleccionada para RF-4.3
-    const [selectedSedeId, setSelectedSedeId] = useState('formosa');
+export default function Contact({ auth, sedes = [] }) {
+    // Extraer provincias únicas de las sedes de la BD
+    const provinciasUnicas = [...new Set(sedes.map(s => s.provincia).filter(Boolean))];
+    
+    // Provincia activa seleccionada
+    const [selectedProvincia, setSelectedProvincia] = useState(provinciasUnicas.length > 0 ? provinciasUnicas[0] : '');
     
     // Estado del formulario
     const [formData, setFormData] = useState({
@@ -23,7 +26,13 @@ export default function Contact({ auth }) {
     const [formSubmitted, setFormSubmitted] = useState(false);
     const [enviando, setEnviando] = useState(false);
 
-    const activeSede = sedesProvinciales.find(s => s.id === selectedSedeId) || sedesProvinciales[0];
+
+
+    // Filtrar sedes por la provincia activa
+    const sedesFiltradas = sedes.filter(s => s.provincia === selectedProvincia);
+    
+    // Sede representativa para usar en el mensaje de éxito y CTAs inferiores
+    const activeSedeParaCTAs = sedesFiltradas.length > 0 ? sedesFiltradas[0] : (sedes[0] || {});
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -89,7 +98,7 @@ export default function Contact({ auth }) {
                                             Consulta de Admisión Enviada
                                         </h4>
                                         <p className="text-sm text-emerald-700 max-w-md mx-auto">
-                                            Gracias por comunicarse con SEJ Consultora. Su caso ha sido asignado al equipo de triaje técnico para la sede de <strong>{activeSede.ciudad}</strong>. Un especialista senior se comunicará a la brevedad.
+                                            Gracias por comunicarse con SEJ Consultora. Su caso ha sido asignado al equipo de triaje técnico para la sede de <strong>{activeSedeParaCTAs?.provincia || 'Central'}</strong>. Un especialista senior se comunicará a la brevedad.
                                         </p>
                                         <button 
                                             type="button" 
@@ -212,6 +221,7 @@ export default function Contact({ auth }) {
                         <div className="lg:col-span-5 space-y-6">
                             
                             {/* Selector de Sedes Provinciales (RF-4.3) */}
+                            {/* Tabs de Selección de Provincia */}
                             <div className="bg-white rounded-2xl shadow-card p-6 border border-gray-100">
                                 <span className="badge-gold text-[10px] mb-2">
                                     Jurisdicciones en Argentina
@@ -221,91 +231,85 @@ export default function Contact({ auth }) {
                                 </h3>
                                 
                                 {/* Tabs de Selección de Sede */}
-                                <div className="grid grid-cols-3 gap-2 bg-gray-100 p-1.5 rounded-xl mb-6">
-                                    {sedesProvinciales.map((sede) => (
+                                <div className="inline-flex flex-wrap gap-2 bg-gray-100 p-1.5 rounded-xl mb-6">
+                                    {provinciasUnicas.map((provincia, idx) => (
                                         <button
-                                            key={sede.id}
+                                            key={idx}
                                             type="button"
-                                            onClick={() => setSelectedSedeId(sede.id)}
+                                            onClick={() => setSelectedProvincia(provincia)}
                                             className={`py-2 px-2 rounded-lg text-xs font-bold transition text-center ${
-                                                selectedSedeId === sede.id 
+                                                selectedProvincia === provincia 
                                                     ? 'bg-sej-primary text-white shadow-sm' 
                                                     : 'text-gray-600 hover:text-sej-primary'
                                             }`}
                                         >
-                                            {sede.ciudad}
+                                            {provincia}
                                         </button>
                                     ))}
                                 </div>
 
-                                {/* Ficha de la Sede Seleccionada (Fiel al PDF) */}
-                                <div className="space-y-4">
-                                    {/* Nombre de la Sede */}
-                                    <div className="flex items-start gap-3">
-                                        <div className="w-8 h-8 rounded-lg bg-blue-50 text-sej-highlight flex items-center justify-center flex-shrink-0 mt-0.5">
-                                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                                            </svg>
-                                        </div>
-                                        <div>
-                                            <div className="flex items-center gap-2">
-                                                <h4 className="font-bold text-sej-primary text-base">
-                                                    {activeSede.nombre}
-                                                </h4>
-                                                {activeSede.esSedeCentral && (
-                                                    <span className="badge-gold text-[9px] py-0 px-2">Central</span>
-                                                )}
+                                {/* Fichas de las Sedes de la Provincia Seleccionada */}
+                                <div className="space-y-6">
+                                    {sedesFiltradas.map((sede) => (
+                                        <div key={sede.id} className="space-y-4 pb-6 border-b border-gray-100 last:border-0 last:pb-0">
+                                            {/* Nombre de la Sede */}
+                                            <div className="flex items-start gap-3">
+                                                <div className="w-8 h-8 rounded-lg bg-blue-50 text-sej-highlight flex items-center justify-center flex-shrink-0 mt-0.5">
+                                                    <Building className="w-4 h-4" />
+                                                </div>
+                                                <div>
+                                                    <div className="flex items-center gap-2">
+                                                        <h4 className="font-bold text-sej-primary text-base">
+                                                            {sede.nombre}
+                                                        </h4>
+                                                    </div>
+                                                    <p className="text-xs text-gray-600 mt-0.5">Sede operativa de operaciones jurídicas y coordinación.</p>
+                                                </div>
                                             </div>
-                                            <p className="text-xs text-gray-600 mt-0.5">{activeSede.descripcion}</p>
-                                        </div>
-                                    </div>
 
-                                    {/* Dirección */}
-                                    <div className="flex items-start gap-3 pt-3 border-t border-gray-100">
-                                        <div className="w-8 h-8 rounded-lg bg-blue-50 text-sej-highlight flex items-center justify-center flex-shrink-0">
-                                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                            </svg>
-                                        </div>
-                                        <div className="text-xs">
-                                            <span className="font-bold text-gray-500 block uppercase tracking-wider text-[10px]">Dirección</span>
-                                            <span className="text-gray-800 font-semibold">{activeSede.direccion}</span>
-                                            <span className="text-gray-500 block">{activeSede.codigoPostal}</span>
-                                        </div>
-                                    </div>
+                                            {/* Dirección */}
+                                            <div className="flex items-start gap-3 pt-3 border-t border-gray-100">
+                                                <div className="w-8 h-8 rounded-lg bg-blue-50 text-sej-highlight flex items-center justify-center flex-shrink-0">
+                                                    <MapPin className="w-4 h-4" />
+                                                </div>
+                                                <div className="text-xs">
+                                                    <span className="font-bold text-gray-500 block uppercase tracking-wider text-[10px]">Dirección</span>
+                                                    <span className="text-gray-800 font-semibold">{sede.direccion}</span>
+                                                    <span className="text-gray-500 block">{sede.provincia}{sede.pais ? `, ${sede.pais}` : ''}</span>
+                                                </div>
+                                            </div>
 
-                                    {/* Teléfono Directo */}
-                                    <div className="flex items-start gap-3 pt-3 border-t border-gray-100">
-                                        <div className="w-8 h-8 rounded-lg bg-blue-50 text-sej-highlight flex items-center justify-center flex-shrink-0">
-                                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                                            </svg>
-                                        </div>
-                                        <div className="text-xs">
-                                            <span className="font-bold text-gray-500 block uppercase tracking-wider text-[10px]">Teléfono Directo</span>
-                                            <a href={`tel:${activeSede.telefono}`} className="text-sej-primary font-bold hover:text-sej-highlight transition block">
-                                                {activeSede.telefono}
-                                            </a>
-                                            <span className="text-gray-500 text-[11px]">Guardia: {activeSede.telefonoSecundario}</span>
-                                        </div>
-                                    </div>
+                                            {/* Teléfono Directo */}
+                                            <div className="flex items-start gap-3 pt-3 border-t border-gray-100">
+                                                <div className="w-8 h-8 rounded-lg bg-blue-50 text-sej-highlight flex items-center justify-center flex-shrink-0">
+                                                    <Phone className="w-4 h-4" />
+                                                </div>
+                                                <div className="text-xs">
+                                                    <span className="font-bold text-gray-500 block uppercase tracking-wider text-[10px]">Teléfono Directo</span>
+                                                    <a href={`tel:${sede.telefono_contacto}`} className="text-sej-primary font-bold hover:text-sej-highlight transition block">
+                                                        {sede.telefono_contacto || 'No disponible'}
+                                                    </a>
+                                                </div>
+                                            </div>
 
-                                    {/* Email */}
-                                    <div className="flex items-start gap-3 pt-3 border-t border-gray-100">
-                                        <div className="w-8 h-8 rounded-lg bg-blue-50 text-sej-highlight flex items-center justify-center flex-shrink-0">
-                                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                                            </svg>
+                                            {/* Email */}
+                                            <div className="flex items-start gap-3 pt-3 border-t border-gray-100">
+                                                <div className="w-8 h-8 rounded-lg bg-blue-50 text-sej-highlight flex items-center justify-center flex-shrink-0">
+                                                    <Mail className="w-4 h-4" />
+                                                </div>
+                                                <div className="text-xs">
+                                                    <span className="font-bold text-gray-500 block uppercase tracking-wider text-[10px]">Email Institucional</span>
+                                                    <a href={`mailto:${sede.email}`} className="text-sej-primary font-medium hover:text-sej-highlight transition block">
+                                                        {sede.email || 'No disponible'}
+                                                    </a>
+                                                </div>
+                                            </div>
                                         </div>
-                                        <div className="text-xs">
-                                            <span className="font-bold text-gray-500 block uppercase tracking-wider text-[10px]">Email Institucional</span>
-                                            <a href={`mailto:${activeSede.email}`} className="text-sej-primary font-medium hover:text-sej-highlight transition block">
-                                                {activeSede.email}
-                                            </a>
-                                            <span className="text-gray-400 text-[11px]">{activeSede.emailPrivado}</span>
-                                        </div>
-                                    </div>
+                                    ))}
+                                    
+                                    {sedesFiltradas.length === 0 && (
+                                        <p className="text-sm text-gray-500 text-center py-4">No hay sedes registradas para esta provincia.</p>
+                                    )}
                                 </div>
                             </div>
 
@@ -313,9 +317,7 @@ export default function Contact({ auth }) {
                             <div className="card-sej p-6 border border-gray-100 space-y-3">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
-                                        <svg className="w-4 h-4 text-sej-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
+                                        <Clock className="w-4 h-4 text-sej-accent" />
                                         <h4 className="font-bold text-sej-primary text-sm">Horario de Atención</h4>
                                     </div>
                                     <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
@@ -325,12 +327,8 @@ export default function Contact({ auth }) {
 
                                 <div className="space-y-2 text-xs pt-2">
                                     <div className="flex justify-between text-gray-600">
-                                        <span>Lunes - Jueves</span>
-                                        <span className="font-semibold text-gray-800">{activeSede.horario.semana.split(': ')[1] || '08:30 - 18:30'}</span>
-                                    </div>
-                                    <div className="flex justify-between text-gray-600">
-                                        <span>Viernes</span>
-                                        <span className="font-semibold text-gray-800">{activeSede.horario.viernes.split(': ')[1] || '08:30 - 16:00'}</span>
+                                        <span>Lunes - Viernes</span>
+                                        <span className="font-semibold text-gray-800">08:00 - 18:00</span>
                                     </div>
                                     <div className="flex justify-between text-gray-400">
                                         <span>Sábado y Domingo</span>
@@ -346,12 +344,12 @@ export default function Contact({ auth }) {
                             {/* Tarjeta Visual de Ubicación / Mapa (Fiel al PDF) */}
                             <div className="card-sej p-6 text-center bg-sej-surface border border-gray-200">
                                 <div className="w-10 h-10 rounded-full bg-sej-primary text-white flex items-center justify-center mx-auto mb-3">
-                                    📍
+                                    <MapPin className="w-5 h-5" />
                                 </div>
-                                <h5 className="font-bold text-sej-primary text-sm">SEJ Consultora - {activeSede.nombre}</h5>
-                                <p className="text-xs text-gray-500 mt-1 mb-4">{activeSede.direccion}, {activeSede.ciudad}</p>
+                                <h5 className="font-bold text-sej-primary text-sm">SEJ Consultora - {activeSedeParaCTAs?.nombre}</h5>
+                                <p className="text-xs text-gray-500 mt-1 mb-4">{activeSedeParaCTAs?.direccion}, {activeSedeParaCTAs?.provincia}</p>
                                 <a 
-                                    href={`https://maps.google.com/?q=${encodeURIComponent(activeSede.direccion + ', ' + activeSede.ciudad + ', Argentina')}`}
+                                    href={`https://maps.google.com/?q=${encodeURIComponent((activeSedeParaCTAs?.direccion || '') + ', ' + (activeSedeParaCTAs?.provincia || '') + ', Argentina')}`}
                                     target="_blank" 
                                     rel="noreferrer"
                                     className="btn-outline text-xs py-2 px-4 w-full"
@@ -447,12 +445,10 @@ export default function Contact({ auth }) {
 
                             <div className="flex flex-wrap items-center gap-3">
                                 <a 
-                                    href={`tel:${activeSede.telefono}`} 
+                                    href={`tel:${activeSedeParaCTAs?.telefono_contacto}`} 
                                     className="bg-white text-sej-primary hover:bg-gray-100 font-bold px-6 py-3 rounded-xl transition text-xs shadow inline-flex items-center gap-2"
                                 >
-                                    <svg className="w-4 h-4 text-sej-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                                    </svg>
+                                    <Phone className="w-4 h-4 text-sej-primary" />
                                     Llamar Ahora
                                 </a>
                                 <a 

@@ -35,8 +35,11 @@ Route::get('/nosotros', function () {
 Route::get('/servicios', function () {
     return Inertia::render('Services');
 });
+use App\Models\Sede;
+
 Route::get('/contacto', function () {
-    return Inertia::render('Contact');
+    $sedes = Sede::where('estado', true)->get();
+    return Inertia::render('Contact', ['sedes' => $sedes]);
 });
 Route::post('/contacto', [SolicitudController::class, 'crearPublica'])->name('contacto.enviar');
 
