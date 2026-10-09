@@ -1,8 +1,7 @@
-import React, { useState, useMemo } from 'react';
-import { Head, Link } from '@inertiajs/react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
 import DashboardLayout from '@/Layouts/DashboardLayout';
-import { especialistasDirectorio } from '@/data/consultoraData';
-import { toastExito, toastInfo } from '@/composables/useToast';
+import { toastExito, toastInfo, toastError } from '@/composables/useToast';
 
 import BannerEstadoValidacion from './Components/BannerEstadoValidacion';
 import FormularioDatosBasicos from './Components/FormularioDatosBasicos';
@@ -14,159 +13,287 @@ import ResumenMetricasEspecialista from './Components/ResumenMetricasEspecialist
 import ModalDetalleEspecialista from '@/Components/ModalDetalleEspecialista';
 
 import { 
-    UserCheck, 
-    Sparkles, 
-    Eye, 
-    ShieldCheck, 
     ExternalLink, 
     RotateCcw,
-    Layers,
-    Save
+    Save,
+    Send,
+    Eye,
+    ShieldCheck,
+    UserCheck,
+    BookOpen
 } from 'lucide-react';
 
-export default function Index({ auth }) {
-    // Lista de especialistas para simulación (por defecto inicia con el primero)
-    const [listaEspecialistas, setListaEspecialistas] = useState(especialistasDirectorio);
-    const [idEspecialistaSeleccionado, setIdEspecialistaSeleccionado] = useState(1);
+/**
+ * Vista Principal: Autogestión Curricular de Especialistas
+ * Permite al profesional del staff gestionar sus credenciales, foto, etiquetas,
+ * posgrados, casos de éxito y visibilidad pública con aprobación directiva.
+ */
+export default function Index({ 
+    auth, 
+    especialista = null, 
+    sedes = [], 
+    areas = [], 
+    metricas = {}, 
+    flash = {},
+    errors = {} 
+}) {
+    // Normalización de datos iniciales provenientes de Inertia o del usuario autenticado
+    const datosIniciales = useMemo(() => {
+        const esp = especialista || {};
+        const usuarioAuth = auth?.user || {};
 
-    // Especialista activo en edición
-    const especialistaOriginal = useMemo(() => {
-        return listaEspecialistas.find(e => e.id === Number(idEspecialistaSeleccionado)) || listaEspecialistas[0];
-    }, [listaEspecialistas, idEspecialistaSeleccionado]);
+        const nombreInicial = esp.nombre || esp.name || `${usuarioAuth.name || ''} ${usuarioAuth.apellido || ''}`.trim() || 'Especialista Profesional';
+        const cargoInicial = esp.cargo || esp.role || 'Consultor Asociado';
+        const areaInicial = esp.area || usuarioAuth.area?.nombre || 'Seguridad Jurídica';
+        const sedeInicial = esp.sede || usuarioAuth.sede?.nombre || 'Sede Central - Ciudad de Buenos Aires';
+        const matriculaInicial = esp.matricula || usuarioAuth.matricula || '';
+        const experienciaInicial = esp.experiencia || esp.experience || '10 años de ejercicio profesional';
+        const fotoInicial = esp.fotoPerfil || esp.foto_perfil || esp.image || '';
+        const idiomasIniciales = esp.idiomas || 'Español, Inglés';
+        const lemaInicial = esp.lemaProfesional || esp.sobreTitulo || 'Compromiso técnico y excelencia en la resolución estratégica de controversias.';
+        const biografiaInicial = esp.biografia || esp.sobreTexto || 'Profesional de amplia trayectoria en el asesoramiento directivo, estructuración de soluciones patrimoniales y prevención de contingencias corporativas.';
 
-    // Estado del borrador en edición local (RF-14.1)
-    const [datosEdicion, setDatosEdicion] = useState({ ...especialistaOriginal });
+        const etiquetasIniciales = Array.isArray(esp.etiquetas) 
+            ? esp.etiquetas 
+            : (Array.isArray(esp.tags) ? esp.tags : ['Derecho Societario', 'Consultoría Estratégica', 'Blindaje Patrimonial']);
 
-    // Estado de validación por parte del titular (RF-14.4)
-    // 'aprobado' | 'pendiente' | 'borrador'
-    const [estadoAprobacion, setEstadoAprobacion] = useState(especialistaOriginal.estadoAprobacion || 'aprobado');
-    const [tieneCambiosSinGuardar, setTieneCambiosSinGuardar] = useState(false);
-    const [ultimaActualizacion, setUltimaActualizacion] = useState('24 de Mayo, 2024');
+        const casosIniciales = Array.isArray(esp.casosExito) 
+            ? esp.casosExito 
+            : (Array.isArray(esp.casos_exito) ? esp.casos_exito : []);
 
-    // Control del modal de vista previa
+        const posgradosIniciales = Array.isArray(esp.posgrados) 
+            ? esp.posgrados 
+            : [];
+
+        const visibilidadInicial = esp.visibilidad || {
+            mostrarExperiencia: true,
+            mostrarCasosExito: true,
+            mostrarPosgrados: true,
+            mostrarMetricas: true,
+            mostrarDisponibilidad: true
+        };
+
+        return {
+            id: esp.id || usuarioAuth.id || 1,
+            nombre: nombreInicial,
+            cargo: cargoInicial,
+            area: areaInicial,
+            sede: sedeInicial,
+            matricula: matriculaInicial,
+            experiencia: experienciaInicial,
+            fotoPerfil: fotoInicial,
+            fotoArchivo: null,
+            idiomas: idiomasIniciales,
+            lemaProfesional: lemaInicial,
+            biografia: biografiaInicial,
+            etiquetas: etiquetasIniciales,
+            casosExito: casosIniciales,
+            posgrados: posgradosIniciales,
+            visibilidad: visibilidadInicial,
+            estadoAprobacion: esp.estadoAprobacion || esp.estado_aprobacion || 'aprobado',
+            fechaUltimaRevision: esp.fechaUltimaRevision || esp.fecha_ultima_revision || null,
+            observacionesTitular: esp.observacionesTitular || esp.observaciones_titular || null
+        };
+    }, [especialista, auth]);
+
+    // Estado editable en memoria
+    const [datosEdicion, setDatosEdicion] = useState(datosIniciales);
+    // Copia prístina para calcular si existen modificaciones sin guardar
+    const [datosOriginales, setDatosOriginales] = useState(datosIniciales);
+
+    // Estado de validación por parte del Titular: 'aprobado' | 'pendiente' | 'borrador' | 'observado'
+    const [estadoAprobacion, setEstadoAprobacion] = useState(datosIniciales.estadoAprobacion);
+    const [estaGuardando, setEstaGuardando] = useState(false);
     const [modalVistaPreviaAbierto, setModalVistaPreviaAbierto] = useState(false);
 
-    // Cambiar de especialista para pruebas
-    const handleCambiarEspecialista = (id) => {
-        const nuevo = listaEspecialistas.find(e => e.id === Number(id));
-        if (nuevo) {
-            setIdEspecialistaSeleccionado(nuevo.id);
-            setDatosEdicion({ ...nuevo });
-            setEstadoAprobacion(nuevo.estadoAprobacion || 'aprobado');
-            setTieneCambiosSinGuardar(false);
-            toastInfo(`Cargado perfil de ${nuevo.name}`, 'Especialista Activo');
-        }
-    };
+    // Sincronizar si cambian las props de Inertia
+    useEffect(() => {
+        setDatosEdicion(datosIniciales);
+        setDatosOriginales(datosIniciales);
+        setEstadoAprobacion(datosIniciales.estadoAprobacion);
+    }, [datosIniciales]);
 
-    // Actualización de campos básicos
-    const handleActualizarDatosBasicos = (nuevosDatos) => {
+    // Calcular si hay cambios no persistidos
+    const tieneCambiosSinGuardar = useMemo(() => {
+        return JSON.stringify(datosEdicion) !== JSON.stringify(datosOriginales);
+    }, [datosEdicion, datosOriginales]);
+
+    // Manejadores de actualización de cada subsección
+    const manejarActualizarDatosBasicos = (nuevosDatos) => {
         setDatosEdicion(nuevosDatos);
-        setTieneCambiosSinGuardar(true);
     };
 
-    // Actualización de etiquetas
-    const handleActualizarTags = (nuevosTags) => {
+    const manejarActualizarEtiquetas = (nuevasEtiquetas) => {
         setDatosEdicion(prev => ({
             ...prev,
-            tags: nuevosTags
+            etiquetas: nuevasEtiquetas
         }));
-        setTieneCambiosSinGuardar(true);
     };
 
-    // Actualización de posgrados
-    const handleActualizarPosgrados = (nuevosPosgrados) => {
-        setDatosEdicion(prev => ({
-            ...prev,
-            posgrados: nuevosPosgrados
-        }));
-        setTieneCambiosSinGuardar(true);
-    };
-
-    // Actualización de casos de éxito
-    const handleActualizarCasosExito = (nuevosCasos) => {
+    const manejarActualizarCasosExito = (nuevosCasos) => {
         setDatosEdicion(prev => ({
             ...prev,
             casosExito: nuevosCasos
         }));
-        setTieneCambiosSinGuardar(true);
     };
 
-    // Actualización de toggles de visibilidad
-    const handleActualizarVisibilidad = (nuevaVisibilidad) => {
+    const manejarActualizarPosgrados = (nuevosPosgrados) => {
+        setDatosEdicion(prev => ({
+            ...prev,
+            posgrados: nuevosPosgrados
+        }));
+    };
+
+    const manejarActualizarVisibilidad = (nuevaVisibilidad) => {
         setDatosEdicion(prev => ({
             ...prev,
             visibilidad: nuevaVisibilidad
         }));
-        setTieneCambiosSinGuardar(true);
     };
 
-    // Guardar y Solicitar Aprobación al Titular (RF-14.4)
-    const handleGuardarYSolicitarAprobacion = () => {
-        // Actualizar en la lista local de especialistas
-        setListaEspecialistas(prev => prev.map(esp => {
-            if (esp.id === datosEdicion.id) {
-                return {
-                    ...datosEdicion,
-                    estadoAprobacion: 'pendiente'
-                };
-            }
-            return esp;
-        }));
-
-        setEstadoAprobacion('pendiente');
-        setTieneCambiosSinGuardar(false);
-        setUltimaActualizacion('Enviado a revisión hoy');
-
-        toastExito(
-            'Sus modificaciones curriculares han sido enviadas al Titular de la consultora para su revisión y autorización.',
-            '⏳ Solicitud Enviada (RF-14.4)'
-        );
-    };
-
-    // Simular Aprobación Directiva (RF-14.4 / RF-14.9 Sincronización)
-    const handleSimularAprobacionTitular = () => {
-        setListaEspecialistas(prev => prev.map(esp => {
-            if (esp.id === datosEdicion.id) {
-                return {
-                    ...datosEdicion,
-                    estadoAprobacion: 'aprobado'
-                };
-            }
-            return esp;
-        }));
-
-        setEstadoAprobacion('aprobado');
-        setTieneCambiosSinGuardar(false);
-        const hoy = new Date().toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
-        setUltimaActualizacion(hoy);
-
-        toastExito(
-            'El Titular ha validado y aprobado los cambios curriculares. Su información ya está sincronizada y visible en la landing page pública.',
-            '✅ Perfil Validado'
-        );
-    };
-
-    // Restablecer cambios al estado original
-    const handleRestablecer = () => {
-        if (confirm('¿Desea revertir los cambios no guardados en este perfil?')) {
-            setDatosEdicion({ ...especialistaOriginal });
-            setTieneCambiosSinGuardar(false);
-            toastInfo('Se han revertido las modificaciones no guardadas.', 'Borrador restablecido');
+    // Revertir modificaciones locales
+    const manejarDescartarCambios = () => {
+        const confirmar = window.confirm('¿Está seguro de revertir las modificaciones sin guardar y restablecer los datos originales?');
+        if (confirmar) {
+            setDatosEdicion({ ...datosOriginales });
+            toastInfo('Se han descartado las modificaciones no guardadas.', 'Borrador Revertido');
         }
     };
 
+    // Obtener ruta destino segura para la comunicación con el backend Laravel
+    const resolverRutaGuardado = () => {
+        try {
+            if (typeof route === 'function') {
+                if (route().has('dashboard.especialistas.actualizar')) return route('dashboard.especialistas.actualizar');
+                if (route().has('dashboard.especialistas.guardar')) return route('dashboard.especialistas.guardar');
+                if (route().has('dashboard.especialistas.update')) return route('dashboard.especialistas.update');
+                if (route().has('dashboard.especialistas.store')) return route('dashboard.especialistas.store');
+                if (route().has('dashboard.especialistas.index')) return route('dashboard.especialistas.index');
+            }
+        } catch (e) {
+            // Continuar con URL estándar
+        }
+        return '/dashboard/especialistas';
+    };
+
+    // Construir FormData estructurado para soportar archivos de imagen y datos curriculares
+    const construirFormData = (estadoDestino) => {
+        const fd = new FormData();
+        fd.append('nombre', datosEdicion.nombre || '');
+        fd.append('cargo', datosEdicion.cargo || '');
+        fd.append('area', datosEdicion.area || '');
+        fd.append('sede', datosEdicion.sede || '');
+        fd.append('matricula', datosEdicion.matricula || '');
+        fd.append('experiencia', datosEdicion.experiencia || '');
+        fd.append('idiomas', datosEdicion.idiomas || '');
+        fd.append('lema_profesional', datosEdicion.lemaProfesional || '');
+        fd.append('biografia', datosEdicion.biografia || '');
+        fd.append('estado_aprobacion', estadoDestino);
+
+        fd.append('etiquetas', JSON.stringify(datosEdicion.etiquetas || []));
+        fd.append('casos_exito', JSON.stringify(datosEdicion.casosExito || []));
+        fd.append('posgrados', JSON.stringify(datosEdicion.posgrados || []));
+        fd.append('visibilidad', JSON.stringify(datosEdicion.visibilidad || {}));
+
+        if (datosEdicion.fotoArchivo instanceof File) {
+            fd.append('foto_perfil', datosEdicion.fotoArchivo);
+        } else if (datosEdicion.fotoPerfil) {
+            fd.append('foto_perfil_url', datosEdicion.fotoPerfil);
+        }
+
+        return fd;
+    };
+
+    // Guardar borrador localmente en el backend
+    const manejarGuardarBorrador = () => {
+        setEstaGuardando(true);
+        const ruta = resolverRutaGuardado();
+        const cargaUtil = construirFormData('borrador');
+
+        router.post(ruta, cargaUtil, {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => {
+                setDatosOriginales({ ...datosEdicion });
+                setEstadoAprobacion('borrador');
+                setEstaGuardando(false);
+                toastExito('Los cambios curriculares se guardaron como borrador institucional.', 'Borrador Guardado');
+            },
+            onError: (erroresRecibidos) => {
+                setEstaGuardando(false);
+                toastError('Hubo inconvenientes al guardar el borrador. Verifique los campos obligatorios.', 'Atención');
+            }
+        });
+    };
+
+    // Enviar modificaciones para Aprobación del Titular
+    const manejarSolicitarAprobacion = () => {
+        // Validaciones básicas antes de enviar
+        if (!datosEdicion.nombre?.trim() || !datosEdicion.cargo?.trim() || !datosEdicion.biografia?.trim()) {
+            toastError('Por favor complete su nombre, cargo y biografía profesional antes de enviar a revisión.', 'Datos Incompletos');
+            return;
+        }
+
+        setEstaGuardando(true);
+        const ruta = resolverRutaGuardado();
+        const cargaUtil = construirFormData('pendiente');
+
+        router.post(ruta, cargaUtil, {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => {
+                const ahora = new Date().toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
+                const datosActualizados = {
+                    ...datosEdicion,
+                    estadoAprobacion: 'pendiente',
+                    fechaUltimaRevision: ahora
+                };
+                setDatosEdicion(datosActualizados);
+                setDatosOriginales(datosActualizados);
+                setEstadoAprobacion('pendiente');
+                setEstaGuardando(false);
+
+                toastExito(
+                    'Sus modificaciones curriculares fueron remitidas exitosamente al Titular para su revisión y homologación pública.',
+                    'Envío a Validación Confirmado'
+                );
+            },
+            onError: (erroresRecibidos) => {
+                setEstaGuardando(false);
+                toastError('No fue posible remitir la solicitud. Verifique los campos del formulario.', 'Error de Envío');
+            }
+        });
+    };
+
+    // Adaptador de datos para el modal de vista previa pública institucional
+    const especialistaParaVistaPrevia = useMemo(() => {
+        return {
+            ...datosEdicion,
+            name: datosEdicion.nombre,
+            role: datosEdicion.cargo,
+            image: datosEdicion.fotoPerfil,
+            experience: datosEdicion.experiencia,
+            sobreTitulo: datosEdicion.lemaProfesional,
+            sobreTexto: datosEdicion.biografia,
+            tags: datosEdicion.etiquetas || [],
+            casosExito: datosEdicion.casosExito || [],
+            posgrados: datosEdicion.posgrados || [],
+            visibilidad: datosEdicion.visibilidad || {}
+        };
+    }, [datosEdicion]);
+
     return (
         <>
-            <Head title="Especialistas - SEJ Consultora" />
+            <Head title="Autogestión de Especialistas - SEJ Consultora" />
 
             <div className="max-w-7xl mx-auto py-2 sm:py-4">
                 
-                {/* Header Principal de la Vista */}
+                {/* Cabecera Principal de Autogestión Curricular */}
                 <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs gap-4">
                     <div>
                         <div className="flex items-center gap-2 mb-1">
                             <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                                Módulo RF-14
+                                Perfil Profesional
                             </span>
                             <span className="text-xs text-slate-400">•</span>
                             <span className="text-xs font-semibold text-slate-500">
@@ -174,100 +301,92 @@ export default function Index({ auth }) {
                             </span>
                         </div>
                         <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                            Especialistas
+                            Autogestión Curricular
                         </h2>
                         <p className="mt-1 text-xs sm:text-sm text-slate-500 font-medium max-w-2xl">
-                            Administre la información curricular, credenciales colegiadas, especialidades técnicas, posgrados y casos de éxito. Controle la visibilidad pública en tiempo real mediante interruptores interactivos.
+                            Administre su información académica, especializaciones técnicas, casos de éxito e imagen institucional. Controle qué secciones serán visibles públicamente en el directorio de la consultora tras la validación directiva.
                         </p>
                     </div>
 
-                    {/* Selector de Especialista para Testing / Demo */}
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
-                        <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-                                Perfil en Simulación:
-                            </label>
-                            <select
-                                value={idEspecialistaSeleccionado}
-                                onChange={(e) => handleCambiarEspecialista(e.target.value)}
-                                className="text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none w-full"
-                            >
-                                {listaEspecialistas.map((esp) => (
-                                    <option key={esp.id} value={esp.id}>
-                                        {esp.name} ({esp.area})
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-
+                    {/* Acciones de Cabecera: Acceso Directo al Directorio Web */}
+                    <div className="flex items-center gap-3 w-full lg:w-auto">
                         <Link
                             href="/servicios#directorio-especialistas"
-                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition shadow-2xs"
+                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition shadow-2xs w-full sm:w-auto"
                             target="_blank"
-                            title="Abrir directorio de especialistas en la landing page pública"
+                            title="Ver cómo figura actualmente el directorio en el sitio web institucional"
                         >
-                            <span>Ver en Directorio Web</span>
+                            <span>Ver Directorio Institucional</span>
                             <ExternalLink className="w-3.5 h-3.5" />
                         </Link>
                     </div>
                 </div>
 
-                {/* Banner de Estado de Validación por el Titular (RF-14.4) */}
+                {/* Banner de Estado de Validación por el Titular */}
                 <BannerEstadoValidacion 
                     estadoAprobacion={estadoAprobacion}
                     tieneCambiosSinGuardar={tieneCambiosSinGuardar}
-                    ultimaActualizacion={ultimaActualizacion}
-                    onGuardarYSolicitarAprobacion={handleGuardarYSolicitarAprobacion}
-                    onSimularAprobacionTitular={handleSimularAprobacionTitular}
+                    fechaUltimaRevision={datosEdicion.fechaUltimaRevision}
+                    observacionesTitular={datosEdicion.observacionesTitular}
+                    estaGuardando={estaGuardando}
+                    onGuardarBorrador={manejarGuardarBorrador}
+                    onSolicitarAprobacion={manejarSolicitarAprobacion}
                     onAbrirVistaPrevia={() => setModalVistaPreviaAbierto(true)}
-                    onRestablecer={handleRestablecer}
+                    onDescartarCambios={manejarDescartarCambios}
                 />
 
-                {/* Grid Principal de 2 Columnas */}
+                {/* Disposición Principal en 2 Columnas */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     
-                    {/* COLUMNA PRINCIPAL (8 cols): Formularios de Edición Curricular */}
+                    {/* COLUMNA PRINCIPAL (8 columnas): Formularios de Contenido */}
                     <div className="lg:col-span-8 space-y-6">
                         
-                        {/* 1. Datos Básicos, Foto y Años de Práctica */}
+                        {/* 1. Datos Personales, Fotografía y Credenciales */}
                         <FormularioDatosBasicos 
                             datos={datosEdicion}
-                            onChange={handleActualizarDatosBasicos}
+                            onChange={manejarActualizarDatosBasicos}
+                            sedes={sedes}
+                            areas={areas}
+                            errores={errors}
                         />
 
-                        {/* 2. Etiquetas de Especialización Técnica (RF-14.3) */}
+                        {/* 2. Etiquetas de Especialización Técnica */}
                         <EtiquetasEspecialidad 
-                            tags={datosEdicion.tags}
-                            onChange={handleActualizarTags}
+                            tags={datosEdicion.etiquetas}
+                            etiquetas={datosEdicion.etiquetas}
+                            onChange={manejarActualizarEtiquetas}
                         />
 
-                        {/* 3. Gestión de Casos de Éxito e Intervenciones (RF-14.2) */}
+                        {/* 3. CRUD de Casos de Éxito e Intervenciones */}
                         <GestionCasosExito 
                             casosExito={datosEdicion.casosExito}
-                            onChange={handleActualizarCasosExito}
+                            onChange={manejarActualizarCasosExito}
                         />
 
-                        {/* 4. Formación Académica, Posgrados y Certificaciones (RF-14.1) */}
+                        {/* 4. CRUD de Posgrados, Maestrías y Certificaciones */}
                         <GestionPosgrados 
                             posgrados={datosEdicion.posgrados}
-                            onChange={handleActualizarPosgrados}
+                            onChange={manejarActualizarPosgrados}
                         />
 
-                        {/* Barra Inferior de Guardado Rápido */}
-                        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+                        {/* Barra Inferior de Guardado y Envío */}
+                        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4 sticky bottom-4 z-20">
                             <div className="text-xs text-slate-500 flex items-center gap-2">
                                 <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                                 <span>
-                                    Los datos guardados quedarán resguardados localmente a la espera de autorización directiva.
+                                    {tieneCambiosSinGuardar 
+                                        ? 'Tiene modificaciones locales sin remitir al titular.' 
+                                        : 'Información curricular al día y sincronizada.'}
                                 </span>
                             </div>
 
-                            <div className="flex items-center gap-2 w-full sm:w-auto">
+                            <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
                                 {tieneCambiosSinGuardar && (
                                     <button
                                         type="button"
-                                        onClick={handleRestablecer}
-                                        className="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+                                        onClick={manejarDescartarCambios}
+                                        disabled={estaGuardando}
+                                        className="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                                     >
                                         <RotateCcw className="w-3.5 h-3.5" />
                                         <span>Descartar</span>
@@ -285,49 +404,61 @@ export default function Index({ auth }) {
 
                                 <button
                                     type="button"
-                                    onClick={handleGuardarYSolicitarAprobacion}
-                                    className="px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition shadow-sm shadow-blue-500/20 flex items-center gap-1.5 cursor-pointer"
+                                    onClick={manejarGuardarBorrador}
+                                    disabled={estaGuardando || !tieneCambiosSinGuardar}
+                                    className="px-4 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     <Save className="w-4 h-4" />
-                                    <span>Guardar y Enviar</span>
+                                    <span>Guardar Borrador</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={manejarSolicitarAprobacion}
+                                    disabled={estaGuardando}
+                                    className="px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition shadow-sm shadow-blue-500/20 flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                                >
+                                    <Send className="w-4 h-4" />
+                                    <span>{estaGuardando ? 'Enviando...' : 'Enviar para Aprobación'}</span>
                                 </button>
                             </div>
                         </div>
 
                     </div>
 
-                    {/* COLUMNA LATERAL (4 cols): Toggles de Privacidad y Métricas */}
+                    {/* COLUMNA LATERAL (4 columnas): Toggles de Visibilidad y Balance Curricular */}
                     <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-4">
                         
-                        {/* Control de Privacidad con Toggles (Interruptores UX/UI) */}
+                        {/* 1. Control de Visibilidad y Privacidad Pública */}
                         <PanelTogglesVisibilidad 
                             visibilidad={datosEdicion.visibilidad}
-                            onChange={handleActualizarVisibilidad}
+                            onChange={manejarActualizarVisibilidad}
                         />
 
-                        {/* Resumen de Métricas del Especialista (RF-14.8) */}
+                        {/* 2. Resumen de Métricas Curriculares Reales */}
                         <ResumenMetricasEspecialista 
                             especialista={datosEdicion}
+                            metricas={metricas}
                         />
 
-                        {/* Tarjeta de Acceso Rápido a Vista Previa */}
-                        <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 p-6 rounded-2xl text-white shadow-lg space-y-3.5">
+                        {/* 3. Tarjeta Institucional de Previsualización */}
+                        <div className="bg-slate-900 p-6 rounded-2xl text-white shadow-lg space-y-3.5 border border-slate-800">
                             <div className="flex items-center gap-2">
-                                <Sparkles className="w-5 h-5 text-amber-400" />
+                                <BookOpen className="w-5 h-5 text-blue-400" />
                                 <h4 className="text-sm font-bold text-white">
-                                    Simulador de Ficha Pública
+                                    Previsualización de Ficha Pública
                                 </h4>
                             </div>
                             <p className="text-xs text-slate-300 leading-relaxed">
-                                Compruebe en tiempo real cómo impactan sus modificaciones y la configuración de interruptores en el modal que verán los clientes en la landing page.
+                                Compruebe en tiempo real cómo visualizarán los clientes institucionales su presentación profesional, respetando las preferencias de visibilidad configuradas.
                             </p>
                             <button
                                 type="button"
                                 onClick={() => setModalVistaPreviaAbierto(true)}
-                                className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-2.5 px-4 rounded-xl transition text-xs shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl transition text-xs shadow-md flex items-center justify-center gap-2 cursor-pointer"
                             >
                                 <Eye className="w-4 h-4" />
-                                <span>Abrir Vista Previa en Vivo</span>
+                                <span>Ver Ficha Pública</span>
                             </button>
                         </div>
 
@@ -337,22 +468,22 @@ export default function Index({ auth }) {
 
             </div>
 
-            {/* Modal de Detalle / Vista Previa Pública Reutilizable */}
+            {/* Modal Reutilizable de Detalle Institucional */}
             <ModalDetalleEspecialista 
-                especialista={datosEdicion}
+                especialista={especialistaParaVistaPrevia}
                 isOpen={modalVistaPreviaAbierto}
                 onClose={() => setModalVistaPreviaAbierto(false)}
-                esVistaPrevia={true}
+                esVistaPrevia={false}
             />
         </>
     );
 }
 
-// Configuración del layout corporativo consistente con el resto del sistema
+// Layout Corporativo
 Index.layout = page => (
     <DashboardLayout
-        titulo="Especialistas"
-        migas="Dashboard → Especialistas (RF-14)"
+        titulo="Autogestión de Especialistas"
+        migas="Dashboard → Especialistas"
     >
         {page}
     </DashboardLayout>

@@ -24,7 +24,7 @@ export default function TopbarCorporativo({
                         <span>Dashboard</span>
                     </div>
                     <span className="text-gray-300">›</span>
-                    <span className="text-gray-900 font-semibold">Bandeja de Solicitud</span>
+                    <span className="text-gray-900 font-semibold">Bandeja de Solicitudes</span>
                 </nav>
             </div>
 

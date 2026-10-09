@@ -50,6 +50,7 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard/admision')->name('adm
     Route::get('/', [SolicitudController::class, 'index'])->name('solicitudes');
     Route::post('/', [SolicitudController::class, 'store'])->name('store');
     Route::patch('/{solicitud}/estado', [SolicitudController::class, 'cambiarEstado'])->name('cambiar_estado');
+    Route::post('/{solicitud}/derivar', [SolicitudController::class, 'derivar'])->name('derivar');
     Route::post('/{solicitud}/convertir', [SolicitudController::class, 'convertir'])->name('convertir');
     Route::delete('/{solicitud}', [SolicitudController::class, 'destroy'])->name('destroy');
 });
