@@ -32,8 +32,13 @@ export default function AuthenticatedLayout({ header, children }) {
                 <nav className="border-b border-gray-200 bg-white shadow-sm z-10">
                     <div className="px-4 sm:px-6 lg:px-8">
                         <div className="flex h-16 justify-between items-center">
-                            {/* Lado izquierdo vacío o para un toggle de menú en el futuro */}
-                            <div className="flex items-center">
+                            {/* Lado izquierdo: Header / Breadcrumbs */}
+                            <div className="flex items-center flex-1">
+                                {header && (
+                                    <div className="mr-4">
+                                        {header}
+                                    </div>
+                                )}
                                 <div className="-me-2 flex items-center sm:hidden">
                                     <button
                                         onClick={() =>
@@ -157,14 +162,6 @@ export default function AuthenticatedLayout({ header, children }) {
                     </div>
                 </nav>
 
-                {/* Header de la Página */}
-                {header && (
-                    <header className="bg-white shadow">
-                        <div className="px-4 py-6 sm:px-6 lg:px-8">
-                            {header}
-                        </div>
-                    </header>
-                )}
 
                 {/* Contenido de la Página */}
                 <main className="flex-1 p-4 sm:p-6 lg:p-8">

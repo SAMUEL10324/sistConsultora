@@ -30,7 +30,7 @@ export default function MenuLateral({ user, userPermissions = [] }) {
     const sidebarStructure = [
         {
             seccion: 'Gestión Operativa',
-            dominios: ['admision', 'clientes', 'servicios', 'sedes', 'especialistas']
+            dominios: ['admision', 'clientes', 'servicios', 'sedes', 'areas', 'especialistas']
         },
         {
             seccion: 'Seguridad y Accesos',

@@ -15,7 +15,8 @@ class Area extends Model
     protected $fillable = [
         'nombre',
         'descripcion',
-        'estado'
+        'estado',
+        'icono'
     ];
 
     // Relación: Un área técnica tiene muchos especialistas

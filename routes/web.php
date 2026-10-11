@@ -9,6 +9,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\Dashboard\Sedes\SedesController;
+use App\Http\Controllers\Dashboard\Areas\AreaController;
 
 // --- RUTAS PÚBLICAS (LANDING PAGE) ---
 Route::get('/', function () {
@@ -193,6 +194,36 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
         Route::post('/{sede}/asociar', [SedesController::class, 'asociar'])
             ->middleware('permission:sedes.vincular.asociar')
             ->name('sedes.asociar');
+    });
+
+    // --------------------------------------------------------
+    // Gestión de Áreas Técnicas
+    // --------------------------------------------------------
+    Route::prefix('areas')->group(function () {
+        Route::get('/', [AreaController::class, 'ver'])
+            ->middleware('permission:areas.areas.ver')
+            ->name('areas.ver');
+
+        Route::post('/', [AreaController::class, 'crear'])
+            ->middleware('permission:areas.areas.crear')
+            ->name('areas.crear');
+
+        Route::put('/{area}', [AreaController::class, 'editar'])
+            ->middleware('permission:areas.areas.editar')
+            ->name('areas.editar');
+
+        Route::delete('/{area}', [AreaController::class, 'deshabilitar'])
+            ->middleware('permission:areas.areas.deshabilitar')
+            ->name('areas.deshabilitar');
+
+        Route::patch('/{area}/activar', [AreaController::class, 'activar'])
+            ->middleware('permission:areas.areas.activar')
+            ->name('areas.activar');
+
+        // --- Vincular Catálogos ---
+        Route::post('/{area}/asociar', [AreaController::class, 'asociar'])
+            ->middleware('permission:areas.integracion.asociar')
+            ->name('areas.asociar');
     });
 });
 
