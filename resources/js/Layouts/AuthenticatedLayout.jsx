@@ -8,6 +8,7 @@ import { useState } from 'react';
 
 export default function AuthenticatedLayout({ header, children }) {
     const { auth } = usePage().props;
+    const { url } = usePage();
     const user = auth.user;
     
     // Obtenemos los permisos desde las props
@@ -165,7 +166,9 @@ export default function AuthenticatedLayout({ header, children }) {
 
                 {/* Contenido de la Página */}
                 <main className="flex-1 p-4 sm:p-6 lg:p-8">
-                    {children}
+                    <div key={url} className="animate-fade-in-up">
+                        {children}
+                    </div>
                 </main>
             </div>
         </div>

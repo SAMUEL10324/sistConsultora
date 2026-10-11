@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import AuthSplitLayout from '@/Layouts/AuthSplitLayout';
 import InputError from '@/Components/InputError';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff } from 'lucide-react';
 
 export default function Login({ status, canResetPassword }) {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -26,7 +26,7 @@ export default function Login({ status, canResetPassword }) {
             <Head title="Ingresar - SEJ Consultora" />
 
             {/* Encabezado del Formulario */}
-            <div className="mb-8">
+            <div className="mb-8 animate-fade-in-up-stagger">
                 <div className="lg:hidden inline-flex items-center gap-2 mb-4">
                     <div className="w-6 h-6 rounded-full border border-[#C9A144]/60 flex items-center justify-center">
                         <span className="w-2 h-2 rounded-full bg-[#C9A144] shadow-[0_0_6px_#C9A144]" />
@@ -46,7 +46,7 @@ export default function Login({ status, canResetPassword }) {
 
             {/* Mensaje de Estado de Sesión (ej. recuperación de contraseña exitosa) */}
             {status && (
-                <div className="mb-6 rounded-lg bg-emerald-50 border border-emerald-200 p-4 text-sm font-medium text-emerald-700">
+                <div className="mb-6 rounded-lg bg-emerald-50 border border-emerald-200 p-4 text-sm font-medium text-emerald-700 animate-fade-in-up-stagger animation-delay-100">
                     {status}
                 </div>
             )}
@@ -54,7 +54,7 @@ export default function Login({ status, canResetPassword }) {
             {/* Formulario de Login */}
             <form onSubmit={submit} className="space-y-5">
                 {/* Campo: Correo Electrónico */}
-                <div>
+                <div className="animate-fade-in-up-stagger animation-delay-100">
                     <label
                         htmlFor="email"
                         className="block text-sm font-semibold text-gray-700 mb-1.5"
@@ -79,7 +79,7 @@ export default function Login({ status, canResetPassword }) {
                 </div>
 
                 {/* Campo: Contraseña con Toggle SHOW / HIDE */}
-                <div>
+                <div className="animate-fade-in-up-stagger animation-delay-200">
                     <div className="flex items-center justify-between mb-1.5">
                         <label
                             htmlFor="password"
@@ -105,7 +105,7 @@ export default function Login({ status, canResetPassword }) {
                             name="password"
                             value={data.password}
                             placeholder="Ingresá tu contraseña"
-                            className="w-full rounded-lg border border-gray-200 px-4 py-3 pr-16 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0A2342] focus:ring-2 focus:ring-[#0A2342]/10 transition-all outline-none bg-white"
+                            className="w-full rounded-lg border border-gray-200 px-4 py-3 pr-11 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0A2342] focus:ring-2 focus:ring-[#0A2342]/10 transition-all outline-none bg-white"
                             autoComplete="current-password"
                             onChange={(e) => setData('password', e.target.value)}
                             required
@@ -114,10 +114,17 @@ export default function Login({ status, canResetPassword }) {
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400 hover:text-gray-700 tracking-wider px-2 py-1 select-none transition-colors"
+                            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#0A2342] transition-colors p-1 cursor-pointer active:scale-90"
                             tabIndex={-1}
+                            aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                         >
-                            {showPassword ? 'HIDE' : 'SHOW'}
+                            <span className="inline-block transition-transform duration-200 hover:scale-110">
+                                {showPassword ? (
+                                    <EyeOff className="w-5 h-5 stroke-[1.8]" />
+                                ) : (
+                                    <Eye className="w-5 h-5 stroke-[1.8]" />
+                                )}
+                            </span>
                         </button>
                     </div>
 
@@ -125,7 +132,7 @@ export default function Login({ status, canResetPassword }) {
                 </div>
 
                 {/* Checkbox: Mantener mi sesión iniciada */}
-                <div className="pt-1">
+                <div className="pt-1 animate-fade-in-up-stagger animation-delay-250">
                     <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
                         <input
                             type="checkbox"
@@ -144,29 +151,20 @@ export default function Login({ status, canResetPassword }) {
                 <button
                     type="submit"
                     disabled={processing}
-                    className="w-full mt-6 bg-[#0A2342] hover:bg-[#071930] text-white py-3.5 px-6 rounded-lg font-semibold text-sm flex items-center justify-center gap-2.5 shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                    className="group w-full mt-6 bg-[#0A2342] hover:bg-[#071930] text-white py-3.5 px-6 rounded-lg font-semibold text-sm flex items-center justify-center gap-2.5 shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer animate-fade-in-up-stagger animation-delay-300"
                 >
                     {processing ? (
                         <span>Ingresando...</span>
                     ) : (
                         <>
                             <span>Ingresar</span>
-                            <ArrowRight className="w-4 h-4 stroke-[2.2]" />
+                            <ArrowRight className="w-4 h-4 stroke-[2.2] transition-transform duration-200 group-hover:translate-x-1.5" />
                         </>
                     )}
                 </button>
             </form>
 
-            {/* Enlace Inferior: ¿Todavía no tenés una cuenta? Crear una cuenta */}
-            <div className="mt-8 text-center text-sm text-gray-600">
-                ¿Todavía no tenés una cuenta?{' '}
-                <Link
-                    href={route('register')}
-                    className="font-bold text-[#C9A144] hover:text-[#B5903D] hover:underline transition-colors"
-                >
-                    Crear una cuenta
-                </Link>
-            </div>
+
         </AuthSplitLayout>
     );
 }

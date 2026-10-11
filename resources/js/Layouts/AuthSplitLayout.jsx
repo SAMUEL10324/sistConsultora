@@ -29,7 +29,7 @@ export default function AuthSplitLayout({
 
                 {/* Resplandor radial de luz ambiental (Aura esmeralda / dorada) */}
                 <div
-                    className="absolute top-1/3 left-1/3 w-[550px] h-[550px] rounded-full pointer-events-none blur-3xl opacity-35"
+                    className="absolute top-1/3 left-1/3 w-[550px] h-[550px] rounded-full pointer-events-none blur-3xl opacity-35 animate-pulse-subtle"
                     style={{
                         background: 'radial-gradient(circle, rgba(34, 139, 115, 0.45) 0%, rgba(201, 161, 68, 0.25) 45%, transparent 70%)',
                     }}
@@ -42,38 +42,44 @@ export default function AuthSplitLayout({
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
                 >
-                    <ellipse
-                        cx="380"
-                        cy="360"
-                        rx="310"
-                        ry="170"
-                        transform="rotate(-28 380 360)"
-                        stroke="#C9A144"
-                        strokeWidth="1.2"
-                        strokeDasharray="4 4"
-                    />
-                    <ellipse
-                        cx="360"
-                        cy="340"
-                        rx="350"
-                        ry="210"
-                        transform="rotate(-15 360 340)"
-                        stroke="#94A3B8"
-                        strokeWidth="1"
-                    />
-                    <ellipse
-                        cx="340"
-                        cy="330"
-                        rx="260"
-                        ry="140"
-                        transform="rotate(-40 340 330)"
-                        stroke="#C9A144"
-                        strokeWidth="1"
-                    />
+                    <g className="animate-spin-slow">
+                        <ellipse
+                            cx="380"
+                            cy="360"
+                            rx="310"
+                            ry="170"
+                            transform="rotate(-28 380 360)"
+                            stroke="#C9A144"
+                            strokeWidth="1.2"
+                            strokeDasharray="4 4"
+                        />
+                    </g>
+                    <g className="animate-spin-reverse-slow">
+                        <ellipse
+                            cx="360"
+                            cy="340"
+                            rx="350"
+                            ry="210"
+                            transform="rotate(-15 360 340)"
+                            stroke="#94A3B8"
+                            strokeWidth="1"
+                        />
+                    </g>
+                    <g className="animate-spin-slow">
+                        <ellipse
+                            cx="340"
+                            cy="330"
+                            rx="260"
+                            ry="140"
+                            transform="rotate(-40 340 330)"
+                            stroke="#C9A144"
+                            strokeWidth="1"
+                        />
+                    </g>
                 </svg>
 
                 {/* Encabezado Superior Izquierdo: Diana / Radar de precisión */}
-                <div className="relative z-10">
+                <div className="relative z-10 animate-fade-in-up-stagger">
                     <Link href="/" className="inline-flex items-center group">
                         <div className="relative w-7 h-7 rounded-full border border-[#C9A144]/60 flex items-center justify-center transition-transform group-hover:scale-110">
                             <span className="w-2.5 h-2.5 rounded-full bg-[#C9A144] shadow-[0_0_8px_#C9A144]" />
@@ -83,26 +89,26 @@ export default function AuthSplitLayout({
 
                 {/* Contenido Central: Gran Titular y Párrafo */}
                 <div className="relative z-10 max-w-lg my-auto py-12">
-                    <div className="inline-block mb-6">
+                    <div className="inline-block mb-6 animate-fade-in-up-stagger">
                         <span className="text-xs font-bold tracking-[0.3em] uppercase text-[#C9A144]">
                             {badge}
                         </span>
                     </div>
 
-                    <h1 className="text-5xl xl:text-6xl font-extrabold tracking-tight leading-[1.08] text-white">
+                    <h1 className="text-5xl xl:text-6xl font-extrabold tracking-tight leading-[1.08] text-white animate-fade-in-up-stagger animation-delay-150">
                         {headlineWhite}{' '}
                         <span className="text-[#C9A144] block">
                             {headlineGold}
                         </span>
                     </h1>
 
-                    <p className="mt-7 text-slate-300 text-base xl:text-lg leading-relaxed font-normal max-w-md">
+                    <p className="mt-7 text-slate-300 text-base xl:text-lg leading-relaxed font-normal max-w-md animate-fade-in-up-stagger animation-delay-250">
                         {description}
                     </p>
                 </div>
 
                 {/* Pie Inferior Izquierdo: Etiqueta Institucional */}
-                <div className="relative z-10 flex items-center gap-3">
+                <div className="relative z-10 flex items-center gap-3 animate-fade-in-up-stagger animation-delay-300">
                     <span className="w-2 h-2 rounded-full bg-[#C9A144] shadow-[0_0_6px_#C9A144]" />
                     <span className="text-xs font-semibold tracking-[0.25em] text-[#C9A144] uppercase">
                         {footerTag}
@@ -113,7 +119,7 @@ export default function AuthSplitLayout({
             {/* Panel Derecho - Formulario Interactivo */}
             <div className="w-full lg:w-1/2 min-h-screen flex flex-col justify-between p-6 sm:p-10 lg:p-12 xl:p-16 bg-white">
                 {/* Barra Superior */}
-                <div className="w-full max-w-md mx-auto flex items-center justify-between pb-4 border-b border-gray-100">
+                <div className="w-full max-w-md mx-auto flex items-center justify-between pb-4 border-b border-gray-100 animate-fade-in-up-stagger">
                     <span className="text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase text-gray-400">
                         {topLeftText}
                     </span>
@@ -128,7 +134,7 @@ export default function AuthSplitLayout({
                 </div>
 
                 {/* Pie Legal Inferior */}
-                <div className="w-full max-w-md mx-auto pt-6 text-center text-xs text-gray-400">
+                <div className="w-full max-w-md mx-auto pt-6 text-center text-xs text-gray-400 animate-fade-in-up-stagger animation-delay-300">
                     Al continuar, aceptás nuestros{' '}
                     <a
                         href="#"

@@ -8,7 +8,7 @@ export default function DashboardLayout({ children, titulo = '', migas = '' }) {
     const [menuAbierto, setMenuAbierto] = useState(false);
     const { estado, ocultarToast } = useToast();
     const { auth } = usePage().props;
-
+    const { url } = usePage();
     const user = auth?.user;
     const permissionsObj = auth?.permissions || {};
     
@@ -75,7 +75,9 @@ export default function DashboardLayout({ children, titulo = '', migas = '' }) {
 
                 <main className="flex-1 overflow-y-auto p-6">
                     <div className="panel-page-wrap">
-                        {children}
+                        <div key={url} className="animate-fade-in-up">
+                            {children}
+                        </div>
                     </div>
                 </main>
             </div>
