@@ -36,6 +36,7 @@ Route::get('/nosotros', function () {
 Route::get('/servicios', function () {
     return Inertia::render('Services');
 });
+
 use App\Models\Sede;
 
 Route::get('/contacto', function () {
@@ -55,19 +56,23 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard/admision')->name('adm
     Route::get('/', [SolicitudController::class, 'ver'])
         ->middleware('permission:admision.solicitudes.ver')
         ->name('ver');
-        
+
     Route::post('/', [SolicitudController::class, 'crear'])
         ->middleware('permission:admision.solicitudes.editar')
         ->name('crear');
-        
+
     Route::patch('/{solicitud}/estado', [SolicitudController::class, 'cambiarEstado'])
         ->middleware('permission:admision.solicitudes.editar')
         ->name('cambiar_estado');
-        
+
+    Route::post('/{solicitud}/derivar', [SolicitudController::class, 'derivar'])
+        ->middleware('permission:admision.solicitudes.editar')
+        ->name('derivar');
+
     Route::post('/{solicitud}/convertir', [SolicitudController::class, 'convertir'])
         ->middleware('permission:admision.transformar.convertir')
         ->name('convertir');
-        
+
     Route::delete('/{solicitud}', [SolicitudController::class, 'deshabilitar'])
         ->middleware('permission:admision.solicitudes.deshabilitar')
         ->name('deshabilitar');

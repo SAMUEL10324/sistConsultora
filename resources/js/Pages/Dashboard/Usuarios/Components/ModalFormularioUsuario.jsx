@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import ModalPortal from '@/Components/ModalPortal';
 import { X } from 'lucide-react';
 import { useForm } from '@inertiajs/react';
 
@@ -51,12 +52,13 @@ export default function ModalFormularioUsuario({ isOpen, onClose, usuario, sedes
     };
 
     return (
-        <div className="fixed inset-0 z-50 overflow-y-auto">
-            {/* Backdrop */}
-            <div className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity" onClick={onClose}></div>
+        <ModalPortal isOpen={isOpen}>
+            <div className="fixed inset-0 z-50 overflow-y-auto">
+                {/* Backdrop */}
+                <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onClick={onClose}></div>
 
-            {/* Modal Panel */}
-            <div className="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+                {/* Modal Panel */}
+                <div className="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
                 <div className="relative transform overflow-hidden rounded-xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl">
                     
                     {/* Header */}
@@ -178,5 +180,6 @@ export default function ModalFormularioUsuario({ isOpen, onClose, usuario, sedes
                 </div>
             </div>
         </div>
-    );
+    </ModalPortal>
+);
 }

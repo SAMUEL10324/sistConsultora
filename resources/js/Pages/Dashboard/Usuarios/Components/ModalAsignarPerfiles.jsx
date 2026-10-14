@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import ModalPortal from '@/Components/ModalPortal';
 import { useForm } from '@inertiajs/react';
 
 export default function ModalAsignarPerfiles({ isOpen, onClose, usuario, perfiles = [] }) {
@@ -39,8 +40,9 @@ export default function ModalAsignarPerfiles({ isOpen, onClose, usuario, perfile
     if (!isOpen || !usuario) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-x-hidden overflow-y-auto outline-none focus:outline-none">
-            <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onClick={onClose}></div>
+        <ModalPortal isOpen={isOpen}>
+            <div className="fixed inset-0 z-50 flex items-center justify-center overflow-x-hidden overflow-y-auto outline-none focus:outline-none">
+                <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onClick={onClose}></div>
             
             <div className="relative w-full max-w-lg mx-auto my-6 z-50">
                 <div className="relative flex flex-col w-full bg-white border-0 rounded-lg shadow-lg outline-none focus:outline-none">
@@ -86,5 +88,6 @@ export default function ModalAsignarPerfiles({ isOpen, onClose, usuario, perfile
                 </div>
             </div>
         </div>
+    </ModalPortal>
     );
 }

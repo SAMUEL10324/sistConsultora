@@ -24,6 +24,9 @@ class SolicitudContacto extends Model
         'estado',
         'prioridad',
         'fecha_solicitud',
+        'area',
+        'sede',
+        'profesional_asignado_id',
     ];
 
     protected static function booted(): void
@@ -59,9 +62,17 @@ class SolicitudContacto extends Model
     }
 
     /**
-     * Transforma el modelo a la estructura esperada por el Tablero Kanban y Tabla
+     * Relación con el profesional asignado
      */
-    public function toKanbanArray(): array
+    public function profesionalAsignado()
+    {
+        return $this->belongsTo(User::class, 'profesional_asignado_id');
+    }
+
+    /**
+     * Transforma el modelo a la estructura esperada por la Tabla Maestra de Gestión
+     */
+    public function toTablaArray(): array
     {
         return [
             'id' => $this->id,
@@ -69,12 +80,30 @@ class SolicitudContacto extends Model
             'nombre' => $this->nombre_completo,
             'prioridad' => strtoupper($this->prioridad ?? 'MEDIA'),
             'servicio' => $this->servicio_interes ?: 'Asesoría General',
+            'area' => $this->area ?: 'Área General',
+            'sede' => $this->sede ?: 'Sede Central (Posadas)',
             'cuit' => $this->cuit_cuil ?: 'S/D',
             'fecha' => $this->fecha_solicitud ? $this->fecha_solicitud->format('d/m/Y') : now()->format('d/m/Y'),
+            'fecha_raw' => $this->fecha_solicitud ? $this->fecha_solicitud->format('Y-m-d') : now()->format('Y-m-d'),
             'estado' => $this->estado ?: 'nuevas',
             'email' => $this->correo,
             'telefono' => $this->telefono,
             'mensaje' => $this->motivo_consulta,
+            'profesional_asignado_id' => $this->profesional_asignado_id,
+            'profesional_asignado' => $this->profesionalAsignado ? [
+                'id' => $this->profesionalAsignado->id,
+                'nombre' => trim($this->profesionalAsignado->name.' '.($this->profesionalAsignado->apellido ?? '')),
+                'email' => $this->profesionalAsignado->email,
+                'matricula' => $this->profesionalAsignado->matricula,
+            ] : null,
         ];
+    }
+
+    /**
+     * Compatibilidad hacia atrás
+     */
+    public function toKanbanArray(): array
+    {
+        return $this->toTablaArray();
     }
 }

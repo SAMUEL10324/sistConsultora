@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import ModalPortal from '@/Components/ModalPortal';
 import { X, Search, ChevronDown, ShieldCheck } from 'lucide-react';
 import { useForm } from '@inertiajs/react';
 
@@ -83,77 +84,80 @@ export default function ModalDinamico({ type, onClose, item = null, profiles = [
 
     if (isAssign) {
         return (
-            <div className="modal-backdrop z-[60] flex items-center justify-center fixed inset-0 bg-sej-primary/40 backdrop-blur-sm">
-                <form onSubmit={handleSubmit} className="custom-modal assign-modal bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all border border-gray-100 flex flex-col max-h-[90vh]">
-                    <div className="modal-head flex items-center justify-between px-6 py-5 border-b border-gray-100">
-                        <div>
-                            <span className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1">ASIGNACIÓN DE PERFILES</span>
-                            <h2 className="text-lg font-bold text-sej-primary m-0">Gestionar perfiles</h2>
-                        </div>
-                        <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-1.5 rounded-lg transition-colors">
-                            <X className="w-5 h-5" />
-                        </button>
-                    </div>
-                    
-                    <div className="p-6 overflow-y-auto">
-                        {item && (
-                            <div className="selected-user flex items-center p-4 bg-gray-50 rounded-xl mb-6">
-                                <div className="flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-xl font-bold text-white shadow-sm bg-[#0056b3]">
-                                    {item.name ? item.name.substring(0, 2).toUpperCase() : 'US'}
-                                </div>
-                                <div className="ml-4">
-                                    <b className="block text-sm font-bold text-gray-900">{item.name} {item.apellido}</b>
-                                    <span className="block text-sm text-gray-500">{item.email}</span>
-                                </div>
+            <ModalPortal isOpen={!!type}>
+                <div className="modal-backdrop z-[60] flex items-center justify-center fixed inset-0 bg-slate-900/60 backdrop-blur-sm">
+                    <form onSubmit={handleSubmit} className="custom-modal assign-modal bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all border border-gray-100 flex flex-col max-h-[90vh]">
+                        <div className="modal-head flex items-center justify-between px-6 py-5 border-b border-gray-100">
+                            <div>
+                                <span className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1">ASIGNACIÓN DE PERFILES</span>
+                                <h2 className="text-lg font-bold text-sej-primary m-0">Gestionar perfiles</h2>
                             </div>
-                        )}
-
-                        <div className="modal-section mb-2">
-                            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">PERFILES DISPONIBLES</h3>
-                            <div className="space-y-3">
-                                {profiles.map((p) => (
-                                    <label className="flex items-start gap-3 p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50 transition-colors" key={p.id}>
-                                        <input 
-                                            type="checkbox" 
-                                            className="mt-1 w-4 h-4 text-sej-highlight border-gray-300 rounded focus:ring-sej-highlight cursor-pointer"
-                                            checked={data.perfiles_id.includes(p.id)}
-                                            onChange={() => handleProfileToggle(p.id)}
-                                        />
-                                        <div>
-                                            <b className="block text-sm font-bold text-gray-900">{p.nombre}</b>
-                                            <small className="block text-xs text-gray-500 mt-0.5">{p.descripcion}</small>
-                                        </div>
-                                    </label>
-                                ))}
-                            </div>
+                            <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-1.5 rounded-lg transition-colors">
+                                <X className="w-5 h-5" />
+                            </button>
                         </div>
-                        {errors.perfiles_id && <p className="mt-1.5 text-sm text-red-600">{errors.perfiles_id}</p>}
                         
-                        <p className="hint text-xs text-gray-500 mt-4 italic">Los cambios se aplican al próximo inicio de sesión del usuario.</p>
-                    </div>
+                        <div className="p-6 overflow-y-auto sleek-scrollbar">
+                            {item && (
+                                <div className="selected-user flex items-center p-4 bg-gray-50 rounded-xl mb-6">
+                                    <div className="flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-xl font-bold text-white shadow-sm bg-[#0056b3]">
+                                        {item.name ? item.name.substring(0, 2).toUpperCase() : 'US'}
+                                    </div>
+                                    <div className="ml-4">
+                                        <b className="block text-sm font-bold text-gray-900">{item.name} {item.apellido}</b>
+                                        <span className="block text-sm text-gray-500">{item.email}</span>
+                                    </div>
+                                </div>
+                            )}
 
-                    <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-3">
-                        <button type="button" className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none transition-colors" onClick={onClose}>Cancelar</button>
-                        <button type="submit" disabled={processing} className={`px-4 py-2 text-sm font-medium text-white bg-sej-accent rounded-lg hover:bg-sej-accentHover focus:outline-none shadow-sm transition-colors ${processing ? 'opacity-70 cursor-not-allowed' : ''}`}>
-                            {processing ? 'Guardando...' : 'Guardar cambios'}
-                        </button>
-                    </div>
-                </form>
-            </div>
+                            <div className="modal-section mb-2">
+                                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">PERFILES DISPONIBLES</h3>
+                                <div className="space-y-3">
+                                    {profiles.map((p) => (
+                                        <label className="flex items-start gap-3 p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50 transition-colors" key={p.id}>
+                                            <input 
+                                                type="checkbox" 
+                                                className="mt-1 w-4 h-4 text-sej-highlight border-gray-300 rounded focus:ring-sej-highlight cursor-pointer"
+                                                checked={data.perfiles_id.includes(p.id)}
+                                                onChange={() => handleProfileToggle(p.id)}
+                                            />
+                                            <div>
+                                                <b className="block text-sm font-bold text-gray-900">{p.nombre}</b>
+                                                <small className="block text-xs text-gray-500 mt-0.5">{p.descripcion}</small>
+                                            </div>
+                                        </label>
+                                    ))}
+                                </div>
+                            </div>
+                            {errors.perfiles_id && <p className="mt-1.5 text-sm text-red-600">{errors.perfiles_id}</p>}
+                            
+                            <p className="hint text-xs text-gray-500 mt-4 italic">Los cambios se aplican al próximo inicio de sesión del usuario.</p>
+                        </div>
+
+                        <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-3">
+                            <button type="button" className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none transition-colors" onClick={onClose}>Cancelar</button>
+                            <button type="submit" disabled={processing} className={`px-4 py-2 text-sm font-medium text-white bg-sej-accent rounded-lg hover:bg-sej-accentHover focus:outline-none shadow-sm transition-colors ${processing ? 'opacity-70 cursor-not-allowed' : ''}`}>
+                                {processing ? 'Guardando...' : 'Guardar cambios'}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </ModalPortal>
         );
     }
 
     return (
-        <div className="modal-backdrop z-[60] flex items-center justify-center fixed inset-0 bg-sej-primary/40 backdrop-blur-sm p-4">
-            <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden transform transition-all border border-gray-100 flex flex-col max-h-[90vh]">
-                <div className="modal-head flex items-center justify-between px-6 py-5 border-b border-gray-100">
-                    <h2 className="text-xl font-bold text-gray-900 m-0">{isEdit ? 'Editar módulo' : 'Nuevo módulo'}</h2>
-                    <button type="button" onClick={onClose} className="text-gray-500 hover:text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 p-1.5 rounded-lg transition-colors">
-                        <X className="w-4 h-4" />
-                    </button>
-                </div>
-                
-                <div className="p-6 overflow-y-auto space-y-6">
+        <ModalPortal isOpen={!!type}>
+            <div className="modal-backdrop z-[60] flex items-center justify-center fixed inset-0 bg-slate-900/60 backdrop-blur-sm p-4">
+                <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden transform transition-all border border-gray-100 flex flex-col max-h-[90vh]">
+                    <div className="modal-head flex items-center justify-between px-6 py-5 border-b border-gray-100">
+                        <h2 className="text-xl font-bold text-gray-900 m-0">{isEdit ? 'Editar módulo' : 'Nuevo módulo'}</h2>
+                        <button type="button" onClick={onClose} className="text-gray-500 hover:text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 p-1.5 rounded-lg transition-colors">
+                            <X className="w-4 h-4" />
+                        </button>
+                    </div>
+                    
+                    <div className="p-6 overflow-y-auto sleek-scrollbar space-y-6">
                     <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-2">Nombre del módulo</label>
                         <input 
@@ -264,5 +268,6 @@ export default function ModalDinamico({ type, onClose, item = null, profiles = [
                 </div>
             </form>
         </div>
+    </ModalPortal>
     );
 }

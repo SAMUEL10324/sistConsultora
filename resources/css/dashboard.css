@@ -152,13 +152,32 @@ table.data-table td b { color: #263c5a; font-weight: 600; }
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
 .animate-fade-in-up {
-  animation: fade-in-up 0.3s ease-out forwards;
-  will-change: transform, opacity;
+  animation: fade-in-up 0.3s ease-out;
+}
+
+/* ---- SCROLLBAR ELEGANTE Y MODERNO ---- */
+.sleek-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.sleek-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.sleek-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sleek-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 9999px;
+}
+.sleek-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: #94a3b8;
 }
 
 /* ---- ANIMACIÓN DE ENTRADA ESCALONADA (LOGIN / PÁGINAS) ---- */

@@ -18,7 +18,7 @@ export const MAPA_DOMINIOS = {
 
     // ---- Admisión y Clientes ----
     admision: {
-        label: 'Bandeja de Solicitud',
+        label: 'Bandeja de Solicitudes',
         ruta: '/dashboard/admision',
         // Ícono de bandeja de entrada / embudo
         icono: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-7 4h8m-9 4h10m-2.18 4H5.82a2 2 0 0 1-1.926-1.464L3.064 12.33A2 2 0 0 1 5 9.87h14a2 2 0 0 1 1.936 2.46l-.83 3.196A2 2 0 0 1 18.18 17H15m-3 0v4m0 0-3-3m3 3 3-3" />',

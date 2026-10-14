@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
+import ModalPortal from '@/Components/ModalPortal';
 import { X, Search, Filter, UserPlus, Info, Check, MapPin } from 'lucide-react';
 
 export default function ModalVincularEspecialistas({ isOpen, onClose, sede }) {
-    if (!isOpen) return null;
-
     const [selectedIds, setSelectedIds] = useState([1]);
 
     const especialistas = [
@@ -34,15 +33,16 @@ export default function ModalVincularEspecialistas({ isOpen, onClose, sede }) {
     const desmarcarTodos = () => setSelectedIds([]);
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-0">
-            {/* Overlay */}
-            <div 
-                className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity"
-                onClick={onClose}
-            ></div>
+        <ModalPortal isOpen={isOpen}>
+            <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-0">
+                {/* Overlay */}
+                <div 
+                    className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
+                    onClick={onClose}
+                ></div>
 
-            {/* Modal Panel */}
-            <div className="relative bg-white rounded-xl shadow-2xl w-full max-w-[560px] mx-auto overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-200 flex flex-col max-h-[90vh]">
+                {/* Modal Panel */}
+                <div className="relative bg-white rounded-xl shadow-2xl w-full max-w-[560px] mx-auto overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-200 flex flex-col max-h-[90vh]">
                 {/* Header */}
                 <div className="flex items-start justify-between p-6 pb-4 border-b border-slate-100 shrink-0">
                     <div className="flex gap-4">
@@ -63,7 +63,7 @@ export default function ModalVincularEspecialistas({ isOpen, onClose, sede }) {
                 </div>
 
                 {/* Body */}
-                <div className="p-6 overflow-y-auto space-y-5">
+                <div className="p-6 overflow-y-auto sleek-scrollbar space-y-5">
                     {/* Search */}
                     <div className="flex gap-3">
                         <div className="relative flex-1">
@@ -180,5 +180,6 @@ export default function ModalVincularEspecialistas({ isOpen, onClose, sede }) {
                 </div>
             </div>
         </div>
+    </ModalPortal>
     );
 }

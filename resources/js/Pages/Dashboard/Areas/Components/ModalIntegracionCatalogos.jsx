@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import ModalPortal from '@/Components/ModalPortal';
 import { X, Search, Users, Briefcase, Info, ArrowRight, Check } from 'lucide-react';
 
 const especialistasMock = [
@@ -14,8 +15,6 @@ export default function ModalIntegracionCatalogos({ isOpen, onClose, area }) {
     const [searchTerm, setSearchTerm] = useState('');
     const [especialistas, setEspecialistas] = useState(especialistasMock);
 
-    if (!isOpen) return null;
-
     const vinculadosCount = especialistas.filter(e => e.vinculado).length;
 
     const toggleVinculacion = (id) => {
@@ -29,12 +28,13 @@ export default function ModalIntegracionCatalogos({ isOpen, onClose, area }) {
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex justify-end">
-            {/* Backdrop */}
-            <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" onClick={onClose}></div>
-            
-            {/* Slide-over Panel */}
-            <div className="w-full max-w-[420px] bg-white h-full relative z-10 shadow-2xl flex flex-col transform transition-transform duration-300 ease-in-out border-l border-slate-100 animate-slide-in-right">
+        <ModalPortal isOpen={isOpen}>
+            <div className="fixed inset-0 z-50 flex justify-end">
+                {/* Backdrop */}
+                <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onClick={onClose}></div>
+                
+                {/* Slide-over Panel */}
+                <div className="w-full max-w-[420px] bg-white h-full relative z-10 shadow-2xl flex flex-col transform transition-transform duration-300 ease-in-out border-l border-slate-100 animate-slide-in-right">
                 
                 {/* Header */}
                 <div className="p-6 border-b border-slate-100 bg-white">
@@ -87,7 +87,7 @@ export default function ModalIntegracionCatalogos({ isOpen, onClose, area }) {
                 </div>
 
                 {/* List Content */}
-                <div className="flex-1 overflow-y-auto p-6 bg-slate-50/30">
+                <div className="flex-1 overflow-y-auto p-6 bg-slate-50/30 sleek-scrollbar">
                     {activeTab === 'especialistas' && (
                         <div>
                             <div className="flex justify-between items-center mb-5">
@@ -182,5 +182,6 @@ export default function ModalIntegracionCatalogos({ isOpen, onClose, area }) {
                 }
             `}</style>
         </div>
+    </ModalPortal>
     );
 }

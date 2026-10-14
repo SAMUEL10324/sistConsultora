@@ -1,155 +1,262 @@
 import React from 'react';
-import { 
-    X, 
-    User, 
-    Calendar, 
-    Phone, 
-    Mail, 
-    LayoutGrid, 
-    Check, 
-    Sparkles, 
-    FileText, 
-    ShieldAlert, 
-    Clock, 
-    CheckCircle2,
-    Copy
+import ModalPortal from '@/Components/ModalPortal';
+import {
+    X,
+    User,
+    Calendar,
+    Phone,
+    Mail,
+    Briefcase,
+    Building2,
+    MapPin,
+    UserCheck,
+    Check,
+    Sparkles,
+    FileText,
+    Copy,
+    Tag,
+    Clock,
+    CheckCircle2
 } from 'lucide-react';
 
-export default function ModalDetalleSolicitud({ 
-    solicitud, 
-    isOpen, 
-    onClose, 
-    onMarcarRevisada, 
-    onConvertir 
+export default function ModalDetalleSolicitud({
+    solicitud,
+    isOpen,
+    onClose,
+    onMarcarRevisada,
+    onAbrirDerivar,
+    onConvertir
 }) {
     if (!isOpen || !solicitud) return null;
 
     const copiarAlPortapapeles = (texto) => {
+        if (!texto) return;
         navigator.clipboard?.writeText(texto);
     };
 
-    return (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-                {/* Cabecera */}
-                <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-slate-50/70">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center font-bold text-sm">
-                            {solicitud.codigo || `SOL-${solicitud.id}`}
-                        </div>
-                        <div>
-                            <h3 className="text-base font-bold text-gray-900 leading-tight">
-                                {solicitud.nombre}
-                            </h3>
-                            <p className="text-xs text-gray-500">
-                                Solicitado el {solicitud.fecha}
-                            </p>
-                        </div>
-                    </div>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
-                    >
-                        <X className="w-5 h-5" />
-                    </button>
-                </div>
+    const getBadgePrioridad = (prioridad) => {
+        const p = (prioridad || '').toUpperCase();
+        if (p === 'ALTA') {
+            return (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200">
+                    <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                    Alta
+                </span>
+            );
+        }
+        if (p === 'BAJA') {
+            return (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    Baja
+                </span>
+            );
+        }
+        return (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                Media
+            </span>
+        );
+    };
 
-                {/* Contenido */}
-                <div className="p-6 space-y-5">
+    const getBadgeEstado = (estado) => {
+        switch (estado) {
+            case 'nuevas':
+                return (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                        <Clock className="w-3.5 h-3.5 text-blue-500" />
+                        Nueva Solicitud
+                    </span>
+                );
+            case 'en_revision':
+                return (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                        <span className="w-2 h-2 rounded-full bg-purple-500 animate-pulse"></span>
+                        En Revisión
+                    </span>
+                );
+            case 'convertidas':
+                return (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                        Convertida a Cliente
+                    </span>
+                );
+            default:
+                return <span className="text-xs text-gray-500">{estado}</span>;
+        }
+    };
+
+    return (
+        <ModalPortal isOpen={isOpen && !!solicitud}>
+            <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+                <div className="fixed inset-0" onClick={onClose}></div>
+                <div className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200 relative z-10 my-auto">
+
+                    {/* Cabecera */}
+                    <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-slate-50/80">
+                        <div className="flex items-center gap-3">
+                            <div className="w-11 h-11 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 flex items-center justify-center font-bold text-sm font-mono shadow-xs">
+                                {solicitud.codigo || `SOL-${solicitud.id}`}
+                            </div>
+                            <div>
+                                <h3 className="text-base font-extrabold text-gray-900 leading-tight">
+                                    {solicitud.nombre}
+                                </h3>
+                                <p className="text-xs text-gray-500 flex items-center gap-1.5 mt-0.5">
+                                    <Calendar className="w-3.5 h-3.5 text-gray-400" />
+                                    Ingresada el {solicitud.fecha}
+                                </p>
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                        >
+                            <X className="w-5 h-5" />
+                        </button>
+                    </div>
+
+                    {/* Contenido */}
+                    <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto sleek-scrollbar">
+
                     {/* Tarjetas de estado y prioridad */}
                     <div className="grid grid-cols-2 gap-3">
-                        <div className="p-3 bg-gray-50 rounded-xl border border-gray-100">
-                            <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider block mb-1">
+                        <div className="p-3 bg-gray-50/80 rounded-xl border border-gray-100 flex flex-col justify-between">
+                            <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block mb-1.5">
                                 Estado Actual
                             </span>
-                            <span className="text-xs font-bold text-slate-800 capitalize">
-                                {solicitud.estado === 'nuevas' && 'Nueva Solicitud'}
-                                {solicitud.estado === 'en_revision' && 'En Revisión'}
-                                {solicitud.estado === 'convertidas' && 'Convertida a Cliente'}
-                            </span>
-                        </div>
-
-                        <div className="p-3 bg-gray-50 rounded-xl border border-gray-100">
-                            <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider block mb-1">
-                                Nivel de Prioridad
-                            </span>
-                            <span className={`text-xs font-bold ${
-                                solicitud.prioridad === 'ALTA' ? 'text-red-600' : 
-                                solicitud.prioridad === 'BAJA' ? 'text-emerald-600' : 'text-amber-600'
-                            }`}>
-                                {solicitud.prioridad}
-                            </span>
-                        </div>
-                    </div>
-
-                    {/* Datos fiscales y servicio */}
-                    <div className="space-y-3 bg-slate-50/50 p-4 rounded-xl border border-slate-100 text-sm">
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium text-gray-500 flex items-center gap-2">
-                                <User className="w-4 h-4 text-gray-400" />
-                                CUIT / Identificación:
-                            </span>
-                            <div className="flex items-center gap-1.5">
-                                <span className="font-mono font-semibold text-gray-800 text-xs">
-                                    {solicitud.cuit}
-                                </span>
-                                <button
-                                    type="button"
-                                    onClick={() => copiarAlPortapapeles(solicitud.cuit)}
-                                    className="p-1 text-gray-400 hover:text-gray-600 rounded"
-                                    title="Copiar CUIT"
-                                >
-                                    <Copy className="w-3.5 h-3.5" />
-                                </button>
+                            <div>
+                                {getBadgeEstado(solicitud.estado)}
                             </div>
                         </div>
 
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium text-gray-500 flex items-center gap-2">
-                                <LayoutGrid className="w-4 h-4 text-gray-400" />
+                        <div className="p-3 bg-gray-50/80 rounded-xl border border-gray-100 flex flex-col justify-between">
+                            <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block mb-1.5">
+                                Prioridad
+                            </span>
+                            <div>
+                                {getBadgePrioridad(solicitud.prioridad)}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Ficha técnica de la solicitud */}
+                    <div className="space-y-2.5 bg-slate-50/50 p-4 rounded-xl border border-slate-200/70 text-xs">
+
+                        {/* CUIT / Identificación */}
+                        <div className="flex items-center justify-between py-1 border-b border-gray-100">
+                            <span className="font-semibold text-gray-500 flex items-center gap-2">
+                                <User className="w-3.5 h-3.5 text-gray-400" />
+                                CUIT / Identificación:
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                                <span className="font-mono font-bold text-gray-800">
+                                    {solicitud.cuit}
+                                </span>
+                                {solicitud.cuit && solicitud.cuit !== 'S/D' && (
+                                    <button
+                                        type="button"
+                                        onClick={() => copiarAlPortapapeles(solicitud.cuit)}
+                                        className="p-1 text-gray-400 hover:text-blue-600 rounded transition-colors"
+                                        title="Copiar CUIT"
+                                    >
+                                        <Copy className="w-3 h-3" />
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Servicio Solicitado */}
+                        <div className="flex items-center justify-between py-1 border-b border-gray-100">
+                            <span className="font-semibold text-gray-500 flex items-center gap-2">
+                                <Briefcase className="w-3.5 h-3.5 text-gray-400" />
                                 Servicio de Interés:
                             </span>
-                            <span className="font-semibold text-gray-900 text-xs">
+                            <span className="font-bold text-gray-900 text-right">
                                 {solicitud.servicio}
                             </span>
                         </div>
 
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium text-gray-500 flex items-center gap-2">
-                                <Mail className="w-4 h-4 text-gray-400" />
+                        {/* Área Técnica */}
+                        <div className="flex items-center justify-between py-1 border-b border-gray-100">
+                            <span className="font-semibold text-gray-500 flex items-center gap-2">
+                                <Tag className="w-3.5 h-3.5 text-gray-400" />
+                                Área Técnica:
+                            </span>
+                            <span className="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-semibold border border-indigo-100">
+                                {solicitud.area || 'Área General'}
+                            </span>
+                        </div>
+
+                        {/* Sede */}
+                        <div className="flex items-center justify-between py-1 border-b border-gray-100">
+                            <span className="font-semibold text-gray-500 flex items-center gap-2">
+                                <MapPin className="w-3.5 h-3.5 text-gray-400" />
+                                Sede Asignada:
+                            </span>
+                            <span className="font-semibold text-gray-700">
+                                {solicitud.sede || 'Sede Central (Posadas)'}
+                            </span>
+                        </div>
+
+                        {/* Profesional Responsable */}
+                        <div className="flex items-center justify-between py-1 border-b border-gray-100">
+                            <span className="font-semibold text-gray-500 flex items-center gap-2">
+                                <UserCheck className="w-3.5 h-3.5 text-gray-400" />
+                                Especialista Derivado:
+                            </span>
+                            {solicitud.profesional_asignado ? (
+                                <span className="font-bold text-blue-700 flex items-center gap-1">
+                                    <span className="w-2 h-2 rounded-full bg-blue-600"></span>
+                                    {solicitud.profesional_asignado.nombre}
+                                </span>
+                            ) : (
+                                <span className="text-gray-400 italic">
+                                    Sin profesional asignado
+                                </span>
+                            )}
+                        </div>
+
+                        {/* Correo y Teléfono */}
+                        <div className="flex items-center justify-between py-1 border-b border-gray-100">
+                            <span className="font-semibold text-gray-500 flex items-center gap-2">
+                                <Mail className="w-3.5 h-3.5 text-gray-400" />
                                 Correo:
                             </span>
-                            <span className="text-xs text-blue-600 font-medium">
+                            <span className="text-blue-600 font-medium select-all">
                                 {solicitud.email || 'No registrado'}
                             </span>
                         </div>
 
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium text-gray-500 flex items-center gap-2">
-                                <Phone className="w-4 h-4 text-gray-400" />
+                        <div className="flex items-center justify-between py-1">
+                            <span className="font-semibold text-gray-500 flex items-center gap-2">
+                                <Phone className="w-3.5 h-3.5 text-gray-400" />
                                 Teléfono:
                             </span>
-                            <span className="text-xs text-gray-700 font-medium">
-                                {solicitud.telefono || '+54 11 4500-1234'}
+                            <span className="font-medium text-gray-800 select-all">
+                                {solicitud.telefono || 'Sin teléfono'}
                             </span>
                         </div>
                     </div>
 
-                    {/* Mensaje o consulta */}
+                    {/* Detalle o Motivo de la Consulta */}
                     <div>
-                        <h4 className="text-xs font-semibold text-gray-700 mb-1.5 flex items-center gap-1.5">
-                            <FileText className="w-4 h-4 text-gray-400" />
-                            Detalle de la Consulta
+                        <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                            <FileText className="w-3.5 h-3.5 text-gray-400" />
+                            Motivo de la Consulta
                         </h4>
-                        <div className="p-3.5 bg-gray-50 rounded-xl text-xs text-gray-600 leading-relaxed border border-gray-100">
-                            {solicitud.mensaje || 'Sin observaciones adicionales registradas para este contacto.'}
+                        <div className="p-3.5 bg-gray-50 rounded-xl text-xs text-gray-700 leading-relaxed border border-gray-100 whitespace-pre-line">
+                            {solicitud.mensaje || 'Sin observaciones detalladas para esta solicitud.'}
                         </div>
                     </div>
+
                 </div>
 
-                {/* Footer de Acciones */}
-                <div className="px-6 py-4 bg-gray-50/80 border-t border-gray-100 flex items-center justify-between">
+                {/* Footer de Acciones Rápidas */}
+                <div className="px-6 py-4 bg-gray-50/80 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
                     <button
                         type="button"
                         onClick={onClose}
@@ -159,36 +266,58 @@ export default function ModalDetalleSolicitud({
                     </button>
 
                     <div className="flex items-center gap-2">
-                        {solicitud.estado === 'nuevas' && (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    onMarcarRevisada(solicitud.id);
-                                    onClose();
-                                }}
-                                className="px-3 py-2 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors flex items-center gap-1.5"
-                            >
-                                <Check className="w-4 h-4" />
-                                Marcar Revisada
-                            </button>
-                        )}
+                        {/* Botón Marcar Revisada */}
+                        {
+                            solicitud.estado === 'nuevas' && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        onMarcarRevisada(solicitud.id);
+                                        onClose();
+                                    }}
+                                    className="px-3 py-2 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors flex items-center gap-1.5"
+                                    title="Marcar como Revisada"
+                                >
+                                    <Check className="w-3.5 h-3.5" />
+                                    <span>Marcar Revisada</span>
+                                </button>
+                            )}
 
-                        {solicitud.estado !== 'convertidas' && (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    onConvertir(solicitud);
-                                    onClose();
-                                }}
-                                className="px-4 py-2 text-xs font-semibold text-white bg-[#d49b28] hover:bg-[#bd871f] rounded-xl shadow-sm transition-all flex items-center gap-1.5"
-                            >
-                                <Sparkles className="w-4 h-4" />
-                                Convertir a Cliente
-                            </button>
-                        )}
+                        {/* Botón Derivar a Profesional */}
+                        <button
+                            type="button"
+                            onClick={() => {
+                                onClose();
+                                onAbrirDerivar(solicitud);
+                            }}
+                            className="px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition-colors flex items-center gap-1.5"
+                            title="Derivar a Profesional del Staff"
+                        >
+                            <UserCheck className="w-3.5 h-3.5" />
+                            <span>Derivar</span>
+                        </button>
+
+                        {/* Botón Convertir a Cliente */}
+                        {
+                            solicitud.estado !== 'convertidas' && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        onConvertir(solicitud);
+                                        onClose();
+                                    }}
+                                    className="px-3.5 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-xs transition-all flex items-center gap-1.5"
+                                    title="Convertir a Cliente"
+                                >
+                                    <Sparkles className="w-3.5 h-3.5" />
+                                    <span>Convertir a Cliente</span>
+                                </button>
+                            )
+                        }
                     </div>
                 </div>
             </div>
         </div>
-    );
+    </ModalPortal>
+);
 }

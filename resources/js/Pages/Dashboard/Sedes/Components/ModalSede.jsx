@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import ModalPortal from '@/Components/ModalPortal';
 import { X, Building, Phone, MapPin, Info, Image as ImageIcon, Upload, Search, Loader2, Navigation } from 'lucide-react';
 import { useForm } from '@inertiajs/react';
 
@@ -115,37 +116,38 @@ export default function ModalSede({ isOpen, onClose, sede }) {
     };
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-0">
-            {/* Overlay */}
-            <div
-                className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity"
-                onClick={onClose}
-            ></div>
+        <ModalPortal isOpen={isOpen}>
+            <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-0">
+                {/* Overlay */}
+                <div
+                    className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
+                    onClick={onClose}
+                ></div>
 
-            {/* Modal Panel */}
-            <div className="relative bg-white rounded-xl shadow-2xl w-full max-w-[480px] mx-auto overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-200 flex flex-col max-h-[90vh]">
-                {/* Header */}
-                <div className="flex items-start justify-between p-6 pb-4 border-b border-slate-100 shrink-0">
-                    <div className="flex gap-4">
-                        <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center shrink-0 border border-slate-200/60">
-                            <Building className="w-5 h-5 text-slate-600" />
+                {/* Modal Panel */}
+                <div className="relative bg-white rounded-xl shadow-2xl w-full max-w-[480px] mx-auto overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-200 flex flex-col max-h-[90vh]">
+                    {/* Header */}
+                    <div className="flex items-start justify-between p-6 pb-4 border-b border-slate-100 shrink-0">
+                        <div className="flex gap-4">
+                            <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center shrink-0 border border-slate-200/60">
+                                <Building className="w-5 h-5 text-slate-600" />
+                            </div>
+                            <div>
+                                <h2 className="text-[19px] font-bold text-slate-900 leading-tight">{isEditing ? 'Editar Sede' : 'Registro de Sede'}</h2>
+                                <p className="text-[13px] text-slate-500 mt-1 font-medium">Complete los datos para {isEditing ? 'editar' : 'crear'} la información de la sede provincial.</p>
+                            </div>
                         </div>
-                        <div>
-                            <h2 className="text-[19px] font-bold text-slate-900 leading-tight">{isEditing ? 'Editar Sede' : 'Registro de Sede'}</h2>
-                            <p className="text-[13px] text-slate-500 mt-1 font-medium">Complete los datos para {isEditing ? 'editar' : 'crear'} la información de la sede provincial.</p>
-                        </div>
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+                        >
+                            <X className="w-5 h-5" />
+                        </button>
                     </div>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
-                    >
-                        <X className="w-5 h-5" />
-                    </button>
-                </div>
 
-                {/* Body */}
-                <form onSubmit={handleSubmit} className="overflow-y-auto">
+                    {/* Body */}
+                    <form onSubmit={handleSubmit} className="overflow-y-auto sleek-scrollbar">
                     <div className="p-6 space-y-5">
                         {/* Image Upload */}
                         <div>
@@ -357,5 +359,6 @@ export default function ModalSede({ isOpen, onClose, sede }) {
                 </form>
             </div>
         </div>
+    </ModalPortal>
     );
 }

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import ModalPortal from '@/Components/ModalPortal';
 import { X, ChevronDown, ChevronRight } from 'lucide-react';
 import { useForm } from '@inertiajs/react';
 
@@ -96,21 +97,22 @@ export default function ModalFormularioPerfil({ isOpen, onClose, perfil = null, 
     };
 
     return (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-[#0f172a]/40 backdrop-blur-sm transition-opacity" onClick={onClose}></div>
+        <ModalPortal isOpen={isOpen}>
+            <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+                <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onClick={onClose}></div>
 
-            <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl h-[85vh] overflow-hidden transform transition-all border border-gray-100 flex flex-col">
-                <form onSubmit={handleSubmit} className="flex flex-col h-full">
-                    <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100 shrink-0">
-                        <h2 className="text-xl font-bold text-gray-900 m-0">
-                            {isEdit ? 'Editar perfil' : 'Nuevo perfil'}
-                        </h2>
-                        <button type="button" onClick={onClose} className="text-gray-500 hover:text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 p-1.5 rounded-lg transition-colors">
-                            <X className="w-4 h-4" />
-                        </button>
-                    </div>
+                <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl h-[85vh] overflow-hidden transform transition-all border border-gray-100 flex flex-col">
+                    <form onSubmit={handleSubmit} className="flex flex-col h-full">
+                        <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100 shrink-0">
+                            <h2 className="text-xl font-bold text-gray-900 m-0">
+                                {isEdit ? 'Editar perfil' : 'Nuevo perfil'}
+                            </h2>
+                            <button type="button" onClick={onClose} className="text-gray-500 hover:text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 p-1.5 rounded-lg transition-colors">
+                                <X className="w-4 h-4" />
+                            </button>
+                        </div>
 
-                    <div className="p-6 space-y-6 overflow-y-auto flex-1">
+                        <div className="p-6 space-y-6 overflow-y-auto sleek-scrollbar flex-1">
                         <div>
                             <label className="block text-sm font-semibold text-gray-700 mb-2">Nombre del perfil</label>
                             <input 
@@ -216,5 +218,6 @@ export default function ModalFormularioPerfil({ isOpen, onClose, perfil = null, 
                 </form>
             </div>
         </div>
+    </ModalPortal>
     );
 }

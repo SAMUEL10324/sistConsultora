@@ -20,7 +20,7 @@ export default function SidebarCorporativo({
     const navItems = [
         { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
         { id: 'perfiles', label: 'Administración de Perfiles y Permisos', icon: ShieldCheck, href: '/admin/seguridad/perfiles' },
-        { id: 'solicitudes', label: 'Bandeja de Solicitud', icon: Inbox, href: '#', active: true },
+        { id: 'solicitudes', label: 'Bandeja de Solicitudes', icon: Inbox, href: '#', active: true },
         { id: 'usuarios', label: 'Gestión de Usuarios', icon: Users, href: '/admin/usuarios' },
         { id: 'configuracion', label: 'Configuración del Sistema', icon: Settings, href: '#' },
     ];
