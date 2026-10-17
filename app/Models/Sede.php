@@ -17,6 +17,8 @@ class Sede extends Model
         'direccion',
         'provincia',
         'pais',
+        'latitud',
+        'longitud',
         'telefono_contacto',
         'estado',
         'imagen_url',

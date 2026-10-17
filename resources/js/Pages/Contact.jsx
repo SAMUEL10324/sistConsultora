@@ -1,19 +1,106 @@
 import { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
-import { Building, MapPin, Phone, Mail, Clock } from 'lucide-react';
-import { 
-    guiaDeAtencion, 
-    areasDeServicio 
+import { Building, MapPin, Phone, Mail, Clock, Compass, ExternalLink } from 'lucide-react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import {
+    guiaDeAtencion,
+    areasDeServicio
 } from '@/data/consultoraData';
+
+// Corrección de los íconos por defecto de Leaflet para Vite/Webpack
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+    iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+    iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+    shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+});
+
+const customMarkerIcon = new L.Icon({
+    iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+    iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+    shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+    iconSize: [28, 44],
+    iconAnchor: [14, 44],
+    popupAnchor: [1, -36],
+    shadowSize: [44, 44],
+});
+
+// Coordenadas de contingencia para sedes que aún no tengan coordenadas guardadas
+const PROVINCIA_FALLBACK_COORDS = {
+    'buenos aires': { lat: -34.6037, lng: -58.3816 },
+    'caba': { lat: -34.6037, lng: -58.3816 },
+    'ciudad autónoma de buenos aires': { lat: -34.6037, lng: -58.3816 },
+    'pilar': { lat: -34.4586, lng: -58.9142 },
+    'córdoba': { lat: -31.4201, lng: -64.1888 },
+    'cordoba': { lat: -31.4201, lng: -64.1888 },
+    'santa fe': { lat: -32.9468, lng: -60.6393 },
+    'rosario': { lat: -32.9468, lng: -60.6393 },
+    'mendoza': { lat: -32.8895, lng: -68.8458 },
+    'formosa': { lat: -26.1852, lng: -58.1756 },
+    'chaco': { lat: -27.4514, lng: -58.9866 },
+    'resistencia': { lat: -27.4514, lng: -58.9866 },
+    'corrientes': { lat: -27.4698, lng: -58.8306 },
+    'tucumán': { lat: -26.8241, lng: -65.2226 },
+    'tucuman': { lat: -26.8241, lng: -65.2226 },
+    'salta': { lat: -24.7821, lng: -65.4232 },
+    'misiones': { lat: -27.3621, lng: -55.8966 },
+    'posadas': { lat: -27.3621, lng: -55.8966 },
+    'entre ríos': { lat: -31.7333, lng: -60.5333 },
+    'entre rios': { lat: -31.7333, lng: -60.5333 },
+    'neuquén': { lat: -38.9516, lng: -68.0591 },
+    'neuquen': { lat: -38.9516, lng: -68.0591 }
+};
+
+function getCoordinatesForSede(s) {
+    if (s.latitud != null && s.longitud != null && s.latitud !== '' && s.longitud !== '') {
+        const lat = parseFloat(s.latitud);
+        const lng = parseFloat(s.longitud);
+        if (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0) {
+            return [lat, lng];
+        }
+    }
+    const provKey = (s.provincia || '').toLowerCase().trim();
+    if (PROVINCIA_FALLBACK_COORDS[provKey]) {
+        return [PROVINCIA_FALLBACK_COORDS[provKey].lat, PROVINCIA_FALLBACK_COORDS[provKey].lng];
+    }
+    return null;
+}
+
+/**
+ * Subcomponente de Centrado y Vuelo Suave
+ */
+function MapController({ targetCenter, targetZoom }) {
+    const map = useMap();
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            map.invalidateSize();
+        }, 250);
+        return () => clearTimeout(timer);
+    }, [map]);
+
+    useEffect(() => {
+        if (targetCenter && Array.isArray(targetCenter) && targetCenter.length === 2 && targetCenter[0] != null && targetCenter[1] != null) {
+            map.flyTo(targetCenter, targetZoom || 13, {
+                duration: 1.4,
+                easeLinearity: 0.25,
+            });
+        }
+    }, [targetCenter, targetZoom, map]);
+
+    return null;
+}
 
 export default function Contact({ auth, sedes = [] }) {
     // Extraer provincias únicas de las sedes de la BD
     const provinciasUnicas = [...new Set(sedes.map(s => s.provincia).filter(Boolean))];
-    
+
     // Provincia activa seleccionada
     const [selectedProvincia, setSelectedProvincia] = useState(provinciasUnicas.length > 0 ? provinciasUnicas[0] : '');
-    
+
     // Estado del formulario
     const [formData, setFormData] = useState({
         nombre: '',
@@ -26,13 +113,34 @@ export default function Contact({ auth, sedes = [] }) {
     const [formSubmitted, setFormSubmitted] = useState(false);
     const [enviando, setEnviando] = useState(false);
 
-
-
     // Filtrar sedes por la provincia activa
     const sedesFiltradas = sedes.filter(s => s.provincia === selectedProvincia);
-    
+
     // Sede representativa para usar en el mensaje de éxito y CTAs inferiores
     const activeSedeParaCTAs = sedesFiltradas.length > 0 ? sedesFiltradas[0] : (sedes[0] || {});
+
+    // Preparar sedes con coordenadas válidas para renderizar pines en el mapa
+    const sedesConPines = sedes.map(s => ({
+        ...s,
+        coords: getCoordinatesForSede(s)
+    })).filter(s => s.coords !== null);
+
+    // Estado del mapa interactivo
+    const [mapCenter, setMapCenter] = useState([-38.4161, -63.6167]);
+    const [mapZoom, setMapZoom] = useState(4);
+    const [activeMapSede, setActiveMapSede] = useState(null);
+
+    // Sincronizar foco del mapa cuando cambia la provincia seleccionada
+    useEffect(() => {
+        if (selectedProvincia) {
+            const match = sedesConPines.find(s => s.provincia === selectedProvincia);
+            if (match && match.coords) {
+                setMapCenter(match.coords);
+                setMapZoom(13);
+                setActiveMapSede(match);
+            }
+        }
+    }, [selectedProvincia]);
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -55,8 +163,8 @@ export default function Contact({ auth, sedes = [] }) {
 
             <div className="bg-sej-surface py-12 lg:py-16 min-h-screen">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    
-                    {/* Breadcrumb y Encabezado (Fiel a la Página 5 del PDF) */}
+
+                    {/* Breadcrumb y Encabezado */}
                     <div className="mb-12">
                         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">
                             <Link href="/" className="hover:text-sej-primary transition">Inicio</Link>
@@ -76,8 +184,8 @@ export default function Contact({ auth, sedes = [] }) {
                     {/* GRID PRINCIPAL: Formulario + Información de Sedes             */}
                     {/* ============================================================== */}
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-                        
-                        {/* COLUMNA IZQUIERDA: Formulario de Admisión (Fiel al PDF) */}
+
+                        {/* COLUMNA IZQUIERDA: Formulario de Admisión */}
                         <div className="lg:col-span-7">
                             <div className="card-sej p-8 md:p-10 border border-gray-100">
                                 <h3 className="text-2xl font-bold text-sej-primary mb-2">
@@ -100,8 +208,8 @@ export default function Contact({ auth, sedes = [] }) {
                                         <p className="text-sm text-emerald-700 max-w-md mx-auto">
                                             Gracias por comunicarse con SEJ Consultora. Su caso ha sido asignado al equipo de triaje técnico para la sede de <strong>{activeSedeParaCTAs?.provincia || 'Central'}</strong>. Un especialista senior se comunicará a la brevedad.
                                         </p>
-                                        <button 
-                                            type="button" 
+                                        <button
+                                            type="button"
                                             onClick={() => setFormSubmitted(false)}
                                             className="text-xs font-bold text-emerald-800 underline hover:text-emerald-900"
                                         >
@@ -115,12 +223,12 @@ export default function Contact({ auth, sedes = [] }) {
                                                 <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
                                                     Nombre
                                                 </label>
-                                                <input 
-                                                    type="text" 
+                                                <input
+                                                    type="text"
                                                     required
                                                     value={formData.nombre}
-                                                    onChange={(e) => setFormData({...formData, nombre: e.target.value})}
-                                                    placeholder="Ej. Juan" 
+                                                    onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
+                                                    placeholder="Ej. Juan"
                                                     className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
                                                 />
                                             </div>
@@ -128,12 +236,12 @@ export default function Contact({ auth, sedes = [] }) {
                                                 <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
                                                     Apellidos
                                                 </label>
-                                                <input 
-                                                    type="text" 
+                                                <input
+                                                    type="text"
                                                     required
                                                     value={formData.apellidos}
-                                                    onChange={(e) => setFormData({...formData, apellidos: e.target.value})}
-                                                    placeholder="Ej. García" 
+                                                    onChange={(e) => setFormData({ ...formData, apellidos: e.target.value })}
+                                                    placeholder="Ej. García"
                                                     className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
                                                 />
                                             </div>
@@ -144,12 +252,12 @@ export default function Contact({ auth, sedes = [] }) {
                                                 <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
                                                     Correo Electrónico
                                                 </label>
-                                                <input 
-                                                    type="email" 
+                                                <input
+                                                    type="email"
                                                     required
                                                     value={formData.email}
-                                                    onChange={(e) => setFormData({...formData, email: e.target.value})}
-                                                    placeholder="juan.garcia@empresa.com" 
+                                                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                                                    placeholder="juan.garcia@empresa.com"
                                                     className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
                                                 />
                                             </div>
@@ -157,11 +265,11 @@ export default function Contact({ auth, sedes = [] }) {
                                                 <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
                                                     Teléfono de Contacto
                                                 </label>
-                                                <input 
-                                                    type="tel" 
+                                                <input
+                                                    type="tel"
                                                     value={formData.telefono}
-                                                    onChange={(e) => setFormData({...formData, telefono: e.target.value})}
-                                                    placeholder="+54 9..." 
+                                                    onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
+                                                    placeholder="+54 9..."
                                                     className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
                                                 />
                                             </div>
@@ -171,9 +279,9 @@ export default function Contact({ auth, sedes = [] }) {
                                             <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
                                                 Servicio de Interés
                                             </label>
-                                            <select 
+                                            <select
                                                 value={formData.servicio}
-                                                onChange={(e) => setFormData({...formData, servicio: e.target.value})}
+                                                onChange={(e) => setFormData({ ...formData, servicio: e.target.value })}
                                                 className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm text-gray-700"
                                             >
                                                 <option value="">Seleccione un área o especialidad...</option>
@@ -189,24 +297,25 @@ export default function Contact({ auth, sedes = [] }) {
                                             <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
                                                 Su mensaje o consulta
                                             </label>
-                                            <textarea 
-                                                rows="4" 
+                                            <textarea
+                                                rows="4"
                                                 required
                                                 value={formData.mensaje}
-                                                onChange={(e) => setFormData({...formData, mensaje: e.target.value})}
+                                                onChange={(e) => setFormData({ ...formData, mensaje: e.target.value })}
                                                 placeholder="Describa brevemente su situación para asignar al especialista adecuado..."
                                                 className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
                                             ></textarea>
                                         </div>
 
-                                        <button 
-                                            type="submit" 
-                                            className="w-full bg-sej-primary text-white font-bold py-4 px-6 rounded-xl hover:bg-opacity-95 transition shadow-md flex items-center justify-center gap-2 text-sm cursor-pointer"
+                                        <button
+                                            type="submit"
+                                            disabled={enviando}
+                                            className="w-full bg-sej-primary text-white font-bold py-4 px-6 rounded-xl hover:bg-opacity-95 transition shadow-md flex items-center justify-center gap-2 text-sm cursor-pointer disabled:opacity-50"
                                         >
                                             <svg className="w-4 h-4 text-sej-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                                             </svg>
-                                            Enviar Consulta
+                                            {enviando ? 'Enviando...' : 'Enviar Consulta'}
                                         </button>
 
                                         <p className="text-[11px] text-gray-400 text-center leading-normal">
@@ -217,11 +326,10 @@ export default function Contact({ auth, sedes = [] }) {
                             </div>
                         </div>
 
-                        {/* COLUMNA DERECHA: Sedes Provinciales Interactivas (RF-4.3) */}
+                        {/* COLUMNA DERECHA: Sedes Provinciales Interactivas */}
                         <div className="lg:col-span-5 space-y-6">
-                            
-                            {/* Selector de Sedes Provinciales (RF-4.3) */}
-                            {/* Tabs de Selección de Provincia */}
+
+                            {/* Selector de Sedes Provinciales */}
                             <div className="bg-white rounded-2xl shadow-card p-6 border border-gray-100">
                                 <span className="badge-gold text-[10px] mb-2">
                                     Jurisdicciones en Argentina
@@ -229,7 +337,7 @@ export default function Contact({ auth, sedes = [] }) {
                                 <h3 className="text-lg font-bold text-sej-primary mb-3">
                                     Sedes Operativas
                                 </h3>
-                                
+
                                 {/* Tabs de Selección de Sede */}
                                 <div className="inline-flex flex-wrap gap-2 bg-gray-100 p-1.5 rounded-xl mb-6">
                                     {provinciasUnicas.map((provincia, idx) => (
@@ -237,11 +345,10 @@ export default function Contact({ auth, sedes = [] }) {
                                             key={idx}
                                             type="button"
                                             onClick={() => setSelectedProvincia(provincia)}
-                                            className={`py-2 px-2 rounded-lg text-xs font-bold transition text-center ${
-                                                selectedProvincia === provincia 
-                                                    ? 'bg-sej-primary text-white shadow-sm' 
+                                            className={`py-2 px-2.5 rounded-lg text-xs font-bold transition text-center cursor-pointer ${selectedProvincia === provincia
+                                                    ? 'bg-sej-primary text-white shadow-sm'
                                                     : 'text-gray-600 hover:text-sej-primary'
-                                            }`}
+                                                }`}
                                         >
                                             {provincia}
                                         </button>
@@ -306,56 +413,187 @@ export default function Contact({ auth, sedes = [] }) {
                                             </div>
                                         </div>
                                     ))}
-                                    
+
                                     {sedesFiltradas.length === 0 && (
                                         <p className="text-sm text-gray-500 text-center py-4">No hay sedes registradas para esta provincia.</p>
                                     )}
                                 </div>
+
+                                {/* Botón inferior para explorar en el mapa interactivo */}
+                                <div className="mt-6 pt-5 border-t border-gray-100">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            const el = document.getElementById('mapa-sedes-contacto');
+                                            if (el) el.scrollIntoView({ behavior: 'smooth' });
+                                        }}
+                                        className="w-full py-2.5 px-4 rounded-xl border border-sej-primary/30 text-sej-primary hover:bg-sej-primary hover:text-white transition-all text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-sm group"
+                                    >
+                                        <MapPin className="w-3.5 h-3.5 text-sej-highlight group-hover:text-white transition-colors" />
+                                        <span>Ver Mapa &darr;</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* ============================================================== */}
+                    {/* MAPA INTERACTIVO DE SEDES (Ubicado debajo del formulario)      */}
+                    {/* ============================================================== */}
+                    <div id="mapa-sedes-contacto" className="mt-14 scroll-mt-8">
+                        <div className="card-sej p-6 sm:p-8 bg-white border border-gray-100 rounded-3xl shadow-card overflow-hidden">
+
+                            {/* Encabezado del Mapa */}
+                            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 pb-6 border-b border-gray-100">
+                                <div>
+                                    <span className="badge-gold text-[10px] mb-2 inline-flex items-center gap-1.5">
+                                        <MapPin className="w-3 h-3 text-sej-accent" />
+                                        Red Federal de Sedes
+                                    </span>
+                                    <h3 className="text-2xl sm:text-3xl font-extrabold text-sej-primary tracking-tight">
+                                        Nuestras Sedes en el Mapa
+                                    </h3>
+                                    <p className="text-xs sm:text-sm text-gray-500 mt-1 max-w-2xl leading-relaxed">
+                                        Consulte visualmente la localización de nuestras oficinas en Argentina. Haga clic en cualquiera de los pines para conocer la dirección exacta, teléfonos y opciones de contacto directo.
+                                    </p>
+                                </div>
+
+                                {/* Botones de Navegación Rápida por Sede */}
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setMapCenter([-38.4161, -63.6167]);
+                                            setMapZoom(4);
+                                            setActiveMapSede(null);
+                                        }}
+                                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${mapZoom === 4
+                                                ? 'bg-sej-primary text-white shadow-sm'
+                                                : 'bg-gray-100 text-gray-600 hover:text-sej-primary hover:bg-gray-200'
+                                            }`}
+                                    >
+                                        <Compass className="w-3.5 h-3.5" />
+                                        Vista País
+                                    </button>
+                                    {sedesConPines.map((sede) => (
+                                        <button
+                                            key={sede.id}
+                                            type="button"
+                                            onClick={() => {
+                                                setMapCenter(sede.coords);
+                                                setMapZoom(14);
+                                                setActiveMapSede(sede);
+                                                if (sede.provincia) setSelectedProvincia(sede.provincia);
+                                            }}
+                                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${activeMapSede?.id === sede.id
+                                                    ? 'bg-sej-highlight text-white shadow-sm'
+                                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                                }`}
+                                        >
+                                            <MapPin className="w-3.5 h-3.5 text-sej-accent" />
+                                            {sede.nombre}
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
 
-                            {/* Horario de Atención (Fiel al PDF) */}
-                            <div className="card-sej p-6 border border-gray-100 space-y-3">
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
-                                        <Clock className="w-4 h-4 text-sej-accent" />
-                                        <h4 className="font-bold text-sej-primary text-sm">Horario de Atención</h4>
-                                    </div>
-                                    <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                                        Abierto
+                            {/* Contenedor del Mapa Leaflet */}
+                            <div className="h-[440px] sm:h-[500px] w-full rounded-2xl overflow-hidden border border-gray-200 shadow-inner relative z-0">
+                                <MapContainer
+                                    center={mapCenter}
+                                    zoom={mapZoom}
+                                    scrollWheelZoom={false}
+                                    className="h-full w-full"
+                                >
+                                    <TileLayer
+                                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
+                                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                                    />
+
+                                    {/* Subcomponente animador flyTo */}
+                                    <MapController targetCenter={mapCenter} targetZoom={mapZoom} />
+
+                                    {/* Pines de todas las sedes registradas */}
+                                    {sedesConPines.map((sede) => (
+                                        <Marker
+                                            key={sede.id}
+                                            position={sede.coords}
+                                            icon={customMarkerIcon}
+                                            eventHandlers={{
+                                                click: () => {
+                                                    setActiveMapSede(sede);
+                                                    if (sede.provincia) setSelectedProvincia(sede.provincia);
+                                                }
+                                            }}
+                                        >
+                                            <Popup>
+                                                <div className="p-1 font-sans text-slate-800 max-w-[240px]">
+                                                    {sede.imagen_url && (
+                                                        <img
+                                                            src={sede.imagen_url}
+                                                            alt={sede.nombre}
+                                                            className="w-full h-24 object-cover rounded-lg mb-2 border border-slate-100"
+                                                        />
+                                                    )}
+                                                    <div className="flex items-center gap-1.5 mb-1">
+                                                        <Building className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                                                        <h5 className="font-bold text-[13px] text-slate-900 leading-tight">
+                                                            {sede.nombre}
+                                                        </h5>
+                                                    </div>
+                                                    <p className="text-[11px] text-slate-600 leading-snug">
+                                                        {sede.direccion || 'Dirección central'}
+                                                    </p>
+                                                    <p className="text-[11px] text-slate-500 font-semibold mt-0.5">
+                                                        {sede.provincia}{sede.pais ? `, ${sede.pais}` : ''}
+                                                    </p>
+
+                                                    <div className="mt-2 pt-2 border-t border-slate-100 space-y-1 text-[11px]">
+                                                        {sede.telefono_contacto && (
+                                                            <div className="flex items-center gap-1.5 text-slate-700">
+                                                                <Phone className="w-3 h-3 text-emerald-600" />
+                                                                <a href={`tel:${sede.telefono_contacto}`} className="hover:underline font-medium">
+                                                                    {sede.telefono_contacto}
+                                                                </a>
+                                                            </div>
+                                                        )}
+                                                        {sede.email && (
+                                                            <div className="flex items-center gap-1.5 text-slate-700">
+                                                                <Mail className="w-3 h-3 text-blue-500" />
+                                                                <a href={`mailto:${sede.email}`} className="hover:underline truncate max-w-[180px]">
+                                                                    {sede.email}
+                                                                </a>
+                                                            </div>
+                                                        )}
+                                                    </div>
+
+                                                    <a
+                                                        href={`https://maps.google.com/?q=${encodeURIComponent((sede.direccion || sede.nombre) + ', ' + (sede.provincia || '') + ', Argentina')}`}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                        className="mt-2.5 block text-center text-[10px] font-bold text-white bg-slate-900 hover:bg-slate-800 py-1.5 px-3 rounded-md transition shadow-sm"
+                                                    >
+                                                        Cómo Llegar (Google Maps) &rarr;
+                                                    </a>
+                                                </div>
+                                            </Popup>
+                                        </Marker>
+                                    ))}
+                                </MapContainer>
+                            </div>
+
+                            {/* Pie del Mapa con Leyenda y Accesos */}
+                            <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500 pt-2 border-t border-gray-100">
+                                <div className="flex items-center gap-2">
+                                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    <span>Mostrando <strong>{sedesConPines.length}</strong> {sedesConPines.length === 1 ? 'sede activa georreferenciada' : 'sedes activas georreferenciadas'}</span>
+                                </div>
+                                <div className="flex items-center gap-4 text-[11px]">
+                                    <span className="inline-flex items-center gap-1 text-gray-600 font-medium">
+                                        <MapPin className="w-3.5 h-3.5 text-blue-600" />
+                                        Haga clic en un pin para ver vías de contacto y cómo llegar
                                     </span>
                                 </div>
-
-                                <div className="space-y-2 text-xs pt-2">
-                                    <div className="flex justify-between text-gray-600">
-                                        <span>Lunes - Viernes</span>
-                                        <span className="font-semibold text-gray-800">08:00 - 18:00</span>
-                                    </div>
-                                    <div className="flex justify-between text-gray-400">
-                                        <span>Sábado y Domingo</span>
-                                        <span className="font-semibold text-red-500">Cerrado</span>
-                                    </div>
-                                </div>
-
-                                <div className="mt-4 pt-3 border-t border-gray-100 text-[11px] text-gray-500 bg-gray-50 p-3 rounded-xl">
-                                    Disponibilidad inmediata para emergencias jurídicas o económicas 24/7 mediante nuestra línea preferente para clientes.
-                                </div>
-                            </div>
-
-                            {/* Tarjeta Visual de Ubicación / Mapa (Fiel al PDF) */}
-                            <div className="card-sej p-6 text-center bg-sej-surface border border-gray-200">
-                                <div className="w-10 h-10 rounded-full bg-sej-primary text-white flex items-center justify-center mx-auto mb-3">
-                                    <MapPin className="w-5 h-5" />
-                                </div>
-                                <h5 className="font-bold text-sej-primary text-sm">SEJ Consultora - {activeSedeParaCTAs?.nombre}</h5>
-                                <p className="text-xs text-gray-500 mt-1 mb-4">{activeSedeParaCTAs?.direccion}, {activeSedeParaCTAs?.provincia}</p>
-                                <a 
-                                    href={`https://maps.google.com/?q=${encodeURIComponent((activeSedeParaCTAs?.direccion || '') + ', ' + (activeSedeParaCTAs?.provincia || '') + ', Argentina')}`}
-                                    target="_blank" 
-                                    rel="noreferrer"
-                                    className="btn-outline text-xs py-2 px-4 w-full"
-                                >
-                                    Ver en Google Maps &rarr;
-                                </a>
                             </div>
 
                         </div>
@@ -380,7 +618,7 @@ export default function Contact({ auth, sedes = [] }) {
                             {guiaDeAtencion.map((item, idx) => (
                                 <div key={idx} className="card-sej text-center p-8 flex flex-col justify-between relative group hover:-translate-y-1 transition duration-300">
                                     <div>
-                                        {/* Icono Círculo Azul Oscuro (Fiel al PDF) */}
+                                        {/* Icono Círculo Azul Oscuro */}
                                         <div className="w-16 h-16 rounded-full bg-sej-primary text-white flex items-center justify-center text-xl font-bold mx-auto mb-6 shadow-md group-hover:bg-sej-accent transition-colors">
                                             {item.numero === '1' && (
                                                 <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -419,7 +657,7 @@ export default function Contact({ auth, sedes = [] }) {
 
                         {/* Botón Central de la Guía */}
                         <div className="text-center mt-12">
-                            <button 
+                            <button
                                 type="button"
                                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                                 className="btn-primary"
@@ -430,7 +668,7 @@ export default function Contact({ auth, sedes = [] }) {
                     </div>
 
                     {/* ============================================================== */}
-                    {/* BANNER DE RESPUESTA URGENTE (Fiel al PDF Pág. 5)               */}
+                    {/* BANNER DE RESPUESTA URGENTE                                    */}
                     {/* ============================================================== */}
                     <div className="mt-20">
                         <div className="cta-dark-box bg-sej-primary text-white p-8 md:p-10 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
@@ -444,16 +682,16 @@ export default function Contact({ auth, sedes = [] }) {
                             </div>
 
                             <div className="flex flex-wrap items-center gap-3">
-                                <a 
-                                    href={`tel:${activeSedeParaCTAs?.telefono_contacto}`} 
+                                <a
+                                    href={`tel:${activeSedeParaCTAs?.telefono_contacto}`}
                                     className="bg-white text-sej-primary hover:bg-gray-100 font-bold px-6 py-3 rounded-xl transition text-xs shadow inline-flex items-center gap-2"
                                 >
                                     <Phone className="w-4 h-4 text-sej-primary" />
                                     Llamar Ahora
                                 </a>
-                                <a 
-                                    href="https://wa.me/5493704438900" 
-                                    target="_blank" 
+                                <a
+                                    href="https://wa.me/5493704438900"
+                                    target="_blank"
                                     rel="noreferrer"
                                     className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl transition text-xs shadow inline-flex items-center gap-2"
                                 >
