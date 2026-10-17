@@ -76,10 +76,40 @@ function MapController({ targetCenter, targetZoom }) {
     const map = useMap();
 
     useEffect(() => {
+        // Forzar límites de zoom estrictos directamente en la instancia de Leaflet
+        map.setMinZoom(3);
+        map.setMaxZoom(18);
+
+        // Delimitar al planisferio global sin permitir desplazamiento al vacío exterior
+        const worldBounds = [
+            [-85.051129, -180],
+            [85.051129, 180]
+        ];
+        map.setMaxBounds(worldBounds);
+        map.options.maxBoundsViscosity = 1.0;
+
+        // Si el usuario tenía el mapa alejado al extremo (zoom 0, 1 o 2), restaurar de inmediato
+        if (map.getZoom() < 3) {
+            map.setView([-38.4161, -63.6167], 4);
+        }
+
+        // Listener activo para asegurar que no se aleje por debajo de 3 en ningún escenario
+        const clampZoom = () => {
+            if (map.getZoom() < 3) {
+                map.setZoom(3);
+            }
+        };
+        map.on('zoom', clampZoom);
+        map.on('zoomend', clampZoom);
+
         const timer = setTimeout(() => {
             map.invalidateSize();
         }, 250);
-        return () => clearTimeout(timer);
+        return () => {
+            clearTimeout(timer);
+            map.off('zoom', clampZoom);
+            map.off('zoomend', clampZoom);
+        };
     }, [map]);
 
     useEffect(() => {
@@ -498,16 +528,32 @@ export default function Contact({ auth, sedes = [] }) {
                             </div>
 
                             {/* Contenedor del Mapa Leaflet */}
-                            <div className="h-[440px] sm:h-[500px] w-full rounded-2xl overflow-hidden border border-gray-200 shadow-inner relative z-0">
+                            <div className="h-[440px] sm:h-[500px] w-full rounded-2xl overflow-hidden border border-gray-200 shadow-inner relative z-0 bg-[#aad3df]">
                                 <MapContainer
+                                    key="mapa-contacto-sedes-v3"
                                     center={mapCenter}
                                     zoom={mapZoom}
+                                    minZoom={3}
+                                    maxZoom={18}
+                                    maxBounds={[
+                                        [-85.051129, -180],
+                                        [85.051129, 180]
+                                    ]}
+                                    maxBoundsViscosity={1.0}
                                     scrollWheelZoom={false}
+                                    style={{ backgroundColor: '#aad3df' }}
                                     className="h-full w-full"
                                 >
                                     <TileLayer
                                         attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
                                         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                                        noWrap={true}
+                                        minZoom={3}
+                                        maxZoom={18}
+                                        bounds={[
+                                            [-85.051129, -180],
+                                            [85.051129, 180]
+                                        ]}
                                     />
 
                                     {/* Subcomponente animador flyTo */}

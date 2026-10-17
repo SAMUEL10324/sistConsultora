@@ -11,3 +11,8 @@
     @apply text-sej-primary font-bold tracking-tight;
   }
 }
+
+/* Color de fondo oceánico para mapas Leaflet (evita fondo gris al alejar o mover) */
+.leaflet-container {
+  background-color: #aad3df !important;
+}

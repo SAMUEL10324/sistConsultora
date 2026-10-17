@@ -37,10 +37,35 @@ function MapUpdater({ center }) {
     const map = useMap();
 
     useEffect(() => {
+        map.setMinZoom(3);
+        map.setMaxZoom(18);
+        const worldBounds = [
+            [-85.051129, -180],
+            [85.051129, 180]
+        ];
+        map.setMaxBounds(worldBounds);
+        map.options.maxBoundsViscosity = 1.0;
+
+        if (map.getZoom() < 3) {
+            map.setView([-38.4161, -63.6167], 4);
+        }
+
+        const clampZoom = () => {
+            if (map.getZoom() < 3) {
+                map.setZoom(3);
+            }
+        };
+        map.on('zoom', clampZoom);
+        map.on('zoomend', clampZoom);
+
         const timer = setTimeout(() => {
             map.invalidateSize();
         }, 300);
-        return () => clearTimeout(timer);
+        return () => {
+            clearTimeout(timer);
+            map.off('zoom', clampZoom);
+            map.off('zoomend', clampZoom);
+        };
     }, [map]);
 
     useEffect(() => {
@@ -511,16 +536,32 @@ export default function ModalSede({ isOpen, onClose, sede }) {
 
                                 {/* Integración del Mapa de Leaflet con detección por click y drag */}
                                 <div className="space-y-1.5">
-                                    <div className="h-64 rounded-xl border border-slate-200 shadow-inner overflow-hidden relative z-0 cursor-crosshair group">
+                                    <div className="h-64 rounded-xl border border-slate-200 shadow-inner overflow-hidden relative z-0 cursor-crosshair group bg-[#aad3df]">
                                         <MapContainer
+                                            key="modal-sede-map-v3"
                                             center={hasValidCoords ? [parsedLat, parsedLng] : DEFAULT_CENTER}
                                             zoom={hasValidCoords ? 15 : DEFAULT_ZOOM}
+                                            minZoom={3}
+                                            maxZoom={18}
+                                            maxBounds={[
+                                                [-85.051129, -180],
+                                                [85.051129, 180]
+                                            ]}
+                                            maxBoundsViscosity={1.0}
                                             scrollWheelZoom={false}
+                                            style={{ backgroundColor: '#aad3df' }}
                                             className="h-full w-full"
                                         >
                                             <TileLayer
                                                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
                                                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                                                noWrap={true}
+                                                minZoom={3}
+                                                maxZoom={18}
+                                                bounds={[
+                                                    [-85.051129, -180],
+                                                    [85.051129, 180]
+                                                ]}
                                             />
 
                                             {/* Subcomponente interno de animación y centrado */}
