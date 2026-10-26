@@ -19,7 +19,7 @@ class Area extends Model
         'icono'
     ];
 
-    // Relación: Un área técnica tiene muchos especialistas
+    // Relación: Un área técnica tiene muchos profesionales
     public function usuarios()
     {
         return $this->hasMany(User::class, 'area_id');

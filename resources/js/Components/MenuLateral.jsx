@@ -8,7 +8,7 @@ export default function MenuLateral({ user, userPermissions = [] }) {
 
     // Comprueba si el usuario tiene el permiso del dominio (ej: "ver_usuarios")
     const hasPermission = (domain) => {
-        if (domain === 'especialistas') return true;
+        if (domain === 'profesionales' || domain === 'especialistas') return true;
         return userPermissions.includes(`ver_${domain}`);
     };
 
@@ -30,7 +30,7 @@ export default function MenuLateral({ user, userPermissions = [] }) {
     const sidebarStructure = [
         {
             seccion: 'Gestión Operativa',
-            dominios: ['admision', 'clientes', 'servicios', 'sedes', 'areas', 'especialistas']
+            dominios: ['admision', 'clientes', 'servicios', 'sedes', 'areas']
         },
         {
             seccion: 'Seguridad y Accesos',
@@ -78,8 +78,8 @@ export default function MenuLateral({ user, userPermissions = [] }) {
                                             key={dominioCode}
                                             href={moduloInfo.ruta}
                                             className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 ${isActive
-                                                    ? 'bg-blue-600/15 text-blue-400 font-medium'
-                                                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                                                ? 'bg-blue-600/15 text-blue-400 font-medium'
+                                                : 'text-slate-300 hover:bg-slate-800 hover:text-white'
                                                 }`}
                                         >
                                             {/* Renderizado de SVG Crudo pasándole las props de Tailwind */}

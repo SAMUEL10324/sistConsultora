@@ -65,7 +65,7 @@ export default function TarjetaSede({ sede, onEdit, onManage }) {
                 {/* Footer Info */}
                 <div className="flex items-center justify-between mb-5">
                     <div>
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Especialistas</p>
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Profesionales</p>
                         <div className="flex items-center gap-1.5 font-bold text-slate-800">
                             <Users className="w-4 h-4 text-slate-400" />
                             {sede.usuarios_count || 0}

@@ -39,7 +39,7 @@ export default function Index({ auth, areas = [] }) {
     };
 
     const totalAreas = areas.length;
-    const totalStaff = areas.reduce((acc, area) => acc + (area.especialistas || 0), 0);
+    const totalStaff = areas.reduce((acc, area) => acc + (area.profesionales ?? area.especialistas ?? 0), 0);
     const totalServices = areas.reduce((acc, area) => acc + (area.servicios || 0), 0);
 
     return (

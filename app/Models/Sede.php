@@ -25,7 +25,7 @@ class Sede extends Model
         'email'
     ];
 
-    // Relación: Una sede tiene muchos especialistas asignados
+    // Relación: Una sede tiene muchos profesionales asignados
     public function usuarios()
     {
         return $this->hasMany(User::class, 'sede_id');

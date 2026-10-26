@@ -236,7 +236,7 @@ export default function Contact({ auth, sedes = [] }) {
                                             Consulta de Admisión Enviada
                                         </h4>
                                         <p className="text-sm text-emerald-700 max-w-md mx-auto">
-                                            Gracias por comunicarse con SEJ Consultora. Su caso ha sido asignado al equipo de triaje técnico para la sede de <strong>{activeSedeParaCTAs?.provincia || 'Central'}</strong>. Un especialista senior se comunicará a la brevedad.
+                                            Gracias por comunicarse con SEJ Consultora. Su caso ha sido asignado al equipo de triaje técnico para la sede de <strong>{activeSedeParaCTAs?.provincia || 'Central'}</strong>. Un profesional senior se comunicará a la brevedad.
                                         </p>
                                         <button
                                             type="button"
@@ -332,7 +332,7 @@ export default function Contact({ auth, sedes = [] }) {
                                                 required
                                                 value={formData.mensaje}
                                                 onChange={(e) => setFormData({ ...formData, mensaje: e.target.value })}
-                                                placeholder="Describa brevemente su situación para asignar al especialista adecuado..."
+                                                placeholder="Describa brevemente su situación para asignar al profesional adecuado..."
                                                 className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
                                             ></textarea>
                                         </div>

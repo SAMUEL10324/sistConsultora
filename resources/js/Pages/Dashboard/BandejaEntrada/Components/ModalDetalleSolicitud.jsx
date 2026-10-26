@@ -206,7 +206,7 @@ export default function ModalDetalleSolicitud({
                         <div className="flex items-center justify-between py-1 border-b border-gray-100">
                             <span className="font-semibold text-gray-500 flex items-center gap-2">
                                 <UserCheck className="w-3.5 h-3.5 text-gray-400" />
-                                Especialista Derivado:
+                                Profesional Derivado:
                             </span>
                             {solicitud.profesional_asignado ? (
                                 <span className="font-bold text-blue-700 flex items-center gap-1">
