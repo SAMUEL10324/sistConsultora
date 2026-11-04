@@ -8,11 +8,9 @@ import ModalFormularioPerfil from './Components/ModalFormularioPerfil';
 import DashboardLayout from '@/Layouts/DashboardLayout';
 import { Head, usePage } from '@inertiajs/react';
 
-
-
 export default function PerfilesIndex({ auth }) {
-    const { perfiles, modulos, usuarios, funcionalidades_disponibles } = usePage().props;
-    const [tab, setTab] = useState('profiles');
+    const { perfiles = [], modulos = [], usuarios = [], funcionalidades_disponibles = [] } = usePage().props;
+    const [tab, setTab] = useState('profiles'); // 'profiles' | 'modules' | 'users'
     const [modal, setModal] = useState(null);
     const [selectedItem, setSelectedItem] = useState(null);
 
@@ -67,61 +65,74 @@ export default function PerfilesIndex({ auth }) {
         <>
             <Head title="Perfiles y Permisos" />
 
-            <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-
-
-
-                {/* Tabs y Búsqueda */}
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
-                    <div className="flex bg-white border border-gray-200 rounded-xl p-1 shadow-sm w-full sm:w-auto overflow-x-auto">
-                        {[
-                            { id: 'profiles', label: 'Perfiles' },
-                            { id: 'modules', label: 'Módulos' },
-                            { id: 'users', label: 'Asignar perfiles a usuarios' }
-                        ].map((item) => (
-                            <button
-                                key={item.id}
-                                onClick={() => setTab(item.id)}
-                                className={`px-6 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${tab === item.id
-                                    ? 'bg-[#0056b3] text-white'
-                                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                                    }`}
-                            >
-                                {item.label}
-                            </button>
-                        ))}
+            <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                {/* Cabecera Principal */}
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                    <div>
+                        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                            Perfiles y Permisos
+                        </h1>
                     </div>
 
-                    <div className="relative mb-3 sm:mb-0 w-full sm:w-auto flex items-center justify-end">
+                    <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
                         {tab === 'profiles' && (
                             <button
+                                type="button"
                                 onClick={() => {
                                     setSelectedItem(null);
                                     setModal('profile');
                                 }}
-                                className="flex items-center justify-center rounded-lg bg-[#cc9900] px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#b38600] transition-colors"
+                                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#0052cc] hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-sm shadow-sm transition cursor-pointer w-full sm:w-auto"
                             >
-                                <Plus className="h-4 w-4 mr-2" />
-                                Nuevo perfil
+                                <Plus className="w-4 h-4 stroke-[2.5]" />
+                                <span>Nuevo Perfil</span>
                             </button>
                         )}
                         {tab === 'modules' && (
                             <button
+                                type="button"
                                 onClick={() => {
                                     setSelectedItem(null);
                                     setModal('module');
                                 }}
-                                className="flex items-center justify-center rounded-lg bg-[#cc9900] px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#b38600] transition-colors"
+                                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#0052cc] hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-sm shadow-sm transition cursor-pointer w-full sm:w-auto"
                             >
-                                <Plus className="h-4 w-4 mr-2" />
-                                Nuevo módulo
+                                <Plus className="w-4 h-4 stroke-[2.5]" />
+                                <span>Nuevo Módulo</span>
                             </button>
                         )}
                     </div>
                 </div>
 
-                {/* Contenido Dinámico */}
-                <div className="mt-6">
+                {/* Pestañas de Navegación */}
+                <div className="border-b border-gray-200">
+                    <div className="flex items-center gap-6 sm:gap-8 overflow-x-auto w-full -mb-px">
+                        {[
+                            { id: 'profiles', label: 'Perfiles de Rol' },
+                            { id: 'modules', label: 'Módulos del Sistema' },
+                            { id: 'users', label: 'Asignación a Usuarios' }
+                        ].map((item) => (
+                            <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => setTab(item.id)}
+                                className={`pb-3 text-sm font-semibold transition-all duration-200 whitespace-nowrap cursor-pointer relative ${
+                                    tab === item.id
+                                        ? 'text-[#0052cc]'
+                                        : 'text-gray-500 hover:text-gray-800'
+                                }`}
+                            >
+                                {item.label}
+                                {tab === item.id && (
+                                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#0052cc] rounded-full animate-tab-indicator" />
+                                )}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Contenido Dinámico según pestaña con animación de transición */}
+                <div key={tab} className="animate-tab-enter">
                     {renderContent()}
                 </div>
 
@@ -158,7 +169,7 @@ export default function PerfilesIndex({ auth }) {
 PerfilesIndex.layout = page => (
     <DashboardLayout
         titulo="Perfiles y Permisos"
-        migas="Gestión → Perfiles y permisos"
+        migas="Administración → Perfiles y Permisos"
     >
         {page}
     </DashboardLayout>

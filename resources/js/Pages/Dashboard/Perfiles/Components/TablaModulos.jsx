@@ -1,71 +1,134 @@
 import React from 'react';
-import { Edit, Ban, Plus } from 'lucide-react';
+import { Settings, Trash2, RotateCcw } from 'lucide-react';
 import { router } from '@inertiajs/react';
 
-function Status({ activo }) {
-    return <span className="status"><i />{activo ? 'Activo' : 'Inactivo'}</span>;
-}
-
-export default function TablaModulos({ modules, onNew, onEdit }) {
-    const handleDisable = (id) => {
-        if (confirm('¿Estás seguro de que deseas deshabilitar este módulo?')) {
-            router.delete(route('admin.modulos.deshabilitar', id));
+export default function TablaModulos({ modules = [], onNew, onEdit }) {
+    const handleDisable = (item) => {
+        if (confirm(`¿Estás seguro de que deseas deshabilitar el módulo "${item.nombre}"?`)) {
+            router.delete(route('admin.modulos.deshabilitar', item.id));
         }
     };
 
+    const getInitials = (nombre) => {
+        if (!nombre) return 'MO';
+        return nombre.trim().substring(0, 2).toUpperCase();
+    };
+
     return (
-        <section className="content-card">
-            <div className="table-toolbar">
-                <div>
-                    <h2>Módulos</h2>
-                    <p>Agrupaciones funcionales del sistema</p>
-                </div>
-            </div>
-            <div className="table-wrap">
-                <table className="data-table">
+        <div className="bg-white rounded-2xl border border-gray-200/90 shadow-xs overflow-hidden mt-6">
+            <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
                     <thead>
-                        <tr>
-                            <th>MÓDULO</th>
-                            <th>DESCRIPCIÓN</th>
-                            <th>FUNCIONALIDADES</th>
-                            <th>ESTADO</th>
-                            <th className="text-center">ACCIONES</th>
+                        <tr className="bg-slate-50/70 border-b border-gray-100">
+                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider w-[26%]">
+                                MÓDULO
+                            </th>
+                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider w-[38%]">
+                                DESCRIPCIÓN
+                            </th>
+                            <th className="px-6 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider w-[12%]">
+                                FUNCIONALIDADES
+                            </th>
+                            <th className="px-6 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider w-[12%]">
+                                ESTADO
+                            </th>
+                            <th className="px-6 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider w-[12%]">
+                                ACCIONES
+                            </th>
                         </tr>
                     </thead>
-                    <tbody>
-                        {modules.map((item, index) => (
-                            <tr key={item.id || index}>
-                                <td><b>{item.nombre}</b></td>
-                                <td>{item.descripcion}</td>
-                                <td>
-                                    <span className="feature-count">{item.funcionalidades ? item.funcionalidades.length : 0} funcionalidades</span>
-                                </td>
-                                <td><Status activo={item.estado} /></td>
-                                <td className="text-center">
-                                    <div className="flex items-center justify-center gap-2">
-                                        <button 
-                                            onClick={() => onEdit && onEdit(item)}
-                                            aria-label={`Editar ${item.nombre}`}
-                                            title="Editar módulo"
-                                            className="p-1.5 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-50 transition-colors focus:outline-none"
-                                        >
-                                            <Edit className="w-4 h-4" />
-                                        </button>
-                                        <button 
-                                            onClick={() => handleDisable(item.id)}
-                                            aria-label={`Deshabilitar ${item.nombre}`}
-                                            title="Deshabilitar módulo"
-                                            className="p-1.5 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-50 transition-colors focus:outline-none"
-                                        >
-                                            <Ban className="w-4 h-4" />
-                                        </button>
-                                    </div>
+                    <tbody className="divide-y divide-gray-100">
+                        {modules.length === 0 ? (
+                            <tr>
+                                <td colSpan="5" className="px-6 py-12 text-center text-gray-500 text-sm">
+                                    No se encontraron módulos registrados o coincidentes con la búsqueda.
                                 </td>
                             </tr>
-                        ))}
+                        ) : (
+                            modules.map((item, index) => {
+                                const activo = item.estado === true || item.estado === 1 || item.estado === 'Activo';
+                                const initials = getInitials(item.nombre);
+                                const cantFunc = item.funcionalidades ? item.funcionalidades.length : 0;
+
+                                return (
+                                    <tr key={item.id || index} className="hover:bg-slate-50/60 transition-colors">
+                                        {/* Nombre del Módulo */}
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <div className="flex items-center gap-3.5">
+                                                <div
+                                                    className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm tracking-wider shrink-0 transition-colors ${
+                                                        activo
+                                                            ? 'bg-[#0052cc] text-white shadow-xs'
+                                                            : 'bg-slate-100 text-slate-500 border border-slate-200'
+                                                    }`}
+                                                >
+                                                    {initials}
+                                                </div>
+                                                <div>
+                                                    <div className="text-sm font-bold text-slate-900 leading-tight">
+                                                        {item.nombre}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        {/* Descripción */}
+                                        <td className="px-6 py-4">
+                                            <div className="text-sm text-slate-500 max-w-md leading-relaxed line-clamp-2">
+                                                {item.descripcion || 'Sin descripción asignada.'}
+                                            </div>
+                                        </td>
+
+                                        {/* Funcionalidades */}
+                                        <td className="px-6 py-4 whitespace-nowrap text-center">
+                                            <span className="text-base font-bold text-[#0052cc]">
+                                                {cantFunc}
+                                            </span>
+                                        </td>
+
+                                        {/* Estado */}
+                                        <td className="px-6 py-4 whitespace-nowrap text-center">
+                                            <span
+                                                className={`inline-flex items-center px-3 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase ${
+                                                    activo
+                                                        ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
+                                                        : 'bg-slate-100 text-slate-500 border border-slate-200'
+                                                }`}
+                                            >
+                                                {activo ? 'ACTIVO' : 'INACTIVO'}
+                                            </span>
+                                        </td>
+
+                                        {/* Acciones */}
+                                        <td className="px-6 py-4 whitespace-nowrap text-center">
+                                            <div className="flex items-center justify-center gap-2.5">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => onEdit && onEdit(item)}
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs transition cursor-pointer"
+                                                    title="Editar módulo"
+                                                >
+                                                    <Settings className="w-3.5 h-3.5 text-slate-500" />
+                                                    <span>Configurar</span>
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleDisable(item)}
+                                                    className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition cursor-pointer"
+                                                    title="Deshabilitar módulo"
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                );
+                            })
+                        )}
                     </tbody>
                 </table>
             </div>
-        </section>
+        </div>
     );
 }
