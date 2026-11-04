@@ -102,7 +102,7 @@ export default function Welcome({ auth }) {
                             </h2>
 
                             <p className="text-base text-gray-300 leading-relaxed">
-                                Agende hoy mismo una consulta inicial sin compromiso con uno de nuestros especialistas senior. Analizaremos su caso con total confidencialidad.
+                                Agende hoy mismo una consulta inicial sin compromiso con uno de nuestros profesionales senior. Analizaremos su caso con total confidencialidad.
                             </p>
 
                             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">

@@ -239,3 +239,36 @@ table.data-table td b { color: #263c5a; font-weight: 600; }
 .animate-pulse-subtle {
   animation: pulse-subtle 8s ease-in-out infinite;
 }
+
+/* ---- ANIMACIONES DE TRANSICIÓN DE PESTAÑAS Y TABLAS ---- */
+@keyframes tabEnterSmooth {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.995);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-tab-enter {
+  animation: tabEnterSmooth 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes tabIndicatorExpand {
+  from {
+    transform: scaleX(0.5);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.animate-tab-indicator {
+  animation: tabIndicatorExpand 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: center;
+}

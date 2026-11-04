@@ -78,12 +78,6 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard/admision')->name('adm
         ->name('deshabilitar');
 });
 
-// Gestión de Información de Especialistas (RF-14)
-Route::middleware(['auth', 'verified'])->prefix('dashboard/especialistas')->name('dashboard.especialistas.')->group(function () {
-    Route::get('/', function () {
-        return Inertia::render('Dashboard/Especialistas/Index');
-    })->name('index');
-});
 
 // Rutas de Perfil (Breeze)
 Route::middleware('auth')->group(function () {
@@ -195,7 +189,7 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
             ->middleware('permission:sedes.sedes.activar')
             ->name('sedes.activar');
 
-        // --- Vincular Especialistas ---
+        // --- Vincular Profesionales ---
         Route::post('/{sede}/asociar', [SedesController::class, 'asociar'])
             ->middleware('permission:sedes.vincular.asociar')
             ->name('sedes.asociar');

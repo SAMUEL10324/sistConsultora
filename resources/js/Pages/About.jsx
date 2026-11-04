@@ -8,14 +8,14 @@ import {
 
 export default function About({ auth }) {
     // Estados para el Organigrama Interactivo (RF-4.2)
-    const [selectedLevel, setSelectedLevel] = useState('todos'); // 'todos' | 'directorio' | 'mandos_medios' | 'especialistas'
+    const [selectedLevel, setSelectedLevel] = useState('todos'); // 'todos' | 'directorio' | 'mandos_medios' | 'profesionales'
     const [selectedArea, setSelectedArea] = useState('todas'); // 'todas' | 'Seguridad Jurídica' | 'Auditoría Económica' | 'Consultoría Estratégica'
     const [selectedJurisdiction, setSelectedJurisdiction] = useState('todas'); // 'todas' | 'Formosa' | 'Chaco' | 'Santiago del Estero'
 
     // Filtrado del organigrama
     const nivelesFiltrados = useMemo(() => {
         return organigramaSEJ.niveles
-            .filter((nivel) => selectedLevel === 'todos' || nivel.id === selectedLevel)
+            .filter((nivel) => selectedLevel === 'todos' || nivel.id === selectedLevel || (selectedLevel === 'profesionales' && (nivel.id === 'profesionales' || nivel.id === 'especialistas')))
             .map((nivel) => {
                 const miembrosFiltrados = nivel.miembros.filter((m) => {
                     const matchArea = selectedArea === 'todas' || m.area === selectedArea;
@@ -237,7 +237,7 @@ export default function About({ auth }) {
                                     <option value="todos">Todos los Niveles</option>
                                     <option value="directorio">Directorio Ejecutivo (Socios)</option>
                                     <option value="mandos_medios">Directores de Área y Sedes</option>
-                                    <option value="especialistas">Especialistas Senior y Consultores</option>
+                                    <option value="profesionales">Profesionales Senior y Consultores</option>
                                 </select>
                             </div>
 

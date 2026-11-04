@@ -3,7 +3,7 @@ import DashboardLayout from '@/Layouts/DashboardLayout';
 import HeaderSedes from './Components/HeaderSedes';
 import GridSedes from './Components/GridSedes';
 import ModalSede from './Components/ModalSede';
-import ModalVincularEspecialistas from './Components/ModalVincularEspecialistas';
+import ModalVincularProfesionales from './Components/ModalVincularProfesionales';
 import { Head, usePage } from '@inertiajs/react';
 
 export default function SedesIndex() {
@@ -11,7 +11,7 @@ export default function SedesIndex() {
     const [isModalVincularOpen, setIsModalVincularOpen] = useState(false);
     const [selectedSede, setSelectedSede] = useState(null);
 
-    const { sedes, metrics, especialistas } = usePage().props;
+    const { sedes, metrics, profesionales, especialistas } = usePage().props;
 
     const handleOpenModalSede = (sede = null) => {
         setSelectedSede(sede);
@@ -64,7 +64,7 @@ export default function SedesIndex() {
                 sede={selectedSede} 
             />
 
-            <ModalVincularEspecialistas 
+            <ModalVincularProfesionales 
                 isOpen={isModalVincularOpen} 
                 onClose={handleCloseModalVincular} 
                 sede={selectedSede} 

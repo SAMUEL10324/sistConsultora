@@ -1,96 +1,146 @@
 import React from 'react';
-import { Ban, Plus, Edit, RefreshCcw } from 'lucide-react';
+import { Settings, Trash2, RotateCcw } from 'lucide-react';
 import { router } from '@inertiajs/react';
 
-export default function TablaPerfiles({ profiles, onNew, onEdit }) {
+export default function TablaPerfiles({ profiles = [], onNew, onEdit, onConfig }) {
     const handleToggleState = (item) => {
         if (item.estado) {
-            if (confirm('¿Estás seguro de que deseas deshabilitar este perfil?')) {
+            if (confirm(`¿Estás seguro de que deseas deshabilitar el perfil "${item.nombre}"?`)) {
                 router.delete(route('admin.perfiles.deshabilitar', item.id));
             }
         } else {
-            if (confirm('¿Estás seguro de que deseas reactivar este perfil?')) {
+            if (confirm(`¿Estás seguro de que deseas reactivar el perfil "${item.nombre}"?`)) {
                 router.patch(route('admin.perfiles.reactivar', item.id));
             }
         }
     };
 
+    // Helper para iniciales de 2 letras (ej. Titular -> TI, Contador -> CO, Responsable -> RE, Auditor -> AU)
+    const getInitials = (nombre) => {
+        if (!nombre) return 'PR';
+        const limpio = nombre.trim();
+        return limpio.substring(0, 2).toUpperCase();
+    };
+
     return (
-        <section className="content-card">
-            <div className="table-toolbar">
-                <div>
-                    <h2>Perfiles</h2>
-                    <p>Roles del sistema con sus módulos y permisos asignados</p>
-                </div>
-            </div>
-            <div className="table-wrap">
-                <table className="data-table">
-                    <thead className="bg-gray-50/80">
-                        <tr>
-                            <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider w-1/4">NOMBRE DEL PERFIL</th>
-                            <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider w-1/3">DESCRIPCIÓN</th>
-                            <th className="px-6 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider">USUARIOS ASIGNADOS</th>
-                            <th className="px-6 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider">ESTADO</th>
-                            <th className="px-6 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider">ACCIONES</th>
+        <div className="bg-white rounded-2xl border border-gray-200/90 shadow-xs overflow-hidden mt-6">
+            <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                    <thead>
+                        <tr className="bg-slate-50/70 border-b border-gray-100">
+                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider w-[26%]">
+                                NOMBRE DEL PERFIL
+                            </th>
+                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider w-[38%]">
+                                DESCRIPCIÓN
+                            </th>
+                            <th className="px-6 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider w-[12%]">
+                                USUARIOS ASIGNADOS
+                            </th>
+                            <th className="px-6 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider w-[12%]">
+                                ESTADO
+                            </th>
+                            <th className="px-6 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider w-[12%]">
+                                ACCIONES
+                            </th>
                         </tr>
                     </thead>
-                    <tbody className="bg-white divide-y divide-gray-50">
-                        {profiles.map((item, index) => (
-                            <tr key={item.id || index} className="hover:bg-gray-50/50 transition-colors">
-                                <td className="px-6 py-4 whitespace-nowrap">
-                                    <div className="flex items-center">
-                                        <div
-                                            className={`flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-xl font-bold text-white shadow-sm ${item.estado ? 'bg-[#0056b3]' : 'bg-gray-300'
-                                                }`}
-                                        >
-                                            {item.nombre ? item.nombre.substring(0, 2).toUpperCase() : 'NA'}
-                                        </div>
-                                        <div className="ml-4">
-                                            <div className="text-sm font-bold text-gray-900">{item.nombre}</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td className="px-6 py-4">
-                                    <div className="text-sm text-gray-500">{item.descripcion}</div>
-                                </td>
-                                <td className="px-6 py-4 whitespace-nowrap text-center">
-                                    <span className="text-sm font-bold text-[#0056b3]">{item.usuarios_count}</span>
-                                </td>
-                                <td className="px-6 py-4 whitespace-nowrap text-center">
-                                    <span className={`inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold tracking-wide ${item.estado
-                                        ? 'bg-green-100/80 text-green-700'
-                                        : 'bg-gray-100 text-gray-600'
-                                        }`}>
-                                        {item.estado ? 'Activo' : 'Inactivo'}
-                                    </span>
-                                </td>
-                                <td className="px-6 py-4 whitespace-nowrap text-center">
-                                    <div className="flex items-center justify-center gap-2">
-                                        <button
-                                            onClick={() => onEdit && onEdit(item)}
-                                            className="p-1.5 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-50 transition-colors focus:outline-none"
-                                            title="Editar perfil"
-                                        >
-                                            <Edit className="w-4 h-4" />
-                                        </button>
-                                        <button
-                                            onClick={() => handleToggleState(item)}
-                                            className="p-1.5 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-50 transition-colors focus:outline-none"
-                                            title={item.estado ? "Deshabilitar perfil" : "Reactivar perfil"}
-                                        >
-                                            {item.estado ? (
-                                                <Ban className="w-4 h-4" />
-                                            ) : (
-                                                <RefreshCcw className="w-4 h-4" />
-                                            )}
-                                        </button>
-                                    </div>
+                    <tbody className="divide-y divide-gray-100">
+                        {profiles.length === 0 ? (
+                            <tr>
+                                <td colSpan="5" className="px-6 py-12 text-center text-gray-500 text-sm">
+                                    No se encontraron perfiles registrados o coincidentes con la búsqueda.
                                 </td>
                             </tr>
-                        ))}
+                        ) : (
+                            profiles.map((item, index) => {
+                                const activo = item.estado === true || item.estado === 1 || item.estado === 'Activo';
+                                const initials = getInitials(item.nombre);
+                                const cantUsuarios = item.usuarios_count ?? (item.usuarios ? item.usuarios.length : 0);
+
+                                return (
+                                    <tr key={item.id || index} className="hover:bg-slate-50/60 transition-colors">
+                                        {/* Nombre del Perfil */}
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <div className="flex items-center gap-3.5">
+                                                <div
+                                                    className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm tracking-wider shrink-0 transition-colors ${
+                                                        activo
+                                                            ? 'bg-[#0052cc] text-white shadow-xs'
+                                                            : 'bg-slate-100 text-slate-500 border border-slate-200'
+                                                    }`}
+                                                >
+                                                    {initials}
+                                                </div>
+                                                <div>
+                                                    <div className="text-sm font-bold text-slate-900 leading-tight">
+                                                        {item.nombre}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        {/* Descripción */}
+                                        <td className="px-6 py-4">
+                                            <div className="text-sm text-slate-500 max-w-md leading-relaxed line-clamp-2">
+                                                {item.descripcion || 'Sin descripción asignada.'}
+                                            </div>
+                                        </td>
+
+                                        {/* Usuarios Asignados */}
+                                        <td className="px-6 py-4 whitespace-nowrap text-center">
+                                            <span className="text-base font-bold text-[#0052cc]">
+                                                {cantUsuarios}
+                                            </span>
+                                        </td>
+
+                                        {/* Estado */}
+                                        <td className="px-6 py-4 whitespace-nowrap text-center">
+                                            <span
+                                                className={`inline-flex items-center px-3 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase ${
+                                                    activo
+                                                        ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
+                                                        : 'bg-slate-100 text-slate-500 border border-slate-200'
+                                                }`}
+                                            >
+                                                {activo ? 'ACTIVO' : 'INACTIVO'}
+                                            </span>
+                                        </td>
+
+                                        {/* Acciones */}
+                                        <td className="px-6 py-4 whitespace-nowrap text-center">
+                                            <div className="flex items-center justify-center gap-2.5">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => (onConfig ? onConfig(item) : onEdit(item))}
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs transition cursor-pointer"
+                                                    title="Configurar permisos y módulos"
+                                                >
+                                                    <Settings className="w-3.5 h-3.5 text-slate-500" />
+                                                    <span>Configurar</span>
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleToggleState(item)}
+                                                    className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition cursor-pointer"
+                                                    title={activo ? 'Deshabilitar perfil' : 'Reactivar perfil'}
+                                                >
+                                                    {activo ? (
+                                                        <Trash2 className="w-4 h-4" />
+                                                    ) : (
+                                                        <RotateCcw className="w-4 h-4 text-emerald-600" />
+                                                    )}
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                );
+                            })
+                        )}
                     </tbody>
                 </table>
             </div>
-        </section>
+        </div>
     );
 }

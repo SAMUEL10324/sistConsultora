@@ -213,7 +213,7 @@ export default function TarjetasSolicitudes({
                                 <div className="flex items-center justify-between pt-1 border-t border-gray-200/50">
                                     <span className="text-gray-500 font-medium flex items-center gap-1">
                                         <UserCheck className="w-3 h-3 text-gray-400" />
-                                        Especialista:
+                                        Profesional:
                                     </span>
                                     {item.profesional_asignado ? (
                                         <span className="font-semibold text-blue-700 truncate max-w-[150px]">

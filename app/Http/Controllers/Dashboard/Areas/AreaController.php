@@ -15,15 +15,15 @@ class AreaController extends Controller
      */
     public function ver()
     {
-        // Obtenemos todas las áreas, contando usuarios si existe la relación (opcional)
-        // Por ahora lo hacemos simple o con un count si la relación existe.
-        $areas = Area::withCount(['usuarios as especialistas'])->get()->map(function ($area) {
+        // Obtenemos todas las áreas, contando profesionales
+        $areas = Area::withCount(['usuarios as profesionales', 'usuarios as especialistas'])->get()->map(function ($area) {
             return [
                 'id' => $area->id,
                 'nombre' => $area->nombre,
                 'descripcion' => $area->descripcion,
                 'estado' => $area->estado ? 'ACTIVO' : 'INACTIVO',
-                'especialistas' => $area->especialistas ?? 0,
+                'profesionales' => $area->profesionales ?? $area->especialistas ?? 0,
+                'especialistas' => $area->profesionales ?? $area->especialistas ?? 0,
                 'servicios' => 0, // Placeholder hasta que existan los servicios
                 'icono' => $area->icono ?? 'Briefcase' // Usa el de la BD o el por defecto
             ];
@@ -97,12 +97,12 @@ class AreaController extends Controller
     }
 
     /**
-     * [asociar] Integrar catálogos (Vincular especialistas y servicios).
+     * [asociar] Integrar catálogos (Vincular profesionales y servicios).
      * Funcionalidad: areas.integracion
      */
     public function asociar(Request $request, $id)
     {
-        // Lógica para sincronizar los especialistas y servicios asociados al área
+        // Lógica para sincronizar los profesionales y servicios asociados al área
 
         return redirect()->back()->with('success', 'Catálogos integrados correctamente.');
     }

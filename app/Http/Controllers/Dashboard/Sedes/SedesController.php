@@ -18,13 +18,19 @@ class SedesController extends Controller
      */
     public function ver(Request $request)
     {
-        // Obtener sedes con conteo de especialistas (usuarios con estado true asociados a la sede)
-        $sedes = Sede::withCount(['usuarios as especialistas' => function($query) {
-            $query->where('estado', true);
-        }])->orderBy('id', 'asc')->get();
+        // Obtener sedes con conteo de profesionales (usuarios con estado true asociados a la sede)
+        $sedes = Sede::withCount([
+            'usuarios as profesionales' => function($query) {
+                $query->where('estado', true);
+            },
+            'usuarios as especialistas' => function($query) {
+                $query->where('estado', true);
+            }
+        ])->orderBy('id', 'asc')->get();
 
         $metrics = [
             'totalSedes' => $sedes->count(),
+            'profesionalesActivos' => User::where('estado', true)->whereNotNull('sede_id')->count(),
             'especialistasActivos' => User::where('estado', true)->whereNotNull('sede_id')->count(),
             'jurisdicciones' => $sedes->unique('provincia')->count(),
             'sedesEnEspera' => $sedes->where('estado', false)->count()
@@ -43,18 +49,18 @@ class SedesController extends Controller
                 'telefono_contacto' => $sede->telefono_contacto,
                 'email' => $sede->email,
                 'estado' => $sede->estado,
-                'usuarios_count' => $sede->especialistas,
+                'usuarios_count' => $sede->profesionales ?? $sede->especialistas,
                 'director' => 'Sin asignar',
                 'imagen_url' => $sede->imagen_url
             ];
         });
 
-        // Obtener todos los especialistas (usuarios activos) para el modal de vinculación
-        $especialistas = User::where('estado', true)->get()->map(function($user) {
+        // Obtener todos los profesionales (usuarios activos) para el modal de vinculación
+        $profesionales = User::where('estado', true)->get()->map(function($user) {
             return [
                 'id' => $user->id,
                 'name' => $user->name . ' ' . $user->apellido,
-                'role' => 'Especialista', // Placeholder, se puede extender desde roles o areas
+                'role' => 'Profesional', // Rol institucional
                 'location' => 'N/A', 
                 'avatar' => 'https://ui-avatars.com/api/?name='.urlencode($user->name).'&background=random',
                 'status' => 'online',
@@ -65,7 +71,8 @@ class SedesController extends Controller
         return Inertia::render('Dashboard/Sedes/Index', [
             'sedes' => $sedesData,
             'metrics' => $metrics,
-            'especialistas' => $especialistas
+            'profesionales' => $profesionales,
+            'especialistas' => $profesionales
         ]);
     }
 
@@ -169,27 +176,31 @@ class SedesController extends Controller
     /**
      * Funcionalidad: sedes.vincular
      * Permiso: asociar
-     * Descripción: Asociar especialistas a las sedes provinciales.
+     * Descripción: Asociar profesionales a las sedes provinciales.
      */
-    public function asociar(Request $request, $idSede)
-    {
-        $sede = Sede::findOrFail($idSede);
-        
-        $validated = $request->validate([
-            'especialistas_ids' => 'present|array', // present permite array vacio para desvincular a todos
-            'especialistas_ids.*' => 'exists:users,id'
-        ]);
+     public function asociar(Request $request, $idSede)
+     {
+         $sede = Sede::findOrFail($idSede);
+         
+         $validated = $request->validate([
+             'profesionales_ids' => 'sometimes|array',
+             'profesionales_ids.*' => 'exists:users,id',
+             'especialistas_ids' => 'sometimes|array',
+             'especialistas_ids.*' => 'exists:users,id'
+         ]);
 
-        DB::transaction(function () use ($sede, $validated) {
-            // 1. Quitar de esta sede a los que ya estaban y no vienen en la nueva selección
-            User::where('sede_id', $sede->id)->update(['sede_id' => null]);
-            
-            // 2. Asignar los nuevos especialistas a la sede
-            if (!empty($validated['especialistas_ids'])) {
-                User::whereIn('id', $validated['especialistas_ids'])->update(['sede_id' => $sede->id]);
-            }
-        });
+         $ids = $validated['profesionales_ids'] ?? $validated['especialistas_ids'] ?? [];
 
-        return redirect()->back()->with('success', 'Especialistas vinculados correctamente a la sede.');
-    }
+         DB::transaction(function () use ($sede, $ids) {
+             // 1. Quitar de esta sede a los que ya estaban y no vienen en la nueva selección
+             User::where('sede_id', $sede->id)->update(['sede_id' => null]);
+             
+             // 2. Asignar los nuevos profesionales a la sede
+             if (!empty($ids)) {
+                 User::whereIn('id', $ids)->update(['sede_id' => $sede->id]);
+             }
+         });
+
+         return redirect()->back()->with('success', 'Profesionales vinculados correctamente a la sede.');
+     }
 }

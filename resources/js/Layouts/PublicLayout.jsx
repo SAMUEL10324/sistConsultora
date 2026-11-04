@@ -52,7 +52,7 @@ export default function PublicLayout({ children, auth }) {
                                     isActive('/servicios') || isActive('/services') ? 'text-sej-primary font-bold border-b-2 border-sej-accent pb-1' : 'text-gray-600 hover:text-sej-primary'
                                 }`}
                             >
-                                Servicios y Especialistas
+                                Servicios y Profesionales
                             </Link>
                             <Link 
                                 href="/nosotros" 
@@ -146,7 +146,7 @@ export default function PublicLayout({ children, auth }) {
                             onClick={() => setMobileMenuOpen(false)}
                             className="block py-2 text-base font-medium text-gray-700 hover:text-sej-primary"
                         >
-                            Servicios y Especialistas
+                            Servicios y Profesionales
                         </Link>
                         <Link 
                             href="/nosotros" 
@@ -222,7 +222,7 @@ export default function PublicLayout({ children, auth }) {
                         <ul className="space-y-3 text-sm">
                             <li><Link href="/" className="hover:text-white transition-colors">Inicio</Link></li>
                             <li><Link href="/nosotros" className="hover:text-white transition-colors">Quiénes Somos</Link></li>
-                            <li><Link href="/servicios" className="hover:text-white transition-colors">Servicios y Especialistas</Link></li>
+                            <li><Link href="/servicios" className="hover:text-white transition-colors">Servicios y Profesionales</Link></li>
                             <li><Link href="/contacto" className="hover:text-white transition-colors">Contacto y Sedes</Link></li>
                         </ul>
                     </div>

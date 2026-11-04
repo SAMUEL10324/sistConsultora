@@ -83,8 +83,8 @@ export default function TarjetaArea({ area, onOpenCatalogos, onEditArea, onToggl
                     <div className="flex justify-center text-slate-400 mb-1.5">
                         <Users className="w-5 h-5" />
                     </div>
-                    <p className="text-xl font-bold text-slate-800">{area.especialistas}</p>
-                    <p className="text-[9px] font-bold text-slate-400 tracking-widest mt-0.5">ESPECIALISTAS</p>
+                    <p className="text-xl font-bold text-slate-800">{area.profesionales ?? area.especialistas ?? 0}</p>
+                    <p className="text-[9px] font-bold text-slate-400 tracking-widest mt-0.5">PROFESIONALES</p>
                     
                     {/* Separador */}
                     <div className="absolute right-0 top-1/2 -translate-y-1/2 h-8 w-px bg-slate-200"></div>

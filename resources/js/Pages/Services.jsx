@@ -2,17 +2,17 @@ import { useState, useMemo, useEffect } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { 
-    especialistasDirectorio, 
+    profesionalesDirectorio, 
     areasDeServicio 
 } from '@/data/consultoraData';
-import ModalDetalleEspecialista from '@/Components/ModalDetalleEspecialista';
+import ModalDetalleProfesional from '@/Components/ModalDetalleProfesional';
 
 export default function Services({ auth }) {
     // Parámetros de URL para filtros iniciales si existen
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('');
     const [tabFilter, setTabFilter] = useState('todos'); // 'todos' | 'destacados'
-    const [selectedSpecialist, setSelectedSpecialist] = useState(null); // Para modal de Detalle (Pág. 3 PDF)
+    const [selectedProfesional, setSelectedProfesional] = useState(null); // Para modal de Detalle (Pág. 3 PDF)
 
     // Sincronizar búsqueda inicial si viene de la URL
     useEffect(() => {
@@ -31,9 +31,9 @@ export default function Services({ auth }) {
         'Auditoría y Riesgos'
     ];
 
-    // Filtrado de especialistas
-    const filteredEspecialistas = useMemo(() => {
-        return especialistasDirectorio.filter((esp) => {
+    // Filtrado de profesionales
+    const filteredProfesionales = useMemo(() => {
+        return profesionalesDirectorio.filter((esp) => {
             const matchesSearch = 
                 esp.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                 esp.role.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -49,7 +49,7 @@ export default function Services({ auth }) {
 
     return (
         <PublicLayout auth={auth}>
-            <Head title="Servicios y Especialistas - SEJ Consultora" />
+            <Head title="Servicios y Profesionales - SEJ Consultora" />
 
             {/* Header del Directorio (Fiel a la Página 2 del PDF) */}
             <section className="bg-sej-primary pt-20 pb-28 text-white relative overflow-hidden">
@@ -59,7 +59,7 @@ export default function Services({ auth }) {
                         Directorio Profesional
                     </span>
                     <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mt-2 mb-4">
-                        Servicios y Especialistas
+                        Servicios y Profesionales
                     </h1>
                     <p className="text-base sm:text-lg text-gray-300 max-w-2xl mx-auto leading-relaxed">
                         Navegue por nuestra red de profesionales de élite. Ofrecemos soluciones integrales en seguridad económica y jurídica con los más altos estándares éticos.
@@ -81,7 +81,7 @@ export default function Services({ auth }) {
                                 type="text" 
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                placeholder="Buscar especialistas por área o categoría..." 
+                                placeholder="Buscar profesionales por área o categoría..." 
                                 className="w-full pl-12 pr-10 py-3.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight text-sm text-gray-800 placeholder-gray-400 transition"
                             />
                             {searchTerm && (
@@ -98,12 +98,12 @@ export default function Services({ auth }) {
                         <button 
                             type="button" 
                             onClick={() => {
-                                const el = document.getElementById('directorio-especialistas');
+                                const el = document.getElementById('directorio-profesionales') || document.getElementById('directorio-especialistas');
                                 if (el) el.scrollIntoView({ behavior: 'smooth' });
                             }}
                             className="bg-sej-highlight hover:bg-blue-700 text-white font-semibold px-8 py-3.5 rounded-xl transition shadow-md whitespace-nowrap text-sm cursor-pointer"
                         >
-                            Buscar Especialista
+                            Buscar Profesional
                         </button>
                     </form>
 
@@ -156,7 +156,7 @@ export default function Services({ auth }) {
             </div>
 
             {/* Layout Principal: Sidebar + Grid (Fiel a la Página 2 del PDF) */}
-            <section id="directorio-especialistas" className="py-16 bg-sej-surface relative z-20">
+            <section id="directorio-profesionales" className="py-16 bg-sej-surface relative z-20">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                         
@@ -210,7 +210,7 @@ export default function Services({ auth }) {
                                     </h4>
                                 </div>
                                 <p className="text-xs text-gray-300 leading-relaxed mb-4">
-                                    Todos nuestros especialistas pasan por un riguroso proceso de validación de credenciales colegiadas y ética profesional.
+                                    Todos nuestros profesionales pasan por un riguroso proceso de validación de credenciales colegiadas y ética profesional.
                                 </p>
                                 <Link 
                                     href="/nosotros" 
@@ -222,7 +222,7 @@ export default function Services({ auth }) {
 
                         </div>
 
-                        {/* COLUMNA DERECHA: GRID DE ESPECIALISTAS */}
+                        {/* COLUMNA DERECHA: GRID DE PROFESIONALES */}
                         <div className="lg:col-span-8 space-y-6">
                             
                             {/* Barra superior de pestañas y contador */}
@@ -232,7 +232,7 @@ export default function Services({ auth }) {
                                         Expertos Disponibles
                                     </h3>
                                     <p className="text-xs text-gray-500">
-                                        Mostrando {filteredEspecialistas.length} especialistas altamente cualificados
+                                        Mostrando {filteredProfesionales.length} profesionales altamente cualificados
                                     </p>
                                 </div>
 
@@ -257,9 +257,9 @@ export default function Services({ auth }) {
                             </div>
 
                             {/* Grid de Tarjetas (Fiel al PDF) */}
-                            {filteredEspecialistas.length === 0 ? (
+                            {filteredProfesionales.length === 0 ? (
                                 <div className="bg-white rounded-2xl p-12 text-center border border-gray-100">
-                                    <p className="text-gray-500 text-sm">No se encontraron especialistas para los filtros seleccionados.</p>
+                                    <p className="text-gray-500 text-sm">No se encontraron profesionales para los filtros seleccionados.</p>
                                     <button 
                                         onClick={() => { setSearchTerm(''); setSelectedCategory(''); setTabFilter('todos'); }}
                                         className="mt-4 text-xs font-bold text-sej-highlight hover:underline"
@@ -269,7 +269,7 @@ export default function Services({ auth }) {
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                                    {filteredEspecialistas.map((esp) => (
+                                    {filteredProfesionales.map((esp) => (
                                         <div 
                                             key={esp.id} 
                                             className="card-sej p-6 flex flex-col items-center text-center justify-between hover:-translate-y-1 transition-all duration-300"
@@ -284,7 +284,7 @@ export default function Services({ auth }) {
                                                 {esp.destacado && (
                                                     <span 
                                                         className="absolute bottom-0 right-0 w-6 h-6 bg-sej-accent text-white rounded-full flex items-center justify-center text-xs shadow" 
-                                                        title="Especialista Senior Destacado"
+                                                        title="Profesional Senior Destacado"
                                                     >
                                                         ★
                                                     </span>
@@ -349,7 +349,7 @@ export default function Services({ auth }) {
                                             {/* Botones de Acción (Fiel al PDF) */}
                                             <div className="w-full grid grid-cols-2 gap-2 mt-auto">
                                                 <button 
-                                                    onClick={() => setSelectedSpecialist(esp)}
+                                                    onClick={() => setSelectedProfesional(esp)}
                                                     className="w-full py-2 px-2 text-xs font-semibold border border-gray-300 rounded-lg text-sej-primary hover:bg-gray-50 transition"
                                                 >
                                                     Ver perfil
@@ -371,10 +371,10 @@ export default function Services({ auth }) {
                                 <p className="text-xs text-gray-500 mb-3">Mostrando el primer nivel de nuestra red corporativa</p>
                                 <button 
                                     type="button"
-                                    onClick={() => alert('Todos los especialistas principales del cuerpo institucional están visibles actualmente.')}
+                                    onClick={() => alert('Todos los profesionales principales del cuerpo institucional están visibles actualmente.')}
                                     className="px-6 py-2.5 rounded-xl border border-gray-300 text-xs font-bold text-gray-700 hover:bg-gray-50 transition"
                                 >
-                                    Cargar más especialistas
+                                    Cargar más profesionales
                                 </button>
                             </div>
 
@@ -404,12 +404,12 @@ export default function Services({ auth }) {
             </section>
 
             {/* ============================================================== */}
-            {/* MODAL DETALLE DE ESPECIALISTA (RF-14 Modular Reutilizable)     */}
+            {/* MODAL DETALLE DE PROFESIONAL (RF-14 Modular Reutilizable)      */}
             {/* ============================================================== */}
-            <ModalDetalleEspecialista 
-                especialista={selectedSpecialist}
-                isOpen={Boolean(selectedSpecialist)}
-                onClose={() => setSelectedSpecialist(null)}
+            <ModalDetalleProfesional 
+                profesional={selectedProfesional}
+                isOpen={Boolean(selectedProfesional)}
+                onClose={() => setSelectedProfesional(null)}
             />
         </PublicLayout>
     );

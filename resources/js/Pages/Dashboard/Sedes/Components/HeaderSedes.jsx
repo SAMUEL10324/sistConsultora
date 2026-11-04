@@ -28,8 +28,8 @@ export default function HeaderSedes({ metrics, onRegisterClick }) {
                 />
                 <MetricCard 
                     icon={<Users className="w-5 h-5 text-emerald-600" />} 
-                    label="ESPECIALISTAS ACTIVOS" 
-                    value={metrics.especialistasActivos} 
+                    label="PROFESIONALES ACTIVOS" 
+                    value={metrics.profesionalesActivos ?? metrics.especialistasActivos} 
                 />
                 <MetricCard 
                     icon={<MapPin className="w-5 h-5 text-amber-500" />} 

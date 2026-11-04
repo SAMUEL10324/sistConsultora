@@ -2,29 +2,29 @@ import React, { useState } from 'react';
 import ModalPortal from '@/Components/ModalPortal';
 import { X, Search, Users, Briefcase, Info, ArrowRight, Check } from 'lucide-react';
 
-const especialistasMock = [
+const profesionalesMock = [
     { id: 1, nombre: 'Dr. Alejandro Méndez', rol: 'Consultor Senior', especialidad: 'Derecho Corporativo', avatar: 'https://i.pravatar.cc/150?u=1', vinculado: true, status: 'online' },
-    { id: 2, nombre: 'Lic. Beatriz Valenzuela', rol: 'Especialista Técnico', especialidad: 'Gestión de Riesgos', avatar: null, vinculado: false, status: 'away' },
+    { id: 2, nombre: 'Lic. Beatriz Valenzuela', rol: 'Profesional Técnico', especialidad: 'Gestión de Riesgos', avatar: null, vinculado: false, status: 'away' },
     { id: 3, nombre: 'Ing. Carlos Robles', rol: 'Analista Financiero', especialidad: 'Auditoría', avatar: 'https://i.pravatar.cc/150?u=3', vinculado: true, status: 'offline' },
     { id: 4, nombre: 'Dra. Diana Torres', rol: 'Consultor', especialidad: 'Recursos Humanos', avatar: 'https://i.pravatar.cc/150?u=4', vinculado: false, status: 'online' },
     { id: 5, nombre: 'CPA. Eduardo Silva', rol: 'Consultor Senior', especialidad: 'Tributación', avatar: null, vinculado: false, status: 'online' },
 ];
 
 export default function ModalIntegracionCatalogos({ isOpen, onClose, area }) {
-    const [activeTab, setActiveTab] = useState('especialistas');
+    const [activeTab, setActiveTab] = useState('profesionales');
     const [searchTerm, setSearchTerm] = useState('');
-    const [especialistas, setEspecialistas] = useState(especialistasMock);
+    const [profesionales, setProfesionales] = useState(profesionalesMock);
 
-    const vinculadosCount = especialistas.filter(e => e.vinculado).length;
+    const vinculadosCount = profesionales.filter(e => e.vinculado).length;
 
     const toggleVinculacion = (id) => {
-        setEspecialistas(especialistas.map(e => 
+        setProfesionales(profesionales.map(e => 
             e.id === id ? { ...e, vinculado: !e.vinculado } : e
         ));
     };
 
     const handleClearSelection = () => {
-        setEspecialistas(especialistas.map(e => ({ ...e, vinculado: false })));
+        setProfesionales(profesionales.map(e => ({ ...e, vinculado: false })));
     };
 
     return (
@@ -72,10 +72,10 @@ export default function ModalIntegracionCatalogos({ isOpen, onClose, area }) {
                     
                     <div className="flex p-1.5 bg-slate-100 rounded-xl">
                         <button 
-                            onClick={() => setActiveTab('especialistas')}
-                            className={`flex-1 flex justify-center items-center gap-2 py-2 text-sm font-bold rounded-lg transition-all ${activeTab === 'especialistas' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                            onClick={() => setActiveTab('profesionales')}
+                            className={`flex-1 flex justify-center items-center gap-2 py-2 text-sm font-bold rounded-lg transition-all ${activeTab === 'profesionales' || activeTab === 'especialistas' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                         >
-                            <Users className="w-4 h-4" /> Especialistas
+                            <Users className="w-4 h-4" /> Profesionales
                         </button>
                         <button 
                             onClick={() => setActiveTab('servicios')}
@@ -88,7 +88,7 @@ export default function ModalIntegracionCatalogos({ isOpen, onClose, area }) {
 
                 {/* List Content */}
                 <div className="flex-1 overflow-y-auto p-6 bg-slate-50/30 sleek-scrollbar">
-                    {activeTab === 'especialistas' && (
+                    {(activeTab === 'profesionales' || activeTab === 'especialistas') && (
                         <div>
                             <div className="flex justify-between items-center mb-5">
                                 <div className="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full">
@@ -103,7 +103,7 @@ export default function ModalIntegracionCatalogos({ isOpen, onClose, area }) {
                             </div>
                             
                             <div className="space-y-3">
-                                {especialistas.map((esp) => (
+                                {profesionales.map((esp) => (
                                     <div 
                                         key={esp.id} 
                                         onClick={() => toggleVinculacion(esp.id)}

@@ -17,7 +17,7 @@ export const consultoraInfo = {
     historia: "SEJ Consultora nació de la necesidad de unificar dos mundos que a menudo operan por separado: la eficiencia económica y la robustez jurídica. Entendemos que el éxito empresarial no solo depende de los números, sino de la base legal sólida que los sostiene.",
     pilaresMision: [
         "Asesoramiento preventivo personalizado",
-        "Red de especialistas interdisciplinarios de élite",
+        "Red de profesionales interdisciplinarios de élite",
         "Compromiso inquebrantable con resultados medibles"
     ],
 
@@ -151,7 +151,7 @@ export const guiaDeAtencion = [
         paso: "PASO 02",
         numero: "2",
         titulo: "Análisis de Caso",
-        descripcion: "Nuestros analistas revisarán su situación técnica y seleccionarán al especialista senior más idóneo.",
+        descripcion: "Nuestros analistas revisarán su situación técnica y seleccionarán al profesional senior más idóneo.",
         detalle: "Se elabora un diagnóstico de viabilidad jurídica y económica previa a cualquier compromiso formal."
     },
     {
@@ -275,8 +275,8 @@ export const organigramaSEJ = {
             ]
         },
         {
-            id: "especialistas",
-            nombre: "Especialistas Senior y Consultores de Campo",
+            id: "profesionales",
+            nombre: "Profesionales Senior y Consultores de Campo",
             descripcion: "Cuerpo profesional activo en el análisis de casos, peritajes forenses y atención directa al cliente.",
             miembros: [
                 {
@@ -285,8 +285,8 @@ export const organigramaSEJ = {
                     area: "Seguridad Jurídica",
                     sede: "Formosa",
                     foto: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?fit=crop&w=300&h=300&q=80",
-                    credenciales: "Especialista en prevención de delitos empresariales - 14 años",
-                    rolJerarquico: "Especialista Senior"
+                    credenciales: "Profesional especialista en prevención de delitos empresariales - 14 años",
+                    rolJerarquico: "Profesional Senior"
                 },
                 {
                     nombre: "Lic. Martín Benítez",
@@ -295,7 +295,7 @@ export const organigramaSEJ = {
                     sede: "Chaco",
                     foto: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?fit=crop&w=300&h=300&q=80",
                     credenciales: "Perito contable judicial - 11 años",
-                    rolJerarquico: "Especialista Senior"
+                    rolJerarquico: "Profesional Senior"
                 },
                 {
                     nombre: "Dra. Valeria Gómez",
@@ -303,16 +303,16 @@ export const organigramaSEJ = {
                     area: "Consultoría Estratégica",
                     sede: "Santiago del Estero",
                     foto: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?fit=crop&w=300&h=300&q=80",
-                    credenciales: "Especialista en M&A y empresas familiares - 10 años",
-                    rolJerarquico: "Especialista Senior"
+                    credenciales: "Profesional especialista en M&A y empresas familiares - 10 años",
+                    rolJerarquico: "Profesional Senior"
                 }
             ]
         }
     ]
 };
 
-// Directorio de Especialistas (Páginas 2 y 3 del PDF)
-export const especialistasDirectorio = [
+// Directorio de Profesionales (Páginas 2 y 3 del PDF)
+export const profesionalesDirectorio = [
     {
         id: 1,
         slug: "ricardo-alarcon",
@@ -753,3 +753,4 @@ export const especialistasDirectorio = [
     }
 ];
 
+export const especialistasDirectorio = profesionalesDirectorio;

@@ -209,7 +209,7 @@ export default function Index({
                             Bandeja de Solicitudes
                         </h1>
                         <p className="text-xs sm:text-sm text-slate-500 max-w-3xl mt-1 leading-relaxed">
-                            Supervise el flujo de prospectos entrantes, derive expedientes a los especialistas técnicos y convierta las solicitudes aprobadas en clientes formales sin reingresar información.
+                            Supervise el flujo de prospectos entrantes, derive expedientes a los profesionales técnicos y convierta las solicitudes aprobadas en clientes formales sin reingresar información.
                         </p>
                     </div>
                 </div>
