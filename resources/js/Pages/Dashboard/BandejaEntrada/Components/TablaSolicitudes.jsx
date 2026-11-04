@@ -9,7 +9,6 @@ import {
     Clock,
     Phone,
     MoreHorizontal,
-    Copy,
     Building2,
     MapPin,
     UserCheck,
@@ -28,14 +27,6 @@ export default function TablaSolicitudes({
     onEliminar = () => { }
 }) {
     const [menuAbiertoId, setMenuAbiertoId] = useState(null);
-    const [cuitCopiado, setCuitCopiado] = useState(null);
-
-    const copiarAlPortapapeles = (texto, id) => {
-        if (!texto || texto === 'S/D') return;
-        navigator.clipboard?.writeText(texto);
-        setCuitCopiado(id);
-        setTimeout(() => setCuitCopiado(null), 2000);
-    };
 
     const getPrioridadBadge = (prioridad) => {
         const p = (prioridad || '').toUpperCase();
@@ -121,10 +112,8 @@ export default function TablaSolicitudes({
                 <table className="w-full text-left border-collapse">
                     <thead>
                         <tr className="bg-slate-50/90 border-b border-gray-200 text-[11px] font-extrabold text-gray-500 uppercase tracking-wider">
-                            <th className="py-3.5 px-3.5 pl-5">ID</th>
-                            <th className="py-3.5 px-3">Fecha</th>
+                            <th className="py-3.5 px-4 pl-6">Fecha</th>
                             <th className="py-3.5 px-4 min-w-[200px]">Cliente / Razón Social</th>
-                            <th className="py-3.5 px-3">CUIT/CUIL</th>
                             <th className="py-3.5 px-4 min-w-[160px]">Servicio de Interés</th>
                             <th className="py-3.5 px-3">Área</th>
                             <th className="py-3.5 px-3">Sede</th>
@@ -140,22 +129,15 @@ export default function TablaSolicitudes({
                                     key={item.id}
                                     className="hover:bg-blue-50/30 transition-colors group"
                                 >
-                                    {/* 1. ID */}
-                                    <td className="py-3.5 px-3.5 pl-5 font-mono text-[11px] font-bold text-slate-600 whitespace-nowrap">
-                                        <span className="px-2 py-1 rounded-md bg-slate-100 text-slate-800 border border-slate-200/70">
-                                            {item.codigo || `SOL-${String(item.id).padStart(4, '0')}`}
-                                        </span>
-                                    </td>
-
-                                    {/* 2. Fecha de Solicitud */}
-                                    <td className="py-3.5 px-3 text-gray-600 whitespace-nowrap font-medium">
+                                    {/* Fecha de Solicitud */}
+                                    <td className="py-3.5 px-4 pl-6 text-gray-600 whitespace-nowrap font-medium">
                                         <div className="flex items-center gap-1.5 text-[11px]">
                                             <Calendar className="w-3.5 h-3.5 text-gray-400" />
                                             <span>{item.fecha}</span>
                                         </div>
                                     </td>
 
-                                    {/* 3. Cliente / Razón Social */}
+                                    {/* Cliente / Razón Social */}
                                     <td className="py-3.5 px-4">
                                         <div className="flex items-center gap-2.5">
                                             <div className="w-8 h-8 rounded-full bg-gradient-to-br from-slate-100 to-slate-200 border border-slate-300/80 flex items-center justify-center text-xs font-bold text-slate-700 shrink-0 shadow-2xs">
@@ -177,26 +159,7 @@ export default function TablaSolicitudes({
                                         </div>
                                     </td>
 
-                                    {/* 4. CUIT / CUIL */}
-                                    <td className="py-3.5 px-3 text-gray-700 font-mono whitespace-nowrap">
-                                        <div className="flex items-center gap-1.5">
-                                            <span className="font-semibold text-[11px]">
-                                                {item.cuit || 'S/D'}
-                                            </span>
-                                            {item.cuit && item.cuit !== 'S/D' && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => copiarAlPortapapeles(item.cuit, item.id)}
-                                                    className="p-1 text-gray-400 hover:text-blue-600 rounded transition-colors"
-                                                    title={cuitCopiado === item.id ? '¡Copiado!' : 'Copiar CUIT'}
-                                                >
-                                                    <Copy className="w-3 h-3" />
-                                                </button>
-                                            )}
-                                        </div>
-                                    </td>
-
-                                    {/* 5. Servicio de Interés */}
+                                    {/* Servicio de Interés */}
                                     <td className="py-3.5 px-4 font-semibold text-gray-800">
                                         <div className="flex items-center gap-1.5">
                                             <Briefcase className="w-3.5 h-3.5 text-gray-400 shrink-0" />
@@ -310,7 +273,7 @@ export default function TablaSolicitudes({
                             ))
                         ) : (
                             <tr>
-                                <td colSpan="10" className="py-14 text-center">
+                                <td colSpan="8" className="py-14 text-center">
                                     <div className="flex flex-col items-center justify-center max-w-sm mx-auto">
                                         <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-3 border border-slate-200">
                                             <Briefcase className="w-6 h-6" />

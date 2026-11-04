@@ -141,14 +141,9 @@ export default function TarjetasSolicitudes({
                         {/* Cabecera de la Tarjeta */}
                         <div>
                             <div className="flex items-center justify-between gap-2 pb-3 border-b border-gray-100">
-                                <div className="flex items-center gap-2">
-                                    <span className="font-mono text-xs font-bold text-slate-700 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200">
-                                        {item.codigo || `SOL-${String(item.id).padStart(4, '0')}`}
-                                    </span>
-                                    <span className="text-[11px] text-gray-400 flex items-center gap-1 font-medium">
-                                        <Calendar className="w-3 h-3" />
-                                        {item.fecha}
-                                    </span>
+                                <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
+                                    <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                                    <span>{item.fecha}</span>
                                 </div>
                                 <div>
                                     {getPrioridadBadge(item.prioridad)}

@@ -58,7 +58,7 @@ export default function ModalDerivarProfesional({
                                 Derivar Solicitud a Profesional
                             </h3>
                             <p className="text-xs text-gray-500 mt-0.5">
-                                Asigne un especialista responsable para el expediente {solicitud.codigo || `SOL-${solicitud.id}`}
+                                Asigne un especialista responsable para {solicitud.nombre || 'esta solicitud'}
                             </p>
                         </div>
                     </div>
