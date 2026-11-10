@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Mail\ClaveTemporalMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 
 class UserController extends Controller
@@ -24,7 +26,7 @@ class UserController extends Controller
             $searchTerm = $request->search;
             $query->where(function ($q) use ($searchTerm) {
                 $q->where('name', 'ilike', "%{$searchTerm}%")
-                  ->orWhere('apellido', 'ilike', "%{$searchTerm}%");
+                    ->orWhere('apellido', 'ilike', "%{$searchTerm}%");
             });
         }
 
@@ -66,13 +68,13 @@ class UserController extends Controller
             'sede_id'       => 'nullable|exists:sedes,id',
         ]);
 
-        $temporaryPassword = Str::random(10);
+        $claveTemporal = Str::random(10);
 
-        $user = User::create([
+        $usuario = User::create([
             'name'                    => $request->name,
             'apellido'                => $request->apellido,
             'email'                   => $request->email,
-            'password'                => Hash::make($temporaryPassword),
+            'password'                => Hash::make($claveTemporal),
             'telefono'                => $request->celular,
             'matricula'               => $request->matricula,
             'estado'                  => true, // Por defecto activo
@@ -85,16 +87,23 @@ class UserController extends Controller
         if ($request->has('perfiles_id')) {
             // Pasamos 'estado' => true para la tabla pivot usuario_perfil
             $perfilesConEstado = [];
-            foreach($request->perfiles_id as $pid) {
+            foreach ($request->perfiles_id as $pid) {
                 $perfilesConEstado[$pid] = ['estado' => true];
             }
-            $user->perfiles()->sync($perfilesConEstado);
+            $usuario->perfiles()->sync($perfilesConEstado);
         }
 
-        // Simulamos el envío del correo con la contraseña
-        Log::info("Se ha creado el usuario {$user->email}. Su contraseña temporal es: {$temporaryPassword}");
+        // Envío de correo con contraseña temporal
+        try {
+            Mail::to($usuario->email)->send(new ClaveTemporalMail($claveTemporal, $usuario));
+            Log::info("Se ha creado el usuario {$usuario->email}. Su contraseña temporal ha sido enviada por correo.");
 
-        return redirect()->back()->with('success', 'Usuario registrado exitosamente. Contraseña enviada por correo.');
+            return redirect()->back()->with('success', 'Usuario registrado exitosamente. Contraseña enviada por correo.');
+        } catch (\Throwable $e) {
+            Log::error("Error al enviar correo al usuario {$usuario->email}: " . $e->getMessage());
+
+            return redirect()->back()->with('warning', 'Usuario registrado exitosamente, pero no se pudo enviar el correo. Verifica las credenciales SMTP en el log.');
+        }
     }
 
     /**
@@ -106,7 +115,7 @@ class UserController extends Controller
         $usuario->save();
 
         $statusMessage = $usuario->estado ? 'activado' : 'desactivado';
-        
+
         return redirect()->back()->with('success', "El usuario ha sido {$statusMessage} correctamente.");
     }
 
@@ -118,7 +127,7 @@ class UserController extends Controller
         $request->validate([
             'name'          => 'required|string|max:255',
             'apellido'      => 'required|string|max:255',
-            'email'         => 'required|string|email|max:255|unique:users,email,'.$usuario->id,
+            'email'         => 'required|string|email|max:255|unique:users,email,' . $usuario->id,
             'celular'       => 'nullable|string|max:50',
             'matricula'     => 'nullable|string|max:50',
             'area_id'       => 'nullable|exists:areas,id',
@@ -139,7 +148,7 @@ class UserController extends Controller
 
         if ($request->has('perfiles_id')) {
             $perfilesConEstado = [];
-            foreach($request->perfiles_id as $pid) {
+            foreach ($request->perfiles_id as $pid) {
                 if (!empty($pid)) {
                     $perfilesConEstado[$pid] = ['estado' => true];
                 }
@@ -162,7 +171,7 @@ class UserController extends Controller
 
         $perfilesConEstado = [];
         if ($request->has('perfiles_id') && is_array($request->perfiles_id)) {
-            foreach($request->perfiles_id as $pid) {
+            foreach ($request->perfiles_id as $pid) {
                 $perfilesConEstado[$pid] = ['estado' => true];
             }
         }
@@ -177,7 +186,7 @@ class UserController extends Controller
     public function detalle(User $usuario)
     {
         $usuario->load(['perfiles', 'sede', 'area']);
-        
+
         // Aquí podríamos cargar el historial de auditorías, etc.
         // $auditorias = Auditoria::where('user_id', $usuario->id)->get();
 

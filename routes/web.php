@@ -46,9 +46,35 @@ Route::get('/contacto', function () {
 Route::post('/contacto', [SolicitudController::class, 'crearPublica'])->name('contacto.enviar');
 
 // --- PANEL ADMINISTRATIVO ---
-// Redirección post-login: Dashboard hacia Usuarios
+// Redirección post-login inteligente según permisos del usuario
 Route::get('/dashboard', function () {
-    return redirect()->route('admin.usuarios.ver');
+    $user = auth()->user();
+
+    // 1. Si es Administrador / tiene permiso de ver usuarios
+    if ($user->tienePermiso('usuarios.usuarios.ver')) {
+        return redirect()->route('admin.usuarios.ver');
+    }
+
+    // 2. Si tiene permiso para ver la Bandeja de Solicitudes (Admisión)
+    if ($user->tienePermiso('admision.solicitudes.ver')) {
+        return redirect()->route('admision.ver');
+    }
+
+    // 3. Otros módulos operativos
+    if ($user->tienePermiso('sedes.sedes.ver')) {
+        return redirect()->route('dashboard.sedes.ver');
+    }
+
+    if ($user->tienePermiso('areas.areas.ver')) {
+        return redirect()->route('dashboard.areas.ver');
+    }
+
+    if ($user->tienePermiso('perfiles.perfiles.ver')) {
+        return redirect()->route('admin.perfiles.ver');
+    }
+
+    // 4. Vista general del Dashboard
+    return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 // Bandeja de Solicitud (RF-5 / Admisión)
