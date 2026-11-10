@@ -30,7 +30,7 @@ export default function MenuLateral({ user, userPermissions = [] }) {
     const sidebarStructure = [
         {
             seccion: 'Gestión Operativa',
-            dominios: ['admision', 'clientes', 'servicios', 'sedes', 'areas']
+            dominios: ['admision', 'clientes', 'servicios', 'sedes', 'areas', 'profesionales']
         },
         {
             seccion: 'Seguridad y Accesos',
@@ -150,9 +150,17 @@ export default function MenuLateral({ user, userPermissions = [] }) {
                     onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
                     className="w-full flex items-center gap-3 p-2 -m-2 rounded-xl hover:bg-slate-800/80 transition-colors focus:outline-none"
                 >
-                    <div className="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center text-sm font-bold shadow-lg text-white shrink-0">
-                        {user?.name?.charAt(0) || 'U'}
-                    </div>
+                    {user?.foto_perfil_url ? (
+                        <img
+                            src={user.foto_perfil_url}
+                            alt={user?.name || 'Usuario'}
+                            className="w-9 h-9 rounded-full object-cover border border-slate-700 shadow-lg shrink-0"
+                        />
+                    ) : (
+                        <div className="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center text-sm font-bold shadow-lg text-white shrink-0">
+                            {user?.name?.charAt(0) || 'U'}
+                        </div>
+                    )}
                     <div className="flex-1 min-w-0 text-left">
                         <p className="text-sm font-medium text-white truncate">{user?.name || 'Usuario'}</p>
                         <p className="text-xs text-slate-400 truncate">

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
 {
@@ -20,11 +21,40 @@ class User extends Authenticatable
         'password',
         'telefono',
         'matricula',
+        'foto_perfil',
+        'sobre_mi',
+        'servicios_ofrecidos',
+        'experiencia_profesional',
         'estado',
         'require_password_change',
         'area_id',
         'sede_id'
     ];
+
+    /**
+     * Atributos calculados adjuntos a la serialización del modelo.
+     */
+    protected $appends = [
+        'foto_perfil_url',
+    ];
+
+    /**
+     * Obtiene la URL pública de la fotografía de perfil si existe.
+     */
+    public function getFotoPerfilUrlAttribute(): ?string
+    {
+        if (empty($this->attributes['foto_perfil'])) {
+            return null;
+        }
+
+        $path = $this->attributes['foto_perfil'];
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')) {
+            return $path;
+        }
+
+        return Storage::disk('public')->url($path);
+    }
 
     /**
      * Atributos que deben permanecer ocultos (como la clave).

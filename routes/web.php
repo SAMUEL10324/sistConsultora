@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\Dashboard\Sedes\SedesController;
 use App\Http\Controllers\Dashboard\Areas\AreaController;
+use App\Http\Controllers\Dashboard\Profesionales\ProfesionalesController;
 
 // --- RUTAS PÚBLICAS (LANDING PAGE) ---
 Route::get('/', function () {
@@ -223,6 +224,17 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
         Route::post('/{area}/asociar', [AreaController::class, 'asociar'])
             ->middleware('permission:areas.integracion.asociar')
             ->name('areas.asociar');
+    });
+
+    // --------------------------------------------------------
+    // Profesionales (Autogestión RF-14)
+    // --------------------------------------------------------
+    Route::prefix('profesionales')->group(function () {
+        Route::get('/', [ProfesionalesController::class, 'editar'])
+            ->name('profesionales.editar');
+
+        Route::match(['post', 'put', 'patch'], '/', [ProfesionalesController::class, 'actualizar'])
+            ->name('profesionales.actualizar');
     });
 });
 
