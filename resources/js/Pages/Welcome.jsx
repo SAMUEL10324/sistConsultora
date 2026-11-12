@@ -1,11 +1,13 @@
 import { Head, Link } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import MapaSedes from '@/Components/MapaSedes';
 import { 
     consultoraInfo, 
-    areasDeServicio 
+    areasDeServicio,
+    guiaDeAtencion
 } from '@/data/consultoraData';
 
-export default function Welcome({ auth }) {
+export default function Welcome({ auth, sedes = [] }) {
     return (
         <PublicLayout auth={auth}>
             <Head title="SEJ Consultora - Seguridad Económica y Jurídica" />
@@ -22,7 +24,7 @@ export default function Welcome({ auth }) {
                             </span>
                             
                             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-sej-primary tracking-tight leading-[1.12]">
-                                Protegemos su patrimonio con <span className="text-sej-primary underline decoration-sej-accent decoration-4 underline-offset-4">rigor legal</span> y visión estratégica.
+                                Protegemos tu patrimonio con todas las <span className="text-sej-primary underline decoration-sej-accent decoration-4 underline-offset-4">herramientas legales</span> y planificación estratégica.
                             </h1>
 
                             <p className="text-lg text-gray-600 max-w-xl leading-relaxed">
@@ -83,43 +85,72 @@ export default function Welcome({ auth }) {
                 </div>
             </section>
 
-            {/* Banner CTA Oscuro Curvado (Fiel al PDF Pág. 1) */}
+            {/* Proceso SEJ: Cómo agendar su consulta estratégica */}
             <section className="py-20 bg-white">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="cta-dark-box bg-sej-primary text-white rounded-3xl p-10 md:p-14 text-center shadow-2xl relative overflow-hidden">
-                        
-                        {/* Decoración geométrica sutil de fondo */}
-                        <div className="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-white/5 pointer-events-none"></div>
-                        <div className="absolute -left-20 -bottom-20 w-80 h-80 rounded-full bg-sej-accent/10 pointer-events-none"></div>
+                    <div className="text-center max-w-3xl mx-auto mb-16">
+                        <span className="badge-gold mb-2">Proceso SEJ</span>
+                        <h2 className="text-3xl sm:text-4xl font-extrabold text-sej-primary mt-1">
+                            Cómo agendar su consulta estratégica
+                        </h2>
+                        <p className="mt-3 text-sm sm:text-base text-gray-600">
+                            Hemos diseñado un proceso ágil y confidencial para asegurar que cada cliente reciba la atención de alto nivel que su caso requiere.
+                        </p>
+                    </div>
 
-                        <div className="relative z-10 max-w-3xl mx-auto space-y-6">
-                            <span className="badge-gold bg-white/10 text-sej-accent border-sej-accent/40">
-                                Consulta Gratuita
-                            </span>
-                            
-                            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-                                ¿Listo para asegurar el futuro de su empresa?
-                            </h2>
+                    {/* 3 Pasos Secuenciales */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                        {guiaDeAtencion.map((item, idx) => (
+                            <div key={idx} className="card-sej text-center p-8 flex flex-col justify-between relative group hover:-translate-y-1 transition duration-300">
+                                <div>
+                                    {/* Icono Círculo Azul Oscuro */}
+                                    <div className="w-16 h-16 rounded-full bg-sej-primary text-white flex items-center justify-center text-xl font-bold mx-auto mb-6 shadow-md group-hover:bg-sej-accent transition-colors">
+                                        {item.numero === '1' && (
+                                            <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                                            </svg>
+                                        )}
+                                        {item.numero === '2' && (
+                                            <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                            </svg>
+                                        )}
+                                        {item.numero === '3' && (
+                                            <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                            </svg>
+                                        )}
+                                    </div>
 
-                            <p className="text-base text-gray-300 leading-relaxed">
-                                Agende hoy mismo una consulta inicial sin compromiso con uno de nuestros profesionales senior. Analizaremos su caso con total confidencialidad.
-                            </p>
+                                    <h3 className="text-lg font-bold text-sej-primary mb-3">
+                                        {item.titulo}
+                                    </h3>
 
-                            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-                                <Link 
-                                    href="/contacto" 
-                                    className="btn-primary w-full sm:w-auto"
-                                >
-                                    Agendar consulta &rarr;
-                                </Link>
-                                <Link 
-                                    href="/nosotros" 
-                                    className="bg-white text-sej-primary font-medium px-7 py-3 rounded-lg hover:bg-gray-100 transition-colors shadow-md w-full sm:w-auto text-center"
-                                >
-                                    Saber más sobre nosotros
-                                </Link>
+                                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed mb-4">
+                                        {item.descripcion}
+                                    </p>
+                                </div>
+
+                                <div className="pt-4 border-t border-gray-100">
+                                    <Link 
+                                        href="/contacto"
+                                        className="text-xs font-bold text-sej-highlight tracking-wider group-hover:translate-x-1 inline-flex items-center gap-1 transition-transform"
+                                    >
+                                        {item.paso} &rarr;
+                                    </Link>
+                                </div>
                             </div>
-                        </div>
+                        ))}
+                    </div>
+
+                    {/* Botón Central de la Guía */}
+                    <div className="text-center mt-12">
+                        <Link
+                            href="/contacto"
+                            className="btn-primary"
+                        >
+                            Comenzar Primera Consulta Ahora
+                        </Link>
                     </div>
                 </div>
             </section>
@@ -186,85 +217,10 @@ export default function Welcome({ auth }) {
                 </div>
             </section>
 
-            {/* Sección: La Confianza de Nuestros Clientes & Testimonios (Pág. 1 del PDF) */}
-            <section className="py-24 bg-white border-t border-gray-100">
+            {/* Mapa Interactivo de Sedes */}
+            <section id="mapa-sedes" className="py-20 bg-white border-t border-gray-100 scroll-mt-8">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                        
-                        {/* Columna Izquierda: Filosofía + Métricas 2x2 */}
-                        <div className="lg:col-span-6 space-y-8">
-                            <div>
-                                <h2 className="text-3xl sm:text-4xl font-extrabold text-sej-primary leading-tight">
-                                    La confianza de nuestros clientes es nuestro mayor activo.
-                                </h2>
-                                <p className="mt-4 text-base text-gray-600 leading-relaxed">
-                                    No solo resolvemos problemas: construimos relaciones de confianza a largo plazo. Nuestra metodología se basa en la transparencia absoluta y la excelencia técnica.
-                                </p>
-                            </div>
-
-                            {/* Métricas 2x2 */}
-                            <div className="grid grid-cols-2 gap-6 pt-4">
-                                {consultoraInfo.metricas.map((m, idx) => (
-                                    <div key={idx} className="p-5 rounded-2xl bg-sej-surface border border-gray-100">
-                                        <div className="text-3xl sm:text-4xl font-extrabold text-sej-highlight mb-1">
-                                            {m.valor}
-                                        </div>
-                                        <div className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                                            {m.etiqueta}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Columna Derecha: Tarjetas de Testimonios Elevadas (Fiel al PDF) */}
-                        <div className="lg:col-span-6 space-y-6">
-                            {consultoraInfo.testimonios.map((t, idx) => (
-                                <div key={idx} className="card-sej p-6 md:p-8 relative">
-                                    <div className="text-sej-accent text-3xl font-serif mb-2 select-none">“</div>
-                                    <p className="text-sm md:text-base text-gray-700 italic leading-relaxed mb-6">
-                                        {t.cita}
-                                    </p>
-                                    <div className="flex items-center gap-3">
-                                        <img 
-                                            src={t.avatar} 
-                                            alt={t.autor} 
-                                            className="w-11 h-11 rounded-full object-cover border-2 border-sej-accent"
-                                        />
-                                        <div>
-                                            <h4 className="text-sm font-bold text-sej-primary leading-tight">
-                                                {t.autor}
-                                            </h4>
-                                            <p className="text-xs text-gray-500">
-                                                {t.cargo}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-
-                    </div>
-                </div>
-            </section>
-
-
-            {/* Franja: Respaldados por Instituciones Líderes */}
-            <section className="py-12 bg-sej-surface border-t border-gray-100">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <p className="text-center text-xs font-bold uppercase tracking-wider text-gray-400 mb-8">
-                        Respaldados por instituciones líderes y grupos empresariales
-                    </p>
-                    <div className="flex flex-wrap items-center justify-center gap-8 md:gap-14 opacity-60">
-                        {consultoraInfo.instituciones.map((inst, i) => (
-                            <div key={i} className="flex items-center gap-2 text-gray-500 font-extrabold text-sm tracking-widest hover:opacity-100 hover:text-sej-primary transition-all">
-                                <div className="w-7 h-7 rounded border border-gray-400 flex items-center justify-center text-[10px]">
-                                    {inst.sigla}
-                                </div>
-                                <span>{inst.nombre}</span>
-                            </div>
-                        ))}
-                    </div>
+                    <MapaSedes sedes={sedes} />
                 </div>
             </section>
         </PublicLayout>

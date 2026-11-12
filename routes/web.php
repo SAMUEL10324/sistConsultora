@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\Dashboard\Sedes\SedesController;
 use App\Http\Controllers\Dashboard\Areas\AreaController;
+use App\Models\Sede;
 
 // --- RUTAS PÚBLICAS (LANDING PAGE) ---
 Route::get('/', function () {
@@ -18,6 +19,7 @@ Route::get('/', function () {
         'canRegister' => Route::has('register'),
         'laravelVersion' => Application::VERSION,
         'phpVersion' => PHP_VERSION,
+        'sedes' => Sede::where('estado', true)->get(),
     ]);
 });
 
@@ -25,7 +27,8 @@ Route::get('/about', function () {
     return Inertia::render('About');
 })->name('about');
 Route::get('/contact', function () {
-    return Inertia::render('Contact');
+    $sedes = Sede::where('estado', true)->get();
+    return Inertia::render('Contact', ['sedes' => $sedes]);
 })->name('contact');
 Route::get('/services', function () {
     return Inertia::render('Services');
@@ -36,8 +39,6 @@ Route::get('/nosotros', function () {
 Route::get('/servicios', function () {
     return Inertia::render('Services');
 });
-
-use App\Models\Sede;
 
 Route::get('/contacto', function () {
     $sedes = Sede::where('estado', true)->get();

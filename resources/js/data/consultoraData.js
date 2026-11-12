@@ -7,7 +7,7 @@
 export const consultoraInfo = {
     nombre: "SEJ Consultora",
     eslogan: "Seguridad Económica y Jurídica",
-    tituloHero: "Protegemos su patrimonio con rigor legal y visión estratégica.",
+    tituloHero: "Protegemos tu patrimonio con todas las herramientas legales y planificación estratégica.",
     subtituloHero: "En SEJ Consultora, nuestra misión es brindar tranquilidad jurídica y solvencia económica a empresas y particulares mediante un asesoramiento de alto nivel.",
     experienciaAnios: "Más de 20 años de experiencia",
 
@@ -25,13 +25,13 @@ export const consultoraInfo = {
     valores: [
         {
             titulo: "Honestidad",
-            descripcion: "Actuamos con transparencia absoluta, proporcionando evaluaciones realistas incluso cuando la verdad es compleja de afrontar.",
+            descripcion: "Actuamos con integridad absoluta, proporcionando evaluaciones realistas incluso cuando la verdad es compleja de afrontar.",
             icono: "shield"
         },
         {
-            titulo: "Excelencia",
-            descripcion: "No nos conformamos con el cumplimiento mínimo. Buscamos la optimización constante de procesos y resultados jurídicos y económicos.",
-            icono: "sparkles"
+            titulo: "Transparencia",
+            descripcion: "Operamos con total claridad y apertura en cada proceso, garantizando información certera, verificable y sin ambigüedades.",
+            icono: "eye"
         },
         {
             titulo: "Seguridad",
