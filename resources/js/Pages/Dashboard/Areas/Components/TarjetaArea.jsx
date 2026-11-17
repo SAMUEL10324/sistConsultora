@@ -1,5 +1,5 @@
 import React from 'react';
-import { Users, Briefcase, ChevronRight, Pencil, Power } from 'lucide-react';
+import { Users, ChevronRight, Pencil, Power } from 'lucide-react';
 
 export default function TarjetaArea({ area, onOpenCatalogos, onEditArea, onToggleStatus }) {
     const isActivo = area.estado === 'ACTIVO' || area.estado === true;
@@ -36,16 +36,12 @@ export default function TarjetaArea({ area, onOpenCatalogos, onEditArea, onToggl
 
             <div>
                 {/* Métricas / Stats */}
-                <div className="flex items-center justify-between text-xs sm:text-sm text-slate-600 font-medium py-3 border-t border-slate-100">
+                <div className="flex items-center text-xs sm:text-sm text-slate-600 font-medium py-3 border-t border-slate-100">
                     <div className="flex items-center gap-2">
                         <Users className="w-4 h-4 text-blue-500 shrink-0" />
                         <span>
-                            {area.profesionales ?? area.especialistas ?? 0} Especialistas vinculados
+                            {area.profesionales ?? area.especialistas ?? 0} Profesionales vinculados
                         </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Briefcase className="w-4 h-4 text-blue-500 shrink-0" />
-                        <span>{area.servicios || 0} Servicios</span>
                     </div>
                 </div>
 
@@ -56,7 +52,7 @@ export default function TarjetaArea({ area, onOpenCatalogos, onEditArea, onToggl
                         onClick={() => onOpenCatalogos(area)}
                         className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 font-semibold text-sm group/link transition-colors"
                     >
-                        <span>Integrar Catálogos</span>
+                        <span>Integrar Profesionales</span>
                         <ChevronRight className="w-4 h-4 group-hover/link:translate-x-0.5 transition-transform" />
                     </button>
 

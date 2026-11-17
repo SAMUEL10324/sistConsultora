@@ -1,7 +1,7 @@
 import React from 'react';
-import { Plus, Building2, Users, Briefcase } from 'lucide-react';
+import { Plus, Building2, Users } from 'lucide-react';
 
-export default function HeaderAreas({ onOpenModal, totalAreas = 0, totalStaff = 0, totalServices = 0 }) {
+export default function HeaderAreas({ onOpenModal, totalAreas = 0, totalStaff = 0 }) {
     return (
         <div className="mb-6">
             {/* Encabezado y Acción */}
@@ -9,7 +9,7 @@ export default function HeaderAreas({ onOpenModal, totalAreas = 0, totalStaff = 
                 <div>
                     <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Gestión de Áreas</h1>
                     <p className="text-slate-500 mt-1 text-sm md:text-base">
-                        Administración de departamentos y categorización de servicios técnicos de consultoría.
+                        Administración de departamentos y asignación de profesionales.
                     </p>
                 </div>
                 <button
@@ -22,7 +22,7 @@ export default function HeaderAreas({ onOpenModal, totalAreas = 0, totalStaff = 
             </div>
 
             {/* Tarjetas de Métricas */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {/* Total Departamentos */}
                 <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex items-center justify-between">
                     <div>
@@ -60,26 +60,6 @@ export default function HeaderAreas({ onOpenModal, totalAreas = 0, totalStaff = 
                     </div>
                     <div className="w-12 h-12 rounded-2xl bg-blue-50/80 border border-blue-100/60 flex items-center justify-center text-blue-600 shrink-0">
                         <Users className="w-6 h-6" />
-                    </div>
-                </div>
-
-                {/* Servicios Activos */}
-                <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex items-center justify-between">
-                    <div>
-                        <p className="text-slate-400 text-[11px] font-bold tracking-wider uppercase mb-1">
-                            SERVICIOS ACTIVOS
-                        </p>
-                        <div className="flex items-baseline gap-2">
-                            <span className="text-3xl font-black text-slate-900 tracking-tight">
-                                {totalServices}
-                            </span>
-                            <span className="text-sm font-semibold text-slate-500">
-                                Categorías activas
-                            </span>
-                        </div>
-                    </div>
-                    <div className="w-12 h-12 rounded-2xl bg-blue-50/80 border border-blue-100/60 flex items-center justify-center text-blue-600 shrink-0">
-                        <Briefcase className="w-6 h-6" />
                     </div>
                 </div>
             </div>
