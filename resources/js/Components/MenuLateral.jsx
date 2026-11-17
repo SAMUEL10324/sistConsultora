@@ -3,12 +3,11 @@ import { Link, usePage } from '@inertiajs/react';
 import { MAPA_DOMINIOS } from '../config/mapaModulos';
 import { User, Globe, LogOut, ChevronUp } from 'lucide-react';
 
-export default function MenuLateral({ user, userPermissions = [] }) {
+export default function MenuLateral({ user, userPermissions = [], open = false }) {
     const { url } = usePage();
 
     // Comprueba si el usuario tiene el permiso del dominio (ej: "ver_usuarios")
     const hasPermission = (domain) => {
-        if (domain === 'profesionales' || domain === 'especialistas') return true;
         return userPermissions.includes(`ver_${domain}`);
     };
 
@@ -30,7 +29,7 @@ export default function MenuLateral({ user, userPermissions = [] }) {
     const sidebarStructure = [
         {
             seccion: 'Gestión Operativa',
-            dominios: ['admision', 'clientes', 'servicios', 'sedes', 'areas']
+            dominios: ['admision', 'clientes', 'servicios', 'sedes', 'areas', 'profesionales_perfil']
         },
         {
             seccion: 'Seguridad y Accesos',
@@ -39,15 +38,15 @@ export default function MenuLateral({ user, userPermissions = [] }) {
     ];
 
     return (
-        <aside className="w-64 bg-slate-900 text-white min-h-screen flex flex-col shadow-2xl sticky top-0">
+        <aside className="w-64 bg-slate-900 text-white h-screen max-h-screen flex flex-col shadow-2xl sticky top-0 shrink-0 self-start z-30">
             {/* Header del Sidebar */}
-            <div className="p-6 border-b border-slate-800">
+            <div className="p-6 border-b border-slate-800 shrink-0">
                 <h2 className="text-xl font-bold tracking-tight text-blue-400">SEJ Consultora</h2>
                 <p className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-semibold">Panel Interno</p>
             </div>
 
             {/* Navegación basada en MAPA_DOMINIOS */}
-            <nav className="flex-1 px-4 py-6 overflow-y-auto">
+            <nav className="flex-1 px-4 py-6 overflow-y-auto custom-scrollbar">
                 {sidebarStructure.map((grupo) => {
                     // Filtramos los dominios que el usuario sí puede ver en esta sección
                     const dominiosPermitidos = grupo.dominios.filter(dominio => hasPermission(dominio));
@@ -103,7 +102,7 @@ export default function MenuLateral({ user, userPermissions = [] }) {
             </nav>
 
             {/* Footer de Usuario */}
-            <div className="p-4 border-t border-slate-800 bg-slate-900/50 relative" ref={userMenuRef}>
+            <div className="p-4 border-t border-slate-800 bg-slate-900/50 relative shrink-0" ref={userMenuRef}>
 
                 {/* Menú Desplegable (Popover) */}
                 {isUserMenuOpen && (
@@ -150,9 +149,17 @@ export default function MenuLateral({ user, userPermissions = [] }) {
                     onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
                     className="w-full flex items-center gap-3 p-2 -m-2 rounded-xl hover:bg-slate-800/80 transition-colors focus:outline-none"
                 >
-                    <div className="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center text-sm font-bold shadow-lg text-white shrink-0">
-                        {user?.name?.charAt(0) || 'U'}
-                    </div>
+                    {user?.foto_perfil_url ? (
+                        <img
+                            src={user.foto_perfil_url}
+                            alt={user?.name || 'Usuario'}
+                            className="w-9 h-9 rounded-full object-cover border border-slate-700 shadow-lg shrink-0"
+                        />
+                    ) : (
+                        <div className="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center text-sm font-bold shadow-lg text-white shrink-0">
+                            {user?.name?.charAt(0) || 'U'}
+                        </div>
+                    )}
                     <div className="flex-1 min-w-0 text-left">
                         <p className="text-sm font-medium text-white truncate">{user?.name || 'Usuario'}</p>
                         <p className="text-xs text-slate-400 truncate">

@@ -99,13 +99,10 @@ class SolicitudController extends Controller
             : '0%';
 
         $metricas = [
-            'tiempoRespuesta' => '2.4 horas',
-            'tasaConversion' => $tasaConversion,
             'consultasTotales' => $totalSolicitudes,
             'nuevas' => $totalNuevas,
             'enRevision' => $totalEnRevision,
             'convertidas' => $totalConvertidas,
-            'proximoHito' => 'Revisión Mensual',
         ];
 
         // Profesionales activos del staff para derivación

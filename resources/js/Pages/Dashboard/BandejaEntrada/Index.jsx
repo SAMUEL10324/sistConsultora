@@ -394,10 +394,7 @@ export default function Index({
 
                 {/* Métricas Operativas */}
                 <MetricasInferiores
-                    tiempoRespuesta={datosMetricas.tiempoRespuesta || '2.4 horas'}
-                    tasaConversion={datosMetricas.tasaConversion || '0%'}
                     consultasTotales={datosMetricas.consultasTotales || listaSolicitudes.length}
-                    proximoHito={datosMetricas.proximoHito || 'Revisión Mensual'}
                 />
 
             </div>

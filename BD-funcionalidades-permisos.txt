@@ -67,6 +67,11 @@ INSERT INTO funcionalidad (nombre, codigo, descripcion, estado) VALUES
 ('Integrar catálogos',   'areas.integracion', 'Vincular especialistas y servicios a cada departamento', 'activo')
 ON CONFLICT (codigo) DO NOTHING;
 
+-- ── Gestión de Perfil Profesional (RF-13) ───────────────────
+INSERT INTO funcionalidad (nombre, codigo, descripcion, estado) VALUES
+('Mi Perfil Profesional', 'profesionales.perfil', 'Administrar datos curriculares, trayectoria y servicios', 'activo')
+ON CONFLICT (codigo) DO NOTHING;
+
 -- ============================================================
 -- 3. FUNCIONALIDAD → PERMISOS APLICABLES
 -- ============================================================
@@ -149,3 +154,9 @@ FROM permiso WHERE codigo IN ('ver', 'crear', 'editar', 'deshabilitar', 'activar
 INSERT INTO funcionalidad_permiso (id_funcionalidad, id_permiso)
 SELECT (SELECT id_funcionalidad FROM funcionalidad WHERE codigo = 'areas.integracion'), id_permiso 
 FROM permiso WHERE codigo IN ('asociar') ON CONFLICT DO NOTHING;
+
+-- ── RF-13 (Perfil Profesional) ──────────────────────────────
+-- Permite al especialista ver y editar su propia información curricular
+INSERT INTO funcionalidad_permiso (id_funcionalidad, id_permiso)
+SELECT (SELECT id_funcionalidad FROM funcionalidad WHERE codigo = 'profesionales.perfil'), id_permiso 
+FROM permiso WHERE codigo IN ('ver', 'editar') ON CONFLICT DO NOTHING;

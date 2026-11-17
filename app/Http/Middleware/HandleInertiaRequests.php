@@ -40,6 +40,7 @@ class HandleInertiaRequests extends Middleware
                     'sedes_ver' => $request->user() ? $request->user()->tienePermiso('sedes.sedes.ver') : false,
                     'admision_ver' => $request->user() ? $request->user()->tienePermiso('admision.solicitudes.ver') : false,
                     'areas_ver' => $request->user() ? $request->user()->tienePermiso('areas.areas.ver') : false,
+                    'profesionales_perfil_ver' => $request->user() ? $request->user()->tienePermiso('profesionales.perfil.ver') : false,
                 ],
             ],
         ];

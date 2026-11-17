@@ -13,7 +13,7 @@ class CheckPermission
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
-    public function handle(Request $request, Closure $next, string $funcionalidad, string $permiso = null): Response
+    public function handle(Request $request, Closure $next, string $funcionalidad, ?string $permiso = null): Response
     {
         if (!$request->user() || !$request->user()->tienePermiso($funcionalidad, $permiso)) {
             abort(403, 'Acceso Denegado. No tienes permisos para realizar esta acción.');

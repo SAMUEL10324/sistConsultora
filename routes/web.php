@@ -11,6 +11,8 @@ use Inertia\Inertia;
 use App\Http\Controllers\Dashboard\Sedes\SedesController;
 use App\Http\Controllers\Dashboard\Areas\AreaController;
 use App\Models\Sede;
+use App\Http\Controllers\Dashboard\Profesionales\PerfilProfesionalController;
+use App\Http\Controllers\Dashboard\Profesionales\ProfesionalesController;
 
 // --- RUTAS PÚBLICAS (LANDING PAGE) ---
 Route::get('/', function () {
@@ -51,27 +53,33 @@ Route::post('/contacto', [SolicitudController::class, 'crearPublica'])->name('co
 Route::get('/dashboard', function () {
     $user = auth()->user();
 
-    // 1. Si es Administrador / tiene permiso de ver usuarios
-    if ($user->tienePermiso('usuarios.usuarios.ver')) {
-        return redirect()->route('admin.usuarios.ver');
-    }
+    if ($user instanceof \App\Models\User) {
+        // 1. Si es Administrador / tiene permiso de ver usuarios
+        if ($user->tienePermiso('usuarios.usuarios.ver')) {
+            return redirect()->route('admin.usuarios.ver');
+        }
 
-    // 2. Si tiene permiso para ver la Bandeja de Solicitudes (Admisión)
-    if ($user->tienePermiso('admision.solicitudes.ver')) {
-        return redirect()->route('admision.ver');
-    }
+        // 2. Si tiene permiso para ver la Bandeja de Solicitudes (Admisión)
+        if ($user->tienePermiso('admision.solicitudes.ver')) {
+            return redirect()->route('admision.ver');
+        }
 
-    // 3. Otros módulos operativos
-    if ($user->tienePermiso('sedes.sedes.ver')) {
-        return redirect()->route('dashboard.sedes.ver');
-    }
+        // 3. Otros módulos operativos
+        if ($user->tienePermiso('sedes.sedes.ver')) {
+            return redirect()->route('dashboard.sedes.ver');
+        }
 
-    if ($user->tienePermiso('areas.areas.ver')) {
-        return redirect()->route('dashboard.areas.ver');
-    }
+        if ($user->tienePermiso('areas.areas.ver')) {
+            return redirect()->route('dashboard.areas.ver');
+        }
 
-    if ($user->tienePermiso('perfiles.perfiles.ver')) {
-        return redirect()->route('admin.perfiles.ver');
+        if ($user->tienePermiso('perfiles.perfiles.ver')) {
+            return redirect()->route('admin.perfiles.ver');
+        }
+
+        if ($user->tienePermiso('profesionales.perfil.ver')) {
+            return redirect()->route('dashboard.profesionales.perfil.inicio');
+        }
     }
 
     // 4. Vista general del Dashboard
@@ -250,6 +258,25 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
         Route::post('/{area}/asociar', [AreaController::class, 'asociar'])
             ->middleware('permission:areas.integracion.asociar')
             ->name('areas.asociar');
+    });
+
+    // --------------------------------------------------------
+    // Profesionales (Autogestión RF-14) y Perfil Profesional (RF-13.1)
+    // --------------------------------------------------------
+    Route::prefix('profesionales')->group(function () {
+        Route::get('/', [ProfesionalesController::class, 'editar'])
+            ->name('profesionales.editar');
+
+        Route::match(['post', 'put', 'patch'], '/', [ProfesionalesController::class, 'actualizar'])
+            ->name('profesionales.actualizar');
+
+        Route::get('/perfil', [PerfilProfesionalController::class, 'inicio'])
+            ->middleware('permission:profesionales.perfil.ver')
+            ->name('profesionales.perfil.inicio');
+
+        Route::match(['post', 'put', 'patch'], '/perfil', [PerfilProfesionalController::class, 'actualizar'])
+            ->middleware('permission:profesionales.perfil.editar')
+            ->name('profesionales.perfil.actualizar');
     });
 });
 
