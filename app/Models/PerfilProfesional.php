@@ -17,13 +17,25 @@ class PerfilProfesional extends Model
         'descripcion',
         'servicios_ofrecidos',
         'experiencia_cronologica',
-        'activo',
+        'activo', // Controla el toggle "Perfil Público: Visible en la web"
     ];
 
     protected $casts = [
         'experiencia_cronologica' => 'array',
         'activo' => 'boolean',
     ];
+
+    /**
+     * Filtra los perfiles visibles en la web pública (toggle encendido 
+     * y usuario activo en el sistema).
+     */
+    public function scopePublicos($query)
+    {
+        return $query->where('activo', true)
+            ->whereHas('usuario', function ($q) {
+                $q->where('estado', true);
+            });
+    }
 
     public function scopeActivos($query)
     {
