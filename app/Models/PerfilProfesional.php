@@ -16,12 +16,19 @@ class PerfilProfesional extends Model
         'foto_url',
         'descripcion',
         'servicios_ofrecidos',
-        'experiencia_cronologica'
+        'experiencia_cronologica',
+        'activo',
     ];
 
     protected $casts = [
         'experiencia_cronologica' => 'array',
+        'activo' => 'boolean',
     ];
+
+    public function scopeActivos($query)
+    {
+        return $query->where('activo', true);
+    }
 
     public function usuario()
     {

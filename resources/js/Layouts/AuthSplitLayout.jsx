@@ -9,7 +9,7 @@ export default function AuthSplitLayout({
     description = 'Acompañamos a organizaciones y equipos a construir decisiones con visión y propósito.',
     footerTag = 'CONSULTORÍA ESTRATÉGICA  |  SEJ 2026',
     topRightText = 'ACCESO SEGURO',
-    topLeftText = 'BIENVENIDO/A',
+    topLeftText = 'PORTAL DE GESTIÓN',
 }) {
     return (
         <div className="min-h-screen w-full flex flex-col lg:flex-row font-sans bg-white">
@@ -78,17 +78,21 @@ export default function AuthSplitLayout({
                     </g>
                 </svg>
 
-                {/* Encabezado Superior Izquierdo: Diana / Radar de precisión */}
-                <div className="relative z-10 animate-fade-in-up-stagger">
-                    <Link href="/" className="inline-flex items-center group">
-                        <div className="relative w-7 h-7 rounded-full border border-[#C9A144]/60 flex items-center justify-center transition-transform group-hover:scale-110">
-                            <span className="w-2.5 h-2.5 rounded-full bg-[#C9A144] shadow-[0_0_8px_#C9A144]" />
-                        </div>
-                    </Link>
-                </div>
+                {/* Espaciador superior para mantener el centrado vertical con justify-between */}
+                <div className="relative z-10" />
 
-                {/* Contenido Central: Gran Titular y Párrafo */}
-                <div className="relative z-10 max-w-lg my-auto py-12">
+                {/* Contenido Central: Logo Oficial, Gran Titular y Párrafo */}
+                <div className="relative z-10 max-w-lg my-auto py-8">
+                    <div className="mb-6 animate-fade-in-up-stagger">
+                        <Link href="/" className="inline-block group">
+                            <img
+                                src="/images/logo-sej.png"
+                                alt="SEJ Consultora"
+                                className="w-28 h-28 rounded-full object-cover shadow-xl transition-transform duration-300 group-hover:scale-105"
+                            />
+                        </Link>
+                    </div>
+
                     <div className="inline-block mb-6 animate-fade-in-up-stagger">
                         <span className="text-xs font-bold tracking-[0.3em] uppercase text-[#C9A144]">
                             {badge}
@@ -120,7 +124,7 @@ export default function AuthSplitLayout({
             <div className="w-full lg:w-1/2 min-h-screen flex flex-col justify-between p-6 sm:p-10 lg:p-12 xl:p-16 bg-white">
                 {/* Barra Superior */}
                 <div className="w-full max-w-md mx-auto flex items-center justify-between pb-4 border-b border-gray-100 animate-fade-in-up-stagger">
-                    <span className="text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase text-gray-400">
+                    <span className="text-xs font-semibold tracking-widest text-slate-400 uppercase">
                         {topLeftText}
                     </span>
                     <span className="text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase text-[#C9A144]">

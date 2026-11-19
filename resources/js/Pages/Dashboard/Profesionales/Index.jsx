@@ -8,13 +8,16 @@ import {
     ArrowUp,
     Briefcase,
     Camera,
+    CheckCircle2,
     Clock,
+    Eye,
     FileText,
     History,
     Info,
     ListChecks,
     Lock,
     Mail,
+    MapPin,
     Phone,
     Plus,
     RotateCcw,
@@ -24,6 +27,7 @@ import {
     Trash2,
     Upload,
     User,
+    X,
 } from 'lucide-react';
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
@@ -94,6 +98,7 @@ export default function Index({ perfil = null, profesional = null }) {
         descripcion: perfilActual?.descripcion ?? '',
         servicios_ofrecidos: perfilActual?.servicios_ofrecidos ?? '',
         experiencia_cronologica: normalizarExperiencia(perfilActual?.experiencia_cronologica),
+        activo: perfilActual?.activo !== undefined ? Boolean(perfilActual.activo) : true,
     });
 
     const { data, setData, post, processing, errors, clearErrors } = useForm(
@@ -102,6 +107,37 @@ export default function Index({ perfil = null, profesional = null }) {
 
     const [fotoPreview, setFotoPreview] = useState(resolverUrlFoto(perfil?.foto_url));
     const [errorFotoLocal, setErrorFotoLocal] = useState('');
+    const [mostrarVistaPrevia, setMostrarVistaPrevia] = useState(false);
+
+    useEffect(() => {
+        if (!mostrarVistaPrevia) return;
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                setMostrarVistaPrevia(false);
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [mostrarVistaPrevia]);
+
+    const obtenerListaServicios = () => {
+        if (!data.servicios_ofrecidos || !data.servicios_ofrecidos.trim()) return [];
+        return data.servicios_ofrecidos
+            .split('\n')
+            .map((linea) => linea.replace(/^[•\-*]\s*/, '').trim())
+            .filter(Boolean);
+    };
+
+    const obtenerExperienciasValidas = () => {
+        if (!Array.isArray(data.experiencia_cronologica)) return [];
+        return data.experiencia_cronologica.filter(
+            (item) =>
+                (item.periodo && item.periodo.trim()) ||
+                (item.cargo && item.cargo.trim()) ||
+                (item.institucion && item.institucion.trim()) ||
+                (item.detalle && item.detalle.trim())
+        );
+    };
 
     useEffect(() => {
         setData((prev) => ({
@@ -313,22 +349,89 @@ export default function Index({ perfil = null, profesional = null }) {
 
             <form onSubmit={handleSubmit} className="max-w-5xl mx-auto space-y-6 pb-10">
                 {/* =========================================================
-                    ENCABEZADO PRINCIPAL
+                    ENCABEZADO PRINCIPAL + TOGGLE DE VISIBILIDAD PÚBLICA
                 ========================================================= */}
                 <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 sm:p-8 relative overflow-hidden">
                     <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-slate-900 via-blue-700 to-blue-500" />
 
-                    <div className="space-y-1.5">
-                        <div className="flex items-center gap-2 text-blue-700 font-extrabold text-xs uppercase tracking-widest">
-                            <ShieldCheck className="w-4 h-4" />
-                            <span>Módulo de Profesionales — Autogestión Institucional</span>
+                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                        <div className="space-y-1.5">
+                            <div className="flex items-center gap-2 text-blue-700 font-extrabold text-xs uppercase tracking-widest">
+                                <ShieldCheck className="w-4 h-4" />
+                                <span>Módulo de Profesionales — Autogestión Institucional</span>
+                            </div>
+                            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                                Mi Perfil Profesional
+                            </h1>
+                            <p className="text-sm text-slate-500 max-w-2xl leading-relaxed">
+                                Gestione y edite su ficha institucional, datos de contacto y trayectoria curricular para el directorio oficial de SEJ Consultora.
+                            </p>
                         </div>
-                        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                            Mi Perfil Profesional
-                        </h1>
-                        <p className="text-sm text-slate-500 max-w-2xl leading-relaxed">
-                            Gestione y edite su ficha institucional, datos de contacto y trayectoria curricular para el directorio oficial de SEJ Consultora.
-                        </p>
+
+                        {/* Bloque Toggle Switch de Visibilidad Pública */}
+                        <div
+                            onClick={() => setData('activo', !data.activo)}
+                            role="switch"
+                            aria-checked={Boolean(data.activo)}
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    setData('activo', !data.activo);
+                                }
+                            }}
+                            className={`flex items-center justify-between gap-4 p-4 rounded-2xl border transition-all duration-300 cursor-pointer select-none shrink-0 sm:min-w-[330px] ${
+                                data.activo
+                                    ? 'bg-emerald-50/60 border-emerald-200/90 hover:border-emerald-300'
+                                    : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+                            }`}
+                        >
+                            <div className="space-y-0.5">
+                                <div className="flex items-center gap-2">
+                                    <span
+                                        className={`w-2 h-2 rounded-full transition-colors duration-300 ${
+                                            data.activo
+                                                ? 'bg-emerald-500 shadow-[0_0_6px_#10b981]'
+                                                : 'bg-slate-400'
+                                        }`}
+                                    />
+                                    <span
+                                        className={`text-xs sm:text-sm font-bold tracking-tight ${
+                                            data.activo ? 'text-emerald-950' : 'text-slate-700'
+                                        }`}
+                                    >
+                                        {data.activo
+                                            ? 'Perfil Público: Visible en la web'
+                                            : 'Perfil Oculto: Modo borrador'}
+                                    </span>
+                                </div>
+                                <p
+                                    className={`text-[11px] leading-snug pl-4 ${
+                                        data.activo ? 'text-emerald-700' : 'text-slate-500'
+                                    }`}
+                                >
+                                    {data.activo
+                                        ? 'Los clientes pueden ver tu ficha en el directorio'
+                                        : 'Tus cambios se guardan pero no se muestran en la web pública'}
+                                </p>
+                            </div>
+
+                            {/* Interruptor Táctil (Toggle Switch) */}
+                            <button
+                                type="button"
+                                tabIndex={-1}
+                                aria-label="Alternar visibilidad pública del perfil"
+                                className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-300 ease-in-out focus:outline-none ${
+                                    data.activo ? 'bg-emerald-600' : 'bg-slate-300'
+                                }`}
+                            >
+                                <span
+                                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition-transform duration-300 ease-in-out ${
+                                        data.activo ? 'translate-x-6' : 'translate-x-1'
+                                    }`}
+                                />
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -794,7 +897,7 @@ export default function Index({ perfil = null, profesional = null }) {
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+                    <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-end">
                         <button
                             type="button"
                             onClick={handleCancelar}
@@ -803,6 +906,15 @@ export default function Index({ perfil = null, profesional = null }) {
                         >
                             <RotateCcw className="w-4 h-4 text-slate-500" />
                             <span>Cancelar</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => setMostrarVistaPrevia(true)}
+                            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-amber-500/60 bg-amber-50/50 text-xs sm:text-sm font-medium text-slate-900 hover:bg-amber-100/70 transition-all cursor-pointer"
+                        >
+                            <Eye className="w-4 h-4 text-amber-600" />
+                            <span>Vista Previa</span>
                         </button>
 
                         <button
@@ -816,6 +928,247 @@ export default function Index({ perfil = null, profesional = null }) {
                     </div>
                 </div>
             </form>
+
+            {/* =========================================================
+                MODAL DE VISTA PREVIA PÚBLICA EN TIEMPO REAL
+            ========================================================= */}
+            <div
+                onClick={(e) => {
+                    if (e.target === e.currentTarget) setMostrarVistaPrevia(false);
+                }}
+                className={`fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 transition-all duration-300 ease-in-out ${
+                    mostrarVistaPrevia
+                        ? 'opacity-100 pointer-events-auto visible'
+                        : 'opacity-0 pointer-events-none invisible'
+                }`}
+                aria-hidden={!mostrarVistaPrevia}
+            >
+                <div
+                    className={`bg-white w-full max-w-4xl rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden my-auto transition-all duration-300 ease-out ${
+                        mostrarVistaPrevia
+                            ? 'opacity-100 translate-y-0 scale-100'
+                            : 'opacity-0 translate-y-4 scale-95'
+                    }`}
+                >
+                    {/* Encabezado Superior en Azul Marino Institucional */}
+                    <div className="bg-[#0B192C] px-6 py-4 flex items-center justify-between border-b border-amber-500/25">
+                        <div className="flex items-center gap-2.5">
+                            <span className="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]" />
+                            <span className="text-xs font-bold tracking-[0.18em] uppercase text-amber-400">
+                                VISTA PREVIA DEL PERFIL PÚBLICO
+                            </span>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setMostrarVistaPrevia(false)}
+                            className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                            aria-label="Cerrar vista previa"
+                        >
+                            <X className="w-4 h-4" />
+                        </button>
+                    </div>
+
+                    {/* Contenido del Modal con scroll interno si es necesario */}
+                    <div className="p-6 sm:p-8 max-h-[82vh] overflow-y-auto space-y-6 bg-slate-50/50">
+                        {/* Cabecera del Profesional */}
+                        <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6">
+                            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
+                                {fotoPreview ? (
+                                    <img
+                                        src={fotoPreview}
+                                        alt={`${data.name} ${data.apellido}`}
+                                        className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-2 border-[#0B192C]/30 ring-4 ring-[#0B192C]/10 shadow-md shrink-0"
+                                    />
+                                ) : (
+                                    <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#0B192C] text-white flex flex-col items-center justify-center border-2 border-[#0B192C]/30 ring-4 ring-[#0B192C]/10 shadow-md shrink-0">
+                                        <span className="text-2xl font-extrabold tracking-wider">
+                                            {obtenerIniciales()}
+                                        </span>
+                                        <span className="text-[10px] uppercase tracking-widest text-slate-300 mt-0.5">
+                                            Sin foto
+                                        </span>
+                                    </div>
+                                )}
+
+                                <div className="space-y-2 pt-1">
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#0B192C]/5 text-[#0B192C] border border-[#0B192C]/20">
+                                        <ShieldCheck className="w-3.5 h-3.5 text-[#0B192C]" />
+                                        PROFESIONAL SEJ CONSULTORA
+                                    </span>
+
+                                    <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+                                        {`${(data.name || '').trim()} ${(data.apellido || '').trim()}`.trim() || (
+                                            <span className="text-slate-400 font-normal italic text-lg">
+                                                Sin información cargada aún
+                                            </span>
+                                        )}
+                                    </h3>
+
+                                    <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs text-slate-600 font-medium">
+                                        <span className="inline-flex items-center gap-1 text-slate-600">
+                                            <Briefcase className="w-3.5 h-3.5 text-[#0B192C]" />
+                                            {datosUsuario?.area || 'Consultoría Jurídica y Económica'}
+                                        </span>
+                                        <span className="text-slate-300">&bull;</span>
+                                        <span className="inline-flex items-center gap-1 text-slate-600">
+                                            <MapPin className="w-3.5 h-3.5 text-[#0B192C]" />
+                                            {datosUsuario?.sede || 'Sede Institucional SEJ'}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="shrink-0">
+                                <button
+                                    type="button"
+                                    onClick={() => toastInfo('Botón de demostración en modo Vista Previa.', 'Vista Previa')}
+                                    className="px-5 py-2.5 rounded-xl bg-[#0B192C] hover:bg-slate-800 text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer whitespace-nowrap"
+                                >
+                                    Contactar Profesional
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Tarjetas de Contacto Directo */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs flex items-center gap-3.5">
+                                <div className="w-10 h-10 rounded-xl bg-[#0B192C]/5 border border-[#0B192C]/15 text-[#0B192C] flex items-center justify-center shrink-0">
+                                    <Phone className="w-4 h-4" />
+                                </div>
+                                <div className="min-w-0">
+                                    <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                        Teléfono Directo
+                                    </span>
+                                    {data.telefono && data.telefono.trim() ? (
+                                        <span className="text-sm font-bold text-slate-800 truncate block">
+                                            {data.telefono}
+                                        </span>
+                                    ) : (
+                                        <span className="text-xs text-slate-400 italic">
+                                            Sin información cargada aún
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs flex items-center gap-3.5">
+                                <div className="w-10 h-10 rounded-xl bg-[#0B192C]/5 border border-[#0B192C]/15 text-[#0B192C] flex items-center justify-center shrink-0">
+                                    <Mail className="w-4 h-4" />
+                                </div>
+                                <div className="min-w-0">
+                                    <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                        Correo Corporativo
+                                    </span>
+                                    {data.email && data.email.trim() ? (
+                                        <span className="text-sm font-bold text-slate-800 truncate block">
+                                            {data.email}
+                                        </span>
+                                    ) : (
+                                        <span className="text-xs text-slate-400 italic">
+                                            Sin información cargada aún
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Cuerpo en 2 Columnas (lg:grid-cols-3) */}
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                            {/* Columna Izquierda (2/3): Sobre mí + Experiencia Profesional */}
+                            <div className="lg:col-span-2 space-y-6">
+                                {/* Sobre mí */}
+                                <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-2xs space-y-3">
+                                    <h4 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                                        <FileText className="w-4 h-4 text-[#0B192C]" />
+                                        <span>Sobre mí</span>
+                                    </h4>
+                                    {data.descripcion && data.descripcion.trim() ? (
+                                        <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+                                            {data.descripcion}
+                                        </p>
+                                    ) : (
+                                        <p className="text-xs text-slate-400 italic">
+                                            Sin información cargada aún
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/* Experiencia Profesional */}
+                                <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-2xs space-y-4">
+                                    <h4 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                                        <Briefcase className="w-4 h-4 text-[#0B192C]" />
+                                        <span>Experiencia Profesional</span>
+                                    </h4>
+
+                                    {obtenerExperienciasValidas().length > 0 ? (
+                                        <div className="space-y-4">
+                                            {obtenerExperienciasValidas().map((exp, idx) => (
+                                                <div
+                                                    key={idx}
+                                                    className="relative pl-4 border-l-2 border-[#0B192C] space-y-1"
+                                                >
+                                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                                        <h5 className="text-sm font-bold text-slate-900">
+                                                            {exp.cargo?.trim() || 'Cargo no especificado'}
+                                                        </h5>
+                                                        {exp.periodo?.trim() && (
+                                                            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#0B192C]/5 text-[#0B192C] border border-[#0B192C]/20">
+                                                                {exp.periodo}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    {exp.institucion?.trim() && (
+                                                        <p className="text-xs font-semibold text-slate-500">
+                                                            {exp.institucion}
+                                                        </p>
+                                                    )}
+                                                    {exp.detalle?.trim() && (
+                                                        <p className="text-xs text-slate-600 leading-relaxed pt-0.5">
+                                                            {exp.detalle}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <p className="text-xs text-slate-400 italic">
+                                            Sin información cargada aún
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Columna Derecha (1/3): Servicios que ofrece */}
+                            <div className="lg:col-span-1">
+                                <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-2xs space-y-4">
+                                    <h4 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                                        <ListChecks className="w-4 h-4 text-amber-600" />
+                                        <span>Servicios que ofrece</span>
+                                    </h4>
+
+                                    {obtenerListaServicios().length > 0 ? (
+                                        <ul className="space-y-2.5">
+                                            {obtenerListaServicios().map((servicio, idx) => (
+                                                <li
+                                                    key={idx}
+                                                    className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-snug"
+                                                >
+                                                    <CheckCircle2 className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                                                    <span>{servicio}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    ) : (
+                                        <p className="text-xs text-slate-400 italic">
+                                            Sin información cargada aún
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </>
     );
 }

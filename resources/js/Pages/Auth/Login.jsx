@@ -27,14 +27,11 @@ export default function Login({ status, canResetPassword }) {
 
             {/* Encabezado del Formulario */}
             <div className="mb-8 animate-fade-in-up-stagger">
-                <div className="lg:hidden inline-flex items-center gap-2 mb-4">
-                    <div className="w-6 h-6 rounded-full border border-[#C9A144]/60 flex items-center justify-center">
-                        <span className="w-2 h-2 rounded-full bg-[#C9A144] shadow-[0_0_6px_#C9A144]" />
-                    </div>
-                    <span className="text-xs font-bold tracking-[0.2em] uppercase text-[#C9A144]">
-                        SEJ Consultora
-                    </span>
-                </div>
+                <img
+                    src="/images/logo-sej.png"
+                    alt="SEJ Consultora"
+                    className="w-16 h-16 rounded-full object-cover shadow-md mb-4 lg:hidden"
+                />
                 <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0A2342] tracking-tight leading-tight">
                     Ingresá a SEJ<br />
                     Consultora
