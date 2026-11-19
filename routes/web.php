@@ -10,18 +10,76 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\Dashboard\Sedes\SedesController;
 use App\Http\Controllers\Dashboard\Areas\AreaController;
+use App\Models\PerfilProfesional;
 use App\Models\Sede;
 use App\Http\Controllers\Dashboard\Profesionales\PerfilProfesionalController;
 use App\Http\Controllers\Dashboard\Profesionales\ProfesionalesController;
 
+$obtenerProfesionalesPublicosActivos = function (): array {
+    try {
+        PerfilProfesionalController::asegurarColumnaActivo();
+
+        return PerfilProfesional::with(['usuario.area', 'usuario.sede'])
+            ->where('activo', true)
+            ->whereHas('usuario', function ($query) {
+                $query->where('estado', true);
+            })
+            ->get()
+            ->map(function (PerfilProfesional $perfil) {
+                $usuario = $perfil->usuario;
+                $fotoUrl = $perfil->foto_url;
+
+                if ($fotoUrl && !str_starts_with($fotoUrl, 'http://') && !str_starts_with($fotoUrl, 'https://') && !str_starts_with($fotoUrl, '/')) {
+                    $fotoUrl = '/storage/' . $fotoUrl;
+                }
+
+                $areaNombre = $usuario?->area?->nombre ?: 'Asesoría Legal';
+                $serviciosTags = collect(explode("\n", (string) $perfil->servicios_ofrecidos))
+                    ->map(fn ($linea) => trim(preg_replace('/^[•\-*]\s*/u', '', $linea)))
+                    ->filter()
+                    ->take(3)
+                    ->values()
+                    ->all();
+
+                return [
+                    'id'                      => 'perfil-' . $perfil->id,
+                    'user_id'                 => $perfil->user_id,
+                    'name'                    => trim(($usuario?->name ?? '') . ' ' . ($usuario?->apellido ?? '')),
+                    'role'                    => $usuario?->area?->nombre ? 'Profesional Senior • ' . $usuario->area->nombre : 'Profesional SEJ Consultora',
+                    'area'                    => $areaNombre,
+                    'category'                => $areaNombre,
+                    'sede'                    => $usuario?->sede?->nombre ?: 'Sede Institucional SEJ',
+                    'image'                   => $fotoUrl ?: '/images/logo-sej.png',
+                    'shortBio'                => $perfil->descripcion ?: 'Profesional del cuerpo institucional de SEJ Consultora.',
+                    'sobreTexto'              => $perfil->descripcion ?: 'Profesional del cuerpo institucional de SEJ Consultora.',
+                    'tags'                    => !empty($serviciosTags) ? $serviciosTags : [$areaNombre],
+                    'experience'              => 'Verificado',
+                    'rating'                  => '5.0',
+                    'destacado'               => true,
+                    'activo'                  => (bool) $perfil->activo,
+                    'telefono'                => $usuario?->telefono,
+                    'email'                   => $usuario?->email,
+                    'matricula'               => $usuario?->matricula,
+                    'servicios_ofrecidos'     => $perfil->servicios_ofrecidos,
+                    'experiencia_cronologica' => $perfil->experiencia_cronologica,
+                ];
+            })
+            ->values()
+            ->all();
+    } catch (\Throwable $e) {
+        return [];
+    }
+};
+
 // --- RUTAS PÚBLICAS (LANDING PAGE) ---
-Route::get('/', function () {
+Route::get('/', function () use ($obtenerProfesionalesPublicosActivos) {
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
         'laravelVersion' => Application::VERSION,
         'phpVersion' => PHP_VERSION,
         'sedes' => Sede::where('estado', true)->get(),
+        'profesionalesPublicos' => $obtenerProfesionalesPublicosActivos(),
     ]);
 });
 
@@ -32,14 +90,18 @@ Route::get('/contact', function () {
     $sedes = Sede::where('estado', true)->get();
     return Inertia::render('Contact', ['sedes' => $sedes]);
 })->name('contact');
-Route::get('/services', function () {
-    return Inertia::render('Services');
+Route::get('/services', function () use ($obtenerProfesionalesPublicosActivos) {
+    return Inertia::render('Services', [
+        'profesionalesPublicos' => $obtenerProfesionalesPublicosActivos(),
+    ]);
 })->name('services');
 Route::get('/nosotros', function () {
     return Inertia::render('About');
 });
-Route::get('/servicios', function () {
-    return Inertia::render('Services');
+Route::get('/servicios', function () use ($obtenerProfesionalesPublicosActivos) {
+    return Inertia::render('Services', [
+        'profesionalesPublicos' => $obtenerProfesionalesPublicosActivos(),
+    ]);
 });
 
 Route::get('/contacto', function () {

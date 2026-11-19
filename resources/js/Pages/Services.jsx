@@ -1,26 +1,31 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import ScrollReveal from '@/Components/ScrollReveal';
 import { 
     profesionalesDirectorio, 
     areasDeServicio 
 } from '@/data/consultoraData';
 import ModalDetalleProfesional from '@/Components/ModalDetalleProfesional';
 
-export default function Services({ auth }) {
+export default function Services({ auth, profesionalesPublicos = [] }) {
     // Parámetros de URL para filtros iniciales si existen
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('');
     const [tabFilter, setTabFilter] = useState('todos'); // 'todos' | 'destacados'
     const [selectedProfesional, setSelectedProfesional] = useState(null); // Para modal de Detalle (Pág. 3 PDF)
+    const [heroLoaded, setHeroLoaded] = useState(false);
 
-    // Sincronizar búsqueda inicial si viene de la URL
+    // Sincronizar búsqueda inicial si viene de la URL y activar animación de entrada
     useEffect(() => {
         const params = new URLSearchParams(window.location.search);
         const search = params.get('search');
         const area = params.get('area');
         if (search) setSearchTerm(search);
         if (area) setSearchTerm(area);
+
+        const frame = requestAnimationFrame(() => setHeroLoaded(true));
+        return () => cancelAnimationFrame(frame);
     }, []);
 
     // Categorías disponibles
@@ -31,45 +36,78 @@ export default function Services({ auth }) {
         'Auditoría y Riesgos'
     ];
 
+    // Directorio unificado filtrando únicamente perfiles públicos activos (activo !== false)
+    const directorioActivos = useMemo(() => {
+        const desdeBd = Array.isArray(profesionalesPublicos)
+            ? profesionalesPublicos.filter((p) => p && p.activo !== false)
+            : [];
+        const estaticos = profesionalesDirectorio.filter((p) => p && p.activo !== false);
+        return [...desdeBd, ...estaticos];
+    }, [profesionalesPublicos]);
+
     // Filtrado de profesionales
     const filteredProfesionales = useMemo(() => {
-        return profesionalesDirectorio.filter((esp) => {
+        return directorioActivos.filter((esp) => {
             const matchesSearch = 
-                esp.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                esp.role.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                esp.area.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                esp.shortBio.toLowerCase().includes(searchTerm.toLowerCase());
+                (esp.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                (esp.role || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                (esp.area || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                (esp.shortBio || '').toLowerCase().includes(searchTerm.toLowerCase());
 
             const matchesCategory = selectedCategory ? esp.category === selectedCategory : true;
             const matchesTab = tabFilter === 'destacados' ? esp.destacado : true;
 
             return matchesSearch && matchesCategory && matchesTab;
         });
-    }, [searchTerm, selectedCategory, tabFilter]);
+    }, [directorioActivos, searchTerm, selectedCategory, tabFilter]);
 
     return (
         <PublicLayout auth={auth}>
             <Head title="Servicios y Profesionales - SEJ Consultora" />
 
             {/* Header del Directorio (Fiel a la Página 2 del PDF) */}
-            <section className="bg-sej-primary pt-20 pb-28 text-white relative overflow-hidden">
-                <div className="absolute inset-0 bg-grid-pattern-dark opacity-10 pointer-events-none"></div>
+            <section className="bg-sej-primary pt-12 pb-20 text-white relative overflow-hidden">
+                {/* Trama geométrica y resplandor radial dorado sutil */}
+                <div className="absolute inset-0 bg-grid-pattern-dark opacity-15 pointer-events-none"></div>
+                <div
+                    className="absolute -top-24 left-1/2 -translate-x-1/2 w-[640px] h-[320px] rounded-full pointer-events-none opacity-25 blur-3xl"
+                    style={{ background: 'radial-gradient(circle, rgba(201, 161, 68, 0.45) 0%, rgba(10, 35, 66, 0) 70%)' }}
+                ></div>
+
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-                    <span className="badge-gold bg-white/10 text-sej-accent border-sej-accent/30 mb-3">
-                        Directorio Profesional
-                    </span>
-                    <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mt-2 mb-4">
-                        Servicios y Profesionales
+                    <div
+                        className={`transition-all duration-700 ease-out delay-75 ${
+                            heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                        }`}
+                    >
+                        <span className="badge-gold bg-white/10 text-sej-accent border-sej-accent/30 mb-3">
+                            Directorio Profesional
+                        </span>
+                    </div>
+                    <h1
+                        className={`text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mt-2 mb-4 max-w-4xl mx-auto leading-tight transition-all duration-700 ease-out delay-150 ${
+                            heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                        }`}
+                    >
+                        Nuestros Especialistas en <span className="text-sej-accent">Seguridad Económica y Jurídica</span>
                     </h1>
-                    <p className="text-base sm:text-lg text-gray-300 max-w-2xl mx-auto leading-relaxed">
+                    <p
+                        className={`text-base sm:text-lg text-gray-300 max-w-2xl mx-auto leading-relaxed transition-all duration-700 ease-out delay-200 ${
+                            heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                        }`}
+                    >
                         Navegue por nuestra red de profesionales de élite. Ofrecemos soluciones integrales en seguridad económica y jurídica con los más altos estándares éticos.
                     </p>
                 </div>
             </section>
 
             {/* Buscador Interactivo Flotante Principal (Movido desde Inicio a Servicios y Especialistas) */}
-            <div className="-mt-14 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-30">
-                <div className="bg-white rounded-2xl shadow-card border border-gray-100 p-6 md:p-8">
+            <div
+                className={`-mt-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-30 transition-all duration-700 ease-out delay-300 ${
+                    heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                }`}
+            >
+                <div className="bg-white rounded-2xl shadow-card border border-gray-100 p-6 md:p-7">
                     <form onSubmit={(e) => { e.preventDefault(); }} className="flex flex-col sm:flex-row gap-4">
                         <div className="relative flex-grow">
                             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400">
@@ -82,7 +120,7 @@ export default function Services({ auth }) {
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 placeholder="Buscar profesionales por área o categoría..." 
-                                className="w-full pl-12 pr-10 py-3.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight text-sm text-gray-800 placeholder-gray-400 transition"
+                                className="w-full pl-12 pr-10 py-3.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-amber-400/50 focus:border-sej-primary text-sm text-gray-800 placeholder-gray-400 transition-all duration-200"
                             />
                             {searchTerm && (
                                 <button
@@ -101,62 +139,51 @@ export default function Services({ auth }) {
                                 const el = document.getElementById('directorio-profesionales') || document.getElementById('directorio-especialistas');
                                 if (el) el.scrollIntoView({ behavior: 'smooth' });
                             }}
-                            className="bg-sej-highlight hover:bg-blue-700 text-white font-semibold px-8 py-3.5 rounded-xl transition shadow-md whitespace-nowrap text-sm cursor-pointer"
+                            className="bg-sej-primary text-white border border-amber-400/30 hover:bg-slate-800 hover:border-amber-400 hover:text-amber-300 font-semibold px-8 py-3.5 rounded-xl hover:-translate-y-0.5 transition-all duration-200 shadow-md hover:shadow-lg whitespace-nowrap text-sm cursor-pointer active:scale-95"
                         >
                             Buscar Profesional
                         </button>
                     </form>
 
-                    {/* Categorías frecuentes */}
+                    {/* Categorías frecuentes en formato Pills interactivos */}
                     <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-gray-500">
-                        <span className="font-semibold text-gray-400">Categorías frecuentes:</span>
-                        <button 
-                            type="button"
-                            onClick={() => setSearchTerm('Derecho Mercantil')}
-                            className={`font-medium hover:text-sej-highlight transition cursor-pointer ${
-                                searchTerm === 'Derecho Mercantil' ? 'text-sej-highlight font-bold underline' : 'text-sej-primary underline'
-                            }`}
-                        >
-                            Derecho Mercantil
-                        </button>
-                        <span className="text-gray-300">&bull;</span>
-                        <button 
-                            type="button"
-                            onClick={() => setSearchTerm('Auditoría')}
-                            className={`font-medium hover:text-sej-highlight transition cursor-pointer ${
-                                searchTerm === 'Auditoría' ? 'text-sej-highlight font-bold underline' : 'text-sej-primary underline'
-                            }`}
-                        >
-                            Auditoría Fiscal
-                        </button>
-                        <span className="text-gray-300">&bull;</span>
-                        <button 
-                            type="button"
-                            onClick={() => setSearchTerm('Consultoría Estratégica')}
-                            className={`font-medium hover:text-sej-highlight transition cursor-pointer ${
-                                searchTerm === 'Consultoría Estratégica' ? 'text-sej-highlight font-bold underline' : 'text-sej-primary underline'
-                            }`}
-                        >
-                            Consultoría Estratégica
-                        </button>
-                        {searchTerm && (
-                            <>
-                                <span className="text-gray-300">&bull;</span>
-                                <button 
+                        <span className="font-semibold text-gray-400 mr-1">Categorías frecuentes:</span>
+                        {[
+                            { label: 'Derecho Mercantil', query: 'Derecho Mercantil' },
+                            { label: 'Auditoría Fiscal', query: 'Auditoría' },
+                            { label: 'Consultoría Estratégica', query: 'Consultoría Estratégica' },
+                        ].map((item) => {
+                            const active = searchTerm === item.query;
+                            return (
+                                <button
+                                    key={item.label}
                                     type="button"
-                                    onClick={() => setSearchTerm('')}
-                                    className="text-red-500 font-semibold hover:underline"
+                                    onClick={() => setSearchTerm(active ? '' : item.query)}
+                                    className={`px-3 py-1 rounded-full border font-medium transition-all duration-200 cursor-pointer active:scale-95 ${
+                                        active
+                                            ? 'bg-sej-primary text-amber-300 border-amber-400/60 shadow-sm font-semibold'
+                                            : 'bg-slate-50 text-sej-primary border-gray-200 hover:border-amber-400 hover:bg-amber-50/50'
+                                    }`}
                                 >
-                                    Restablecer búsqueda
+                                    {item.label}
                                 </button>
-                            </>
+                            );
+                        })}
+                        {searchTerm && (
+                            <button 
+                                type="button"
+                                onClick={() => setSearchTerm('')}
+                                className="px-3 py-1 rounded-full border border-red-200 bg-red-50/60 text-red-600 font-semibold hover:bg-red-100/70 transition-all duration-200 active:scale-95"
+                            >
+                                Restablecer búsqueda
+                            </button>
                         )}
                     </div>
                 </div>
             </div>
 
             {/* Layout Principal: Sidebar + Grid (Fiel a la Página 2 del PDF) */}
-            <section id="directorio-profesionales" className="py-16 bg-sej-surface relative z-20">
+            <section id="directorio-profesionales" className="py-12 bg-sej-surface relative z-20">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                         
@@ -164,7 +191,7 @@ export default function Services({ auth }) {
                         <div className="lg:col-span-4 space-y-6">
                             
                             {/* Card de Filtros */}
-                            <div className="bg-white rounded-2xl shadow-card p-6 border border-gray-100 space-y-4">
+                            <ScrollReveal className="bg-white rounded-2xl shadow-card p-6 border border-gray-100 space-y-4 transition-all duration-300 hover:shadow-lg hover:border-amber-400/30">
                                 <div className="flex justify-between items-center mb-1">
                                     <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">
                                         Categorías
@@ -172,33 +199,40 @@ export default function Services({ auth }) {
                                     {selectedCategory && (
                                         <button 
                                             onClick={() => setSelectedCategory('')}
-                                            className="text-xs text-sej-highlight hover:underline"
+                                            className="text-xs font-semibold text-sej-accent hover:text-sej-primary transition-colors duration-200"
                                         >
                                             Todas
                                         </button>
                                     )}
                                 </div>
 
-                                    <div className="space-y-2.5">
-                                        {categorias.map((cat, idx) => (
+                                <div className="space-y-2">
+                                    {categorias.map((cat, idx) => {
+                                        const isSelected = selectedCategory === cat;
+                                        return (
                                             <label 
                                                 key={idx} 
-                                                className="flex items-center gap-3 text-sm text-gray-700 cursor-pointer hover:text-sej-primary transition select-none"
+                                                className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm cursor-pointer transition-all duration-200 select-none ${
+                                                    isSelected
+                                                        ? 'bg-amber-50/70 text-sej-primary font-semibold border border-amber-400/40'
+                                                        : 'text-gray-700 hover:text-sej-primary hover:bg-gray-50 border border-transparent'
+                                                }`}
                                             >
                                                 <input 
                                                     type="checkbox"
-                                                    checked={selectedCategory === cat}
-                                                    onChange={() => setSelectedCategory(selectedCategory === cat ? '' : cat)}
-                                                    className="rounded border-gray-300 text-sej-primary focus:ring-sej-primary h-4 w-4"
+                                                    checked={isSelected}
+                                                    onChange={() => setSelectedCategory(isSelected ? '' : cat)}
+                                                    className="rounded border-gray-300 text-sej-primary focus:ring-sej-primary h-4 w-4 transition-all duration-200"
                                                 />
                                                 <span>{cat}</span>
                                             </label>
-                                        ))}
-                                    </div>
+                                        );
+                                    })}
                                 </div>
+                            </ScrollReveal>
 
                             {/* Card "Garantía SEJ" (Fiel al PDF) */}
-                            <div className="bg-sej-primary text-white rounded-2xl shadow-card p-6 relative overflow-hidden">
+                            <ScrollReveal delay={120} className="bg-sej-primary text-white rounded-2xl shadow-card p-6 relative overflow-hidden border border-amber-500/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
                                 <div className="flex items-center gap-2 mb-3">
                                     <div className="w-7 h-7 rounded-full bg-sej-accent/20 flex items-center justify-center">
                                         <svg className="w-4 h-4 text-sej-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -218,12 +252,12 @@ export default function Services({ auth }) {
                                 >
                                     Saber más &rarr;
                                 </Link>
-                            </div>
+                            </ScrollReveal>
 
                         </div>
 
                         {/* COLUMNA DERECHA: GRID DE PROFESIONALES */}
-                        <div className="lg:col-span-8 space-y-6">
+                        <ScrollReveal delay={100} className="lg:col-span-8 space-y-6">
                             
                             {/* Barra superior de pestañas y contador */}
                             <div className="bg-white rounded-2xl shadow-sm p-4 border border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4">
@@ -239,16 +273,16 @@ export default function Services({ auth }) {
                                 <div className="flex bg-gray-100 p-1 rounded-xl text-xs font-semibold">
                                     <button 
                                         onClick={() => setTabFilter('todos')}
-                                        className={`px-4 py-1.5 rounded-lg transition ${
-                                            tabFilter === 'todos' ? 'bg-white text-sej-primary shadow-sm' : 'text-gray-600 hover:text-sej-primary'
+                                        className={`px-4 py-1.5 rounded-lg transition-all duration-200 ${
+                                            tabFilter === 'todos' ? 'bg-sej-primary text-amber-300 shadow-sm' : 'text-gray-600 hover:text-sej-primary'
                                         }`}
                                     >
                                         Todos
                                     </button>
                                     <button 
                                         onClick={() => setTabFilter('destacados')}
-                                        className={`px-4 py-1.5 rounded-lg transition ${
-                                            tabFilter === 'destacados' ? 'bg-white text-sej-primary shadow-sm' : 'text-gray-600 hover:text-sej-primary'
+                                        className={`px-4 py-1.5 rounded-lg transition-all duration-200 ${
+                                            tabFilter === 'destacados' ? 'bg-sej-primary text-amber-300 shadow-sm' : 'text-gray-600 hover:text-sej-primary'
                                         }`}
                                     >
                                         Destacados
@@ -256,9 +290,9 @@ export default function Services({ auth }) {
                                 </div>
                             </div>
 
-                            {/* Grid de Tarjetas (Fiel al PDF) */}
+                            {/* Grid de Tarjetas (Fiel al PDF) con animación escalonada */}
                             {filteredProfesionales.length === 0 ? (
-                                <div className="bg-white rounded-2xl p-12 text-center border border-gray-100">
+                                <div className="bg-white rounded-2xl p-12 text-center border border-gray-100 animate-fadeIn">
                                     <p className="text-gray-500 text-sm">No se encontraron profesionales para los filtros seleccionados.</p>
                                     <button 
                                         onClick={() => { setSearchTerm(''); setSelectedCategory(''); setTabFilter('todos'); }}
@@ -268,19 +302,25 @@ export default function Services({ auth }) {
                                     </button>
                                 </div>
                             ) : (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                                    {filteredProfesionales.map((esp) => (
+                                <div
+                                    key={`${selectedCategory}-${tabFilter}-${searchTerm}`}
+                                    className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+                                >
+                                    {filteredProfesionales.map((esp, idx) => (
                                         <div 
-                                            key={esp.id} 
-                                            className="card-sej p-6 flex flex-col items-center text-center justify-between hover:-translate-y-1 transition-all duration-300"
+                                            key={esp.id}
+                                            style={{ animationDelay: `${idx * 75}ms`, animationFillMode: 'both' }}
+                                            className="card-sej p-6 flex flex-col items-center text-center justify-between group hover:-translate-y-1.5 hover:shadow-xl hover:border-amber-400/50 transition-all duration-300 ease-out animate-fadeIn"
                                         >
-                                            {/* Foto de Perfil */}
+                                            {/* Foto de Perfil con anillo dorado al hacer hover y zoom sutil */}
                                             <div className="relative mb-4">
-                                                <img 
-                                                    src={esp.image} 
-                                                    alt={esp.name} 
-                                                    className="w-24 h-24 rounded-full object-cover border-4 border-gray-50 shadow-md"
-                                                />
+                                                <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-amber-400/25 ring-4 ring-gray-50 group-hover:border-amber-400 group-hover:ring-amber-400/20 shadow-md transition-all duration-300">
+                                                    <img 
+                                                        src={esp.image} 
+                                                        alt={esp.name} 
+                                                        className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500 ease-out"
+                                                    />
+                                                </div>
                                                 {esp.destacado && (
                                                     <span 
                                                         className="absolute bottom-0 right-0 w-6 h-6 bg-sej-accent text-white rounded-full flex items-center justify-center text-xs shadow" 
@@ -378,14 +418,14 @@ export default function Services({ auth }) {
                                 </button>
                             </div>
 
-                        </div>
+                        </ScrollReveal>
                     </div>
                 </div>
             </section>
 
             {/* Bottom CTA: ¿No encuentra lo que busca? (Fiel a la Página 2 del PDF) */}
             <section className="py-20 bg-white border-t border-gray-100">
-                <div className="max-w-4xl mx-auto px-4 text-center space-y-5">
+                <ScrollReveal className="max-w-4xl mx-auto px-4 text-center space-y-5">
                     <h3 className="text-2xl sm:text-3xl font-extrabold text-sej-primary">
                         ¿No encuentra lo que busca?
                     </h3>
@@ -400,7 +440,7 @@ export default function Services({ auth }) {
                             Ver Organigrama y Equipo
                         </Link>
                     </div>
-                </div>
+                </ScrollReveal>
             </section>
 
             {/* ============================================================== */}

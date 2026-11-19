@@ -40,9 +40,12 @@ export default function MenuLateral({ user, userPermissions = [], open = false }
     return (
         <aside className="w-64 bg-slate-900 text-white h-screen max-h-screen flex flex-col shadow-2xl sticky top-0 shrink-0 self-start z-30">
             {/* Header del Sidebar */}
-            <div className="p-6 border-b border-slate-800 shrink-0">
-                <h2 className="text-xl font-bold tracking-tight text-blue-400">SEJ Consultora</h2>
-                <p className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-semibold">Panel Interno</p>
+            <div className="py-4 px-6 border-b border-slate-800 shrink-0 flex items-center justify-center">
+                <img
+                    src="/images/logo-sej.png"
+                    alt="SEJ Consultora"
+                    className="w-20 h-20 mx-auto rounded-full object-cover shadow-lg"
+                />
             </div>
 
             {/* Navegación basada en MAPA_DOMINIOS */}

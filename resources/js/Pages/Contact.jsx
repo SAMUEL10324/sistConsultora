@@ -1,12 +1,20 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import ScrollReveal from '@/Components/ScrollReveal';
 import { Building, MapPin, Phone, Mail } from 'lucide-react';
 import {
     areasDeServicio
 } from '@/data/consultoraData';
 
 export default function Contact({ auth, sedes = [] }) {
+    const [heroLoaded, setHeroLoaded] = useState(false);
+
+    useEffect(() => {
+        const frame = requestAnimationFrame(() => setHeroLoaded(true));
+        return () => cancelAnimationFrame(frame);
+    }, []);
+
     // Extraer provincias únicas de las sedes de la BD
     const provinciasUnicas = [...new Set(sedes.map(s => s.provincia).filter(Boolean))];
 
@@ -53,18 +61,30 @@ export default function Contact({ auth, sedes = [] }) {
             <div className="bg-sej-surface py-12 lg:py-16 min-h-screen">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-                    {/* Breadcrumb y Encabezado */}
+                    {/* Breadcrumb y Encabezado con Staggered Fade-Up */}
                     <div className="mb-12">
-                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">
+                        <div
+                            className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-400 mb-3 transition-all duration-700 ease-out delay-75 ${
+                                heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                            }`}
+                        >
                             <Link href="/" className="hover:text-sej-primary transition">Inicio</Link>
                             <span>&gt;</span>
                             <span className="text-sej-accent">Contacto</span>
                         </div>
-                        <h1 className="text-4xl sm:text-5xl font-extrabold text-sej-primary tracking-tight leading-tight">
+                        <h1
+                            className={`text-4xl sm:text-5xl font-extrabold text-sej-primary tracking-tight leading-tight transition-all duration-700 ease-out delay-100 ${
+                                heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                            }`}
+                        >
                             Estamos a su disposición. <br className="hidden sm:inline" />
                             <span className="text-sej-primary">Contáctenos hoy mismo.</span>
                         </h1>
-                        <p className="mt-3 text-base sm:text-lg text-gray-600 max-w-2xl leading-relaxed">
+                        <p
+                            className={`mt-3 text-base sm:text-lg text-gray-600 max-w-2xl leading-relaxed transition-all duration-700 ease-out delay-200 ${
+                                heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                            }`}
+                        >
                             Ya sea para una consulta jurídica compleja, una auditoría económica o asesoría estratégica empresarial, nuestro equipo está listo para proporcionarle la seguridad que necesita.
                         </p>
                     </div>
@@ -75,8 +95,8 @@ export default function Contact({ auth, sedes = [] }) {
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
 
                         {/* COLUMNA IZQUIERDA: Formulario de Admisión */}
-                        <div className="lg:col-span-7">
-                            <div className="card-sej p-8 md:p-10 border border-gray-100">
+                        <ScrollReveal className="lg:col-span-7">
+                            <div className="card-sej p-8 md:p-10 border border-gray-100 hover:shadow-xl hover:border-amber-400/30 transition-all duration-300">
                                 <h3 className="text-2xl font-bold text-sej-primary mb-2">
                                     Envíanos un mensaje
                                 </h3>
@@ -213,13 +233,13 @@ export default function Contact({ auth, sedes = [] }) {
                                     </form>
                                 )}
                             </div>
-                        </div>
+                        </ScrollReveal>
 
                         {/* COLUMNA DERECHA: Sedes Provinciales Interactivas */}
-                        <div className="lg:col-span-5 space-y-6">
+                        <ScrollReveal delay={150} className="lg:col-span-5 space-y-6">
 
                             {/* Selector de Sedes Provinciales */}
-                            <div className="bg-white rounded-2xl shadow-card p-6 border border-gray-100">
+                            <div className="bg-white rounded-2xl shadow-card p-6 border border-gray-100 transition-all duration-300 hover:shadow-xl hover:border-amber-400/30">
                                 <span className="badge-gold text-[10px] mb-2">
                                     Jurisdicciones en Argentina
                                 </span>
@@ -234,8 +254,8 @@ export default function Contact({ auth, sedes = [] }) {
                                             key={idx}
                                             type="button"
                                             onClick={() => setSelectedProvincia(provincia)}
-                                            className={`py-2 px-2.5 rounded-lg text-xs font-bold transition text-center cursor-pointer ${selectedProvincia === provincia
-                                                    ? 'bg-sej-primary text-white shadow-sm'
+                                            className={`py-2 px-2.5 rounded-lg text-xs font-bold transition-all duration-200 text-center cursor-pointer ${selectedProvincia === provincia
+                                                    ? 'bg-sej-primary text-white shadow-sm scale-[1.02]'
                                                     : 'text-gray-600 hover:text-sej-primary'
                                                 }`}
                                         >
@@ -244,8 +264,8 @@ export default function Contact({ auth, sedes = [] }) {
                                     ))}
                                 </div>
 
-                                {/* Fichas de las Sedes de la Provincia Seleccionada */}
-                                <div className="space-y-6">
+                                {/* Fichas de las Sedes de la Provincia Seleccionada con transición suave */}
+                                <div key={selectedProvincia} className="space-y-6 animate-fadeIn">
                                     {sedesFiltradas.map((sede) => (
                                         <div key={sede.id} className="space-y-4 pb-6 border-b border-gray-100 last:border-0 last:pb-0">
                                             {/* Nombre de la Sede */}
@@ -312,14 +332,14 @@ export default function Contact({ auth, sedes = [] }) {
                                 <div className="mt-6 pt-5 border-t border-gray-100">
                                     <Link
                                         href="/#mapa-sedes"
-                                        className="w-full py-2.5 px-4 rounded-xl border border-sej-primary/30 text-sej-primary hover:bg-sej-primary hover:text-white transition-all text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-sm group"
+                                        className="w-full py-2.5 px-4 rounded-xl border border-sej-primary/30 text-sej-primary hover:bg-sej-primary hover:text-white hover:-translate-y-0.5 transition-all duration-200 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-sm group"
                                     >
                                         <MapPin className="w-3.5 h-3.5 text-sej-highlight group-hover:text-white transition-colors" />
-                                        <span>Ver Sedes en el Mapa &rarr;</span>
+                                        <span className="group-hover:translate-x-0.5 transition-transform">Ver Sedes en el Mapa &rarr;</span>
                                     </Link>
                                 </div>
                             </div>
-                        </div>
+                        </ScrollReveal>
                     </div>
 
                 </div>

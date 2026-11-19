@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Dashboard\Profesionales;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -12,6 +14,22 @@ use Inertia\Response;
 
 class PerfilProfesionalController extends Controller
 {
+    /**
+     * Asegura que la columna booleana 'activo' exista en la tabla perfil_profesional.
+     */
+    public static function asegurarColumnaActivo(): void
+    {
+        try {
+            if (Schema::hasTable('perfil_profesional') && !Schema::hasColumn('perfil_profesional', 'activo')) {
+                Schema::table('perfil_profesional', function (Blueprint $table) {
+                    $table->boolean('activo')->default(true);
+                });
+            }
+        } catch (\Throwable $e) {
+            // Ignorar silenciosamente si no hay permisos DDL en tiempo de ejecución
+        }
+    }
+
     /**
      * Consulta el perfil profesional propio del especialista autenticado.
      */
@@ -23,6 +41,9 @@ class PerfilProfesionalController extends Controller
             abort(403, 'Acceso denegado. No tienes permisos para ver tu perfil profesional.');
         }
 
+        self::asegurarColumnaActivo();
+
+        $user->loadMissing(['area', 'sede']);
         $perfil = $user->perfilProfesional;
 
         return Inertia::render('Dashboard/Profesionales/Index', [
@@ -34,6 +55,8 @@ class PerfilProfesionalController extends Controller
                 'email'      => $user->email ?? '',
                 'telefono'   => $user->telefono ?? '',
                 'matricula'  => $user->matricula,
+                'area'       => $user->area?->nombre ?? null,
+                'sede'       => $user->sede?->nombre ?? null,
                 'updated_at' => $user->updated_at ? $user->updated_at->toIso8601String() : null,
             ],
         ]);
@@ -49,6 +72,8 @@ class PerfilProfesionalController extends Controller
         if (!$user || !$user->tienePermiso('profesionales.perfil', 'editar')) {
             abort(403, 'Acceso denegado. No tienes permisos para editar tu perfil profesional.');
         }
+
+        self::asegurarColumnaActivo();
 
         $perfilActual = $user->perfilProfesional;
         $requiereFoto = empty($perfilActual?->foto_url) || $request->boolean('eliminar_foto');
@@ -68,6 +93,7 @@ class PerfilProfesionalController extends Controller
             'descripcion'             => ['nullable', 'string', 'max:5000'],
             'servicios_ofrecidos'     => ['nullable', 'string'],
             'experiencia_cronologica' => ['nullable', 'array'],
+            'activo'                  => ['nullable', 'boolean'],
         ], [
             'name.required'                   => 'El nombre es obligatorio.',
             'apellido.required'               => 'El apellido es obligatorio.',
@@ -90,7 +116,9 @@ class PerfilProfesionalController extends Controller
             $user->update($datosUsuario);
         }
 
-        $datos = [];
+        $datos = [
+            'activo' => $request->has('activo') ? $request->boolean('activo') : ($perfilActual?->activo ?? true),
+        ];
 
         foreach (['descripcion', 'servicios_ofrecidos', 'experiencia_cronologica'] as $campo) {
             if (array_key_exists($campo, $validados)) {
