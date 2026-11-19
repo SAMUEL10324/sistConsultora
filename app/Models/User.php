@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
+use App\Notifications\RestablecerClaveNotification;
 
 class User extends Authenticatable
 {
@@ -129,5 +130,13 @@ class User extends Authenticatable
                         $q->where('codigo', $codigoPermiso);
                     });
             })->exists();
+    }
+
+    /**
+     * Envía la notificación corporativa de restablecimiento de contraseña.
+     */
+    public function sendPasswordResetNotification($token)
+    {
+        $this->notify(new RestablecerClaveNotification($token));
     }
 }

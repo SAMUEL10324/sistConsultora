@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import AuthSplitLayout from '@/Layouts/AuthSplitLayout';
 import InputError from '@/Components/InputError';
-import { ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 
 export default function Login({ status, canResetPassword }) {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -46,8 +46,14 @@ export default function Login({ status, canResetPassword }) {
 
             {/* Mensaje de Estado de Sesión (ej. recuperación de contraseña exitosa) */}
             {status && (
-                <div className="mb-6 rounded-lg bg-emerald-50 border border-emerald-200 p-4 text-sm font-medium text-emerald-700 animate-fade-in-up-stagger animation-delay-100">
-                    {status}
+                <div className="mb-6 rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-sm font-medium text-emerald-800 animate-fade-in-up-stagger animation-delay-100 flex items-start gap-3 shadow-sm">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-600 mt-0.5 shrink-0" />
+                    <div>
+                        <strong className="block font-semibold text-emerald-900 mb-0.5">Contraseña Actualizada</strong>
+                        <span className="text-emerald-700 text-sm font-normal">
+                            {status === 'passwords.reset' ? '¡Tu contraseña ha sido restablecida con éxito! Ya podés ingresar al sistema.' : status}
+                        </span>
+                    </div>
                 </div>
             )}
 
