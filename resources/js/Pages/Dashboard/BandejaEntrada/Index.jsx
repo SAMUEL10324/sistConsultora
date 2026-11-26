@@ -23,6 +23,8 @@ import TarjetasSolicitudes from './Components/TarjetasSolicitudes';
 import MetricasInferiores from './Components/MetricasInferiores';
 import ModalDetalleSolicitud from './Components/ModalDetalleSolicitud';
 import ModalDerivarProfesional from './Components/ModalDerivarProfesional';
+import SelectorPicker from '@/Components/SelectorPicker';
+import CalendarioPicker from '@/Components/CalendarioPicker';
 
 export default function Index({
     auth,
@@ -301,19 +303,21 @@ export default function Index({
                             <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">
                                 Estado Actual
                             </label>
-                            <select
+                            <SelectorPicker
+                                width="100%"
                                 value={filtroEstado}
-                                onChange={(e) => {
-                                    setFiltroEstado(e.target.value);
-                                    aplicarFiltros({ estado: e.target.value });
+                                onChange={(val) => {
+                                    setFiltroEstado(val);
+                                    aplicarFiltros({ estado: val });
                                 }}
-                                className="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-gray-200 rounded-xl text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all"
-                            >
-                                <option value="todos">Todos los Estados</option>
-                                <option value="nuevas">Nuevas</option>
-                                <option value="en_revision">En Revisión</option>
-                                <option value="convertidas">Convertidas</option>
-                            </select>
+                                options={[
+                                    { value: 'todos', label: 'Todos los Estados' },
+                                    { value: 'nuevas', label: 'Nuevas' },
+                                    { value: 'en_revision', label: 'En Revisión' },
+                                    { value: 'convertidas', label: 'Convertidas' },
+                                ]}
+                                triggerClassName="py-2 px-3 text-xs sm:text-sm bg-slate-50 border-gray-200 rounded-xl"
+                            />
                         </div>
 
                         {/* 3. Filtro desplegable por Área Técnica */}
@@ -321,19 +325,19 @@ export default function Index({
                             <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">
                                 Área Técnica
                             </label>
-                            <select
+                            <SelectorPicker
+                                width="100%"
                                 value={filtroArea}
-                                onChange={(e) => {
-                                    setFiltroArea(e.target.value);
-                                    aplicarFiltros({ area: e.target.value });
+                                onChange={(val) => {
+                                    setFiltroArea(val);
+                                    aplicarFiltros({ area: val });
                                 }}
-                                className="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-gray-200 rounded-xl text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all"
-                            >
-                                <option value="todas">Todas las Áreas</option>
-                                {areasDisponibles.map((area) => (
-                                    <option key={area} value={area}>{area}</option>
-                                ))}
-                            </select>
+                                options={[
+                                    { value: 'todas', label: 'Todas las Áreas' },
+                                    ...areasDisponibles.map((area) => ({ value: area, label: area })),
+                                ]}
+                                triggerClassName="py-2 px-3 text-xs sm:text-sm bg-slate-50 border-gray-200 rounded-xl"
+                            />
                         </div>
 
                         {/* 4. Rango de Fechas: Desde y Hasta */}
@@ -342,28 +346,32 @@ export default function Index({
                                 <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">
                                     Fecha Desde
                                 </label>
-                                <input
-                                    type="date"
+                                <CalendarioPicker
+                                    width="100%"
                                     value={fechaDesde}
-                                    onChange={(e) => {
-                                        setFechaDesde(e.target.value);
-                                        aplicarFiltros({ fecha_desde: e.target.value });
+                                    maxDate={fechaHasta || undefined}
+                                    placeholder="Desde..."
+                                    onChange={(val) => {
+                                        setFechaDesde(val);
+                                        aplicarFiltros({ fecha_desde: val });
                                     }}
-                                    className="w-full px-2.5 py-2 text-xs bg-slate-50 border border-gray-200 rounded-xl text-gray-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all"
+                                    inputClassName="py-2 px-2.5 text-xs bg-slate-50 border-gray-200 rounded-xl"
                                 />
                             </div>
                             <div>
                                 <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">
                                     Fecha Hasta
                                 </label>
-                                <input
-                                    type="date"
+                                <CalendarioPicker
+                                    width="100%"
                                     value={fechaHasta}
-                                    onChange={(e) => {
-                                        setFechaHasta(e.target.value);
-                                        aplicarFiltros({ fecha_hasta: e.target.value });
+                                    minDate={fechaDesde || undefined}
+                                    placeholder="Hasta..."
+                                    onChange={(val) => {
+                                        setFechaHasta(val);
+                                        aplicarFiltros({ fecha_hasta: val });
                                     }}
-                                    className="w-full px-2.5 py-2 text-xs bg-slate-50 border border-gray-200 rounded-xl text-gray-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all"
+                                    inputClassName="py-2 px-2.5 text-xs bg-slate-50 border-gray-200 rounded-xl"
                                 />
                             </div>
                         </div>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Search, MapPin, LayoutGrid, Filter, Download } from 'lucide-react';
 import { router } from '@inertiajs/react';
+import SelectorPicker from '@/Components/SelectorPicker';
 
 export default function BarraFiltros({ filters, sedes, areas }) {
     const [search, setSearch] = useState(filters?.search || '');
@@ -51,48 +52,47 @@ export default function BarraFiltros({ filters, sedes, areas }) {
             </div>
             
             <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto lg:ml-auto">
-                <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <MapPin className="h-4 w-4 text-gray-500" />
-                    </div>
-                    <select 
-                        value={sedeId}
-                        onChange={(e) => handleSelectChange('sede_id', e.target.value)}
-                        className="block w-full sm:w-44 pl-9 pr-8 py-2 border border-gray-200 rounded-lg bg-white text-sm focus:ring-blue-500 focus:border-blue-500 appearance-none text-gray-700 outline-none cursor-pointer hover:bg-gray-50 transition-colors"
-                    >
-                        <option value="">Todas las Sedes</option>
-                        {sedes && sedes.map(sede => (
-                            <option key={sede.id} value={sede.id}>{sede.nombre}</option>
-                        ))}
-                    </select>
-                </div>
+                <SelectorPicker 
+                    width="100%"
+                    className="sm:w-48"
+                    icon={<MapPin className="h-4 w-4 text-gray-500" />}
+                    value={sedeId}
+                    onChange={(val) => handleSelectChange('sede_id', val)}
+                    placeholder="Todas las Sedes"
+                    options={[
+                        { value: '', label: 'Todas las Sedes' },
+                        ...(sedes || []).map(sede => ({ value: sede.id, label: sede.nombre })),
+                    ]}
+                    triggerClassName="py-2 px-3 text-sm rounded-lg border-gray-200 bg-white"
+                />
                 
-                <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <LayoutGrid className="h-4 w-4 text-gray-500" />
-                    </div>
-                    <select 
-                        value={areaId}
-                        onChange={(e) => handleSelectChange('area_id', e.target.value)}
-                        className="block w-full sm:w-44 pl-9 pr-8 py-2 border border-gray-200 rounded-lg bg-white text-sm focus:ring-blue-500 focus:border-blue-500 appearance-none text-gray-700 outline-none cursor-pointer hover:bg-gray-50 transition-colors"
-                    >
-                        <option value="">Todas las Áreas</option>
-                        {areas && areas.map(area => (
-                            <option key={area.id} value={area.id}>{area.nombre}</option>
-                        ))}
-                    </select>
-                </div>
+                <SelectorPicker 
+                    width="100%"
+                    className="sm:w-48"
+                    icon={<LayoutGrid className="h-4 w-4 text-gray-500" />}
+                    value={areaId}
+                    onChange={(val) => handleSelectChange('area_id', val)}
+                    placeholder="Todas las Áreas"
+                    options={[
+                        { value: '', label: 'Todas las Áreas' },
+                        ...(areas || []).map(area => ({ value: area.id, label: area.nombre })),
+                    ]}
+                    triggerClassName="py-2 px-3 text-sm rounded-lg border-gray-200 bg-white"
+                />
 
-                <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <Filter className="h-4 w-4 text-gray-500" />
-                    </div>
-                    <select className="block w-full sm:w-36 pl-9 pr-8 py-2 border border-gray-200 rounded-lg bg-white text-sm focus:ring-blue-500 focus:border-blue-500 appearance-none text-gray-700 outline-none cursor-pointer hover:bg-gray-50 transition-colors">
-                        <option value="">Todos</option>
-                        <option value="activo">Activo</option>
-                        <option value="inactivo">Inactivo</option>
-                    </select>
-                </div>
+                <SelectorPicker 
+                    width="100%"
+                    className="sm:w-36"
+                    icon={<Filter className="h-4 w-4 text-gray-500" />}
+                    value=""
+                    placeholder="Todos"
+                    options={[
+                        { value: '', label: 'Todos' },
+                        { value: 'activo', label: 'Activo' },
+                        { value: 'inactivo', label: 'Inactivo' },
+                    ]}
+                    triggerClassName="py-2 px-3 text-sm rounded-lg border-gray-200 bg-white"
+                />
             </div>
         </div>
     );

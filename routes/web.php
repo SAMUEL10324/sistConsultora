@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\Dashboard\Sedes\SedesController;
 use App\Http\Controllers\Dashboard\Areas\AreaController;
+use App\Models\Area;
 use App\Models\PerfilProfesional;
 use App\Models\Sede;
 use App\Http\Controllers\Dashboard\Profesionales\PerfilProfesionalController;
@@ -88,7 +89,8 @@ Route::get('/about', function () {
 })->name('about');
 Route::get('/contact', function () {
     $sedes = Sede::where('estado', true)->get();
-    return Inertia::render('Contact', ['sedes' => $sedes]);
+    $areas = Area::where('estado', true)->orderBy('nombre')->get();
+    return Inertia::render('Contact', ['sedes' => $sedes, 'areas' => $areas]);
 })->name('contact');
 Route::get('/services', function () use ($obtenerProfesionalesPublicosActivos) {
     return Inertia::render('Services', [
@@ -106,7 +108,8 @@ Route::get('/servicios', function () use ($obtenerProfesionalesPublicosActivos) 
 
 Route::get('/contacto', function () {
     $sedes = Sede::where('estado', true)->get();
-    return Inertia::render('Contact', ['sedes' => $sedes]);
+    $areas = Area::where('estado', true)->orderBy('nombre')->get();
+    return Inertia::render('Contact', ['sedes' => $sedes, 'areas' => $areas]);
 });
 Route::post('/contacto', [SolicitudController::class, 'crearPublica'])->name('contacto.enviar');
 

@@ -2,18 +2,26 @@ import { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import ScrollReveal from '@/Components/ScrollReveal';
+import SelectorPicker from '@/Components/SelectorPicker';
 import { Building, MapPin, Phone, Mail } from 'lucide-react';
-import {
-    areasDeServicio
-} from '@/data/consultoraData';
 
-export default function Contact({ auth, sedes = [] }) {
+export default function Contact({ auth, sedes = [], areas = [] }) {
     const [heroLoaded, setHeroLoaded] = useState(false);
 
     useEffect(() => {
         const frame = requestAnimationFrame(() => setHeroLoaded(true));
         return () => cancelAnimationFrame(frame);
     }, []);
+
+    // Catálogo de áreas técnicas (desde BD o predeterminadas)
+    const areasPredeterminadas = [
+        'Contable y Tributaria',
+        'Jurídica y Legal',
+        'Gestoría y Habilitaciones',
+        'Auditoría Técnica',
+        'Consultoría Corporativa',
+    ];
+    const listaAreas = (areas && areas.length > 0) ? areas : areasPredeterminadas;
 
     // Extraer provincias únicas de las sedes de la BD
     const provinciasUnicas = [...new Set(sedes.map(s => s.provincia).filter(Boolean))];
@@ -27,7 +35,8 @@ export default function Contact({ auth, sedes = [] }) {
         apellidos: '',
         email: '',
         telefono: '',
-        servicio: '',
+        cuit: '',
+        area: '',
         mensaje: ''
     });
     const [formSubmitted, setFormSubmitted] = useState(false);
@@ -115,7 +124,7 @@ export default function Contact({ auth, sedes = [] }) {
                                             Consulta de Admisión Enviada
                                         </h4>
                                         <p className="text-sm text-emerald-700 max-w-md mx-auto">
-                                            Gracias por comunicarse con SEJ Consultora. Su caso ha sido asignado al equipo de triaje técnico para la sede de <strong>{activeSedeParaCTAs?.provincia || 'Central'}</strong>. Un profesional senior se comunicará a la brevedad.
+                                            Gracias por comunicarse con SEJ Consultora. Su consulta ha sido enviada con éxito al área de <strong>{formData.area || 'atención seleccionada'}</strong> ({activeSedeParaCTAs?.provincia || 'Sede Central'}). Un profesional senior revisará su caso a la brevedad.
                                         </p>
                                         <button
                                             type="button"
@@ -184,22 +193,37 @@ export default function Contact({ auth, sedes = [] }) {
                                             </div>
                                         </div>
 
+                                        {/* CUIT o CUIL - Abajo de los datos */}
                                         <div>
                                             <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                                                Servicio de Interés
+                                                CUIT o CUIL
                                             </label>
-                                            <select
-                                                value={formData.servicio}
-                                                onChange={(e) => setFormData({ ...formData, servicio: e.target.value })}
-                                                className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm text-gray-700"
-                                            >
-                                                <option value="">Seleccione un área o especialidad...</option>
-                                                {areasDeServicio.map(a => (
-                                                    <option key={a.id} value={a.title}>{a.title}</option>
-                                                ))}
-                                                <option value="Compliance">Compliance & Ética Corporativa</option>
-                                                <option value="Otro">Otra consulta institucional</option>
-                                            </select>
+                                            <input
+                                                type="text"
+                                                required
+                                                value={formData.cuit}
+                                                onChange={(e) => setFormData({ ...formData, cuit: e.target.value })}
+                                                placeholder="Ej. 20-30123456-7"
+                                                className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
+                                            />
+                                        </div>
+
+                                        {/* Área a mandar el correo */}
+                                        <div>
+                                            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                                                Área a mandar el correo
+                                            </label>
+                                            <SelectorPicker
+                                                width="100%"
+                                                value={formData.area}
+                                                onChange={(val) => setFormData({ ...formData, area: val })}
+                                                placeholder="Seleccione el área a la que desea mandar el correo..."
+                                                options={listaAreas.map((item, idx) => {
+                                                    const nombreArea = typeof item === 'string' ? item : item.nombre;
+                                                    return { value: nombreArea, label: nombreArea };
+                                                })}
+                                                triggerClassName="py-3 px-4 text-sm rounded-xl border-gray-200"
+                                            />
                                         </div>
 
                                         <div>
@@ -211,7 +235,7 @@ export default function Contact({ auth, sedes = [] }) {
                                                 required
                                                 value={formData.mensaje}
                                                 onChange={(e) => setFormData({ ...formData, mensaje: e.target.value })}
-                                                placeholder="Describa brevemente su situación para asignar al profesional adecuado..."
+                                                placeholder="Describa brevemente su situación para dirigir su consulta al área correspondiente..."
                                                 className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
                                             ></textarea>
                                         </div>

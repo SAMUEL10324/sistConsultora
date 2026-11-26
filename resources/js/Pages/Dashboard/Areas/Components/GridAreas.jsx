@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Search } from 'lucide-react';
 import TarjetaArea from './TarjetaArea';
+import SelectorPicker from '@/Components/SelectorPicker';
 
 export default function GridAreas({ areas = [], onOpenCatalogos, onEditArea, onToggleStatus }) {
     const [searchTerm, setSearchTerm] = useState('');
@@ -43,15 +44,17 @@ export default function GridAreas({ areas = [], onOpenCatalogos, onEditArea, onT
                     <span className="text-xs font-semibold text-slate-500 whitespace-nowrap">
                         Filtrar estado:
                     </span>
-                    <select
+                    <SelectorPicker
                         value={statusFilter}
-                        onChange={(e) => setStatusFilter(e.target.value)}
-                        className="text-sm bg-white border border-slate-200 rounded-xl py-2 px-3 pr-8 text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 cursor-pointer"
-                    >
-                        <option value="ALL">Todos los estados</option>
-                        <option value="ACTIVO">Activos</option>
-                        <option value="INACTIVO">Inactivos</option>
-                    </select>
+                        onChange={(val) => setStatusFilter(val)}
+                        options={[
+                            { value: 'ALL', label: 'Todos los estados' },
+                            { value: 'ACTIVO', label: 'Activos' },
+                            { value: 'INACTIVO', label: 'Inactivos' },
+                        ]}
+                        width="170px"
+                        triggerClassName="py-2 px-3 text-sm rounded-xl border-slate-200 bg-white"
+                    />
                 </div>
             </div>
 

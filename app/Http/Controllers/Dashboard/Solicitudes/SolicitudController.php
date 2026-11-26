@@ -304,32 +304,46 @@ class SolicitudController extends Controller
         $validated = $request->validate([
             'nombre' => 'required|string|max:100',
             'apellidos' => 'nullable|string|max:100',
-            'cuit' => 'nullable|string|max:20',
+            'cuit' => 'required_without:cuit_cuil|string|max:30',
+            'cuit_cuil' => 'required_without:cuit|string|max:30',
             'email' => 'required|email|max:150',
             'telefono' => 'required|string|max:50',
+            'area' => 'nullable|string|max:150',
             'servicio' => 'nullable|string|max:150',
             'mensaje' => 'required|string|max:1500',
+        ], [
+            'cuit.required_without' => 'El campo CUIT o CUIL es obligatorio.',
+            'cuit_cuil.required_without' => 'El campo CUIT o CUIL es obligatorio.',
         ]);
 
-        $servicio = $validated['servicio'] ?? 'Consulta Web General';
-        $area = 'Contable y Tributaria';
-        $servLower = strtolower($servicio);
-        if (str_contains($servLower, 'legal') || str_contains($servLower, 'juríd')) {
-            $area = 'Jurídica y Legal';
-        } elseif (str_contains($servLower, 'habilit') || str_contains($servLower, 'gest')) {
-            $area = 'Gestoría y Habilitaciones';
-        } elseif (str_contains($servLower, 'auditor')) {
-            $area = 'Auditoría Técnica';
+        $cuit = !empty($validated['cuit']) ? $validated['cuit'] : (!empty($validated['cuit_cuil']) ? $validated['cuit_cuil'] : 'S/D');
+        $area = $validated['area'] ?? null;
+
+        // Si no se envió área directa pero sí servicio, inferir área por compatibilidad
+        if (empty($area) && !empty($validated['servicio'])) {
+            $servLower = strtolower($validated['servicio']);
+            if (str_contains($servLower, 'legal') || str_contains($servLower, 'juríd')) {
+                $area = 'Jurídica y Legal';
+            } elseif (str_contains($servLower, 'habilit') || str_contains($servLower, 'gest')) {
+                $area = 'Gestoría y Habilitaciones';
+            } elseif (str_contains($servLower, 'auditor')) {
+                $area = 'Auditoría Técnica';
+            } else {
+                $area = 'Contable y Tributaria';
+            }
         }
+
+        $areaFinal = $area ?: 'Contable y Tributaria';
+        $servicioFinal = $validated['servicio'] ?? "Atención Área: {$areaFinal}";
 
         $solicitud = SolicitudContacto::create([
             'nombre' => $validated['nombre'],
             'apellido' => $validated['apellidos'] ?? '',
-            'cuit_cuil' => $validated['cuit'] ?? 'S/D',
+            'cuit_cuil' => $cuit,
             'correo' => $validated['email'],
             'telefono' => $validated['telefono'],
-            'servicio_interes' => $servicio,
-            'area' => $area,
+            'servicio_interes' => $servicioFinal,
+            'area' => $areaFinal,
             'sede' => 'Sede Central (Posadas)',
             'motivo_consulta' => $validated['mensaje'],
             'prioridad' => 'MEDIA',
@@ -337,6 +351,30 @@ class SolicitudController extends Controller
             'fecha_solicitud' => now(),
         ]);
 
-        return redirect()->back()->with('success', '¡Gracias por contactarnos! Su solicitud ha sido recibida y nuestro equipo la revisará a la brevedad.');
+        // Intento de envío del correo al área correspondiente (sin interrumpir la respuesta si falla el transporte de mail)
+        try {
+            $areaModel = Area::where('nombre', $areaFinal)->first();
+            $destinatarios = [];
+
+            if ($areaModel) {
+                $destinatarios = User::where('area_id', $areaModel->id)
+                    ->where('estado', true)
+                    ->pluck('email')
+                    ->filter()
+                    ->toArray();
+            }
+
+            if (empty($destinatarios) && config('mail.from.address')) {
+                $destinatarios = [config('mail.from.address')];
+            }
+
+            if (!empty($destinatarios)) {
+                \Illuminate\Support\Facades\Mail::to($destinatarios)->send(new \App\Mail\SolicitudContactoMail($solicitud));
+            }
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::info('Aviso: No se pudo enviar el correo de notificación al área: ' . $e->getMessage());
+        }
+
+        return redirect()->back()->with('success', '¡Gracias por contactarnos! Su solicitud ha sido enviada al área seleccionada y nuestro equipo la revisará a la brevedad.');
     }
 }

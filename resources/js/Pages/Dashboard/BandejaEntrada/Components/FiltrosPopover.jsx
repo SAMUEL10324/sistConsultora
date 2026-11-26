@@ -1,5 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { Filter, X, Check } from 'lucide-react';
+import SelectorPicker from '@/Components/SelectorPicker';
 
 export default function FiltrosPopover({ 
     isOpen, 
@@ -89,15 +90,13 @@ export default function FiltrosPopover({
                 <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">
                     Servicio
                 </label>
-                <select
+                <SelectorPicker
+                    width="100%"
                     value={filtroServicio}
-                    onChange={(e) => setFiltroServicio(e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
-                >
-                    {servicios.map((s) => (
-                        <option key={s} value={s}>{s}</option>
-                    ))}
-                </select>
+                    onChange={(val) => setFiltroServicio(val)}
+                    options={servicios.map((s) => ({ value: s, label: s }))}
+                    triggerClassName="py-1.5 px-3 text-xs border-gray-200 rounded-lg bg-white"
+                />
             </div>
 
             {/* Acciones */}

@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import ModalPortal from '@/Components/ModalPortal';
+import SelectorPicker from '@/Components/SelectorPicker';
 import { X } from 'lucide-react';
 import { useForm } from '@inertiajs/react';
 
@@ -123,23 +124,37 @@ export default function ModalFormularioUsuario({ isOpen, onClose, usuario, sedes
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                     <div>
-                                        <label htmlFor="area_id" className="block text-[13px] font-bold leading-6 text-gray-700">Área</label>
-                                        <select id="area_id" value={data.area_id} onChange={e => setData('area_id', e.target.value)} className={`mt-1 block w-full rounded-md border py-2 px-3 text-gray-900 shadow-sm focus:ring-1 sm:text-sm sm:leading-6 outline-none cursor-pointer ${errors.area_id ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'}`}>
-                                            <option value="">Seleccionar Área</option>
-                                            {Array.isArray(areas) && areas.map(area => (
-                                                <option key={area.id} value={area.id}>{area.nombre}</option>
-                                            ))}
-                                        </select>
+                                        <label htmlFor="area_id" className="block text-[13px] font-bold leading-6 text-gray-700 mb-1">Área</label>
+                                        <SelectorPicker
+                                            id="area_id"
+                                            width="100%"
+                                            value={data.area_id}
+                                            onChange={(val) => setData('area_id', val)}
+                                            placeholder="Seleccionar Área"
+                                            error={!!errors.area_id}
+                                            options={[
+                                                { value: '', label: 'Seleccionar Área' },
+                                                ...(Array.isArray(areas) ? areas.map(area => ({ value: area.id, label: area.nombre })) : [])
+                                            ]}
+                                            triggerClassName="py-2 px-3 text-sm rounded-md border-gray-200 bg-white"
+                                        />
                                         {errors.area_id && <p className="mt-1 text-xs text-red-500">{errors.area_id}</p>}
                                     </div>
                                     <div>
-                                        <label htmlFor="sede_id" className="block text-[13px] font-bold leading-6 text-gray-700">Sede</label>
-                                        <select id="sede_id" value={data.sede_id} onChange={e => setData('sede_id', e.target.value)} className={`mt-1 block w-full rounded-md border py-2 px-3 text-gray-900 shadow-sm focus:ring-1 sm:text-sm sm:leading-6 outline-none cursor-pointer ${errors.sede_id ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'}`}>
-                                            <option value="">Seleccionar Sede</option>
-                                            {Array.isArray(sedes) && sedes.map(sede => (
-                                                <option key={sede.id} value={sede.id}>{sede.nombre}</option>
-                                            ))}
-                                        </select>
+                                        <label htmlFor="sede_id" className="block text-[13px] font-bold leading-6 text-gray-700 mb-1">Sede</label>
+                                        <SelectorPicker
+                                            id="sede_id"
+                                            width="100%"
+                                            value={data.sede_id}
+                                            onChange={(val) => setData('sede_id', val)}
+                                            placeholder="Seleccionar Sede"
+                                            error={!!errors.sede_id}
+                                            options={[
+                                                { value: '', label: 'Seleccionar Sede' },
+                                                ...(Array.isArray(sedes) ? sedes.map(sede => ({ value: sede.id, label: sede.nombre })) : [])
+                                            ]}
+                                            triggerClassName="py-2 px-3 text-sm rounded-md border-gray-200 bg-white"
+                                        />
                                         {errors.sede_id && <p className="mt-1 text-xs text-red-500">{errors.sede_id}</p>}
                                     </div>
                                 </div>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import ModalPortal from '@/Components/ModalPortal';
+import SelectorPicker from '@/Components/SelectorPicker';
 import { X, Search, ChevronDown, ShieldCheck } from 'lucide-react';
 import { useForm } from '@inertiajs/react';
 
@@ -196,13 +197,16 @@ export default function ModalDinamico({ type, onClose, item = null, profiles = [
                         </div>
                         <div className="flex items-center gap-3 justify-end">
                             <span className="text-sm font-semibold text-gray-700 whitespace-nowrap">Sección en el menú</span>
-                            <div className="relative w-40">
-                                <select className="appearance-none bg-white border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-blue-500 focus:border-blue-500 block w-full px-4 py-2 pr-8 shadow-sm font-medium cursor-pointer outline-none">
-                                    <option>Principal</option>
-                                    <option>Configuración</option>
-                                </select>
-                                <ChevronDown className="w-4 h-4 text-gray-500 absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none" />
-                            </div>
+                            <SelectorPicker
+                                width="160px"
+                                value={data.seccion || 'Principal'}
+                                onChange={(val) => setData('seccion', val)}
+                                options={[
+                                    { value: 'Principal', label: 'Principal' },
+                                    { value: 'Configuración', label: 'Configuración' },
+                                ]}
+                                triggerClassName="py-2 px-3 text-sm rounded-xl border-gray-200 bg-white"
+                            />
                         </div>
                     </div>
 
