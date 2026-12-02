@@ -20,16 +20,32 @@ const ICONS = [
     { name: 'Megaphone', component: Megaphone, label: 'Marketing / Publicidad' },
 ];
 
+const INITIAL_AREA_STATE = {
+    nombre: '',
+    descripcion: '',
+    estado: true,
+    icono: 'Briefcase',
+};
+
 export default function ModalArea({ isOpen, onClose, areaToEdit = null }) {
     const [isIconDropdownOpen, setIsIconDropdownOpen] = useState(false);
     const iconDropdownRef = useRef(null);
 
     const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
-        nombre: '',
-        descripcion: '',
-        estado: true,
-        icono: 'Briefcase'
+        ...INITIAL_AREA_STATE,
     });
+
+    const resetearFormulario = () => {
+        reset();
+        setData({ ...INITIAL_AREA_STATE });
+        clearErrors();
+        setIsIconDropdownOpen(false);
+    };
+
+    const handleClose = () => {
+        resetearFormulario();
+        onClose();
+    };
 
     useEffect(() => {
         if (isOpen) {
@@ -40,10 +56,13 @@ export default function ModalArea({ isOpen, onClose, areaToEdit = null }) {
                     estado: areaToEdit.estado === 'ACTIVO' || areaToEdit.estado === true,
                     icono: areaToEdit.icono || 'Briefcase',
                 });
+                clearErrors();
+                setIsIconDropdownOpen(false);
             } else {
-                reset();
+                resetearFormulario();
             }
-            clearErrors();
+        } else {
+            resetearFormulario();
         }
     }, [areaToEdit, isOpen]);
 
@@ -61,11 +80,17 @@ export default function ModalArea({ isOpen, onClose, areaToEdit = null }) {
         e.preventDefault();
         if (areaToEdit) {
             put(route('dashboard.areas.editar', areaToEdit.id), {
-                onSuccess: () => onClose(),
+                onSuccess: () => {
+                    resetearFormulario();
+                    onClose();
+                },
             });
         } else {
             post(route('dashboard.areas.crear'), {
-                onSuccess: () => onClose(),
+                onSuccess: () => {
+                    resetearFormulario();
+                    onClose();
+                },
             });
         }
     };
@@ -76,7 +101,7 @@ export default function ModalArea({ isOpen, onClose, areaToEdit = null }) {
                 {/* Backdrop global */}
                 <div 
                     className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity animate-in fade-in duration-200" 
-                    onClick={onClose}
+                    onClick={handleClose}
                 />
                 
                 {/* Modal Content */}
@@ -99,7 +124,7 @@ export default function ModalArea({ isOpen, onClose, areaToEdit = null }) {
                         </div>
                         <button 
                             type="button" 
-                            onClick={onClose} 
+                            onClick={handleClose} 
                             className="text-slate-400 hover:text-slate-600 transition-colors p-1.5 rounded-lg hover:bg-slate-50"
                         >
                             <X className="w-5 h-5" />
@@ -244,7 +269,7 @@ export default function ModalArea({ isOpen, onClose, areaToEdit = null }) {
                     <div className="px-6 py-4 bg-white border-t border-slate-100 flex justify-end gap-3 mt-auto shrink-0">
                         <button 
                             type="button"
-                            onClick={onClose}
+                            onClick={handleClose}
                             className="px-5 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-800 hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors"
                         >
                             Cancelar

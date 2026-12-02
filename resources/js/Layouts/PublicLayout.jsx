@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowUp, User } from 'lucide-react';
+import ChatBotWidget from '@/Components/ChatBotWidget';
 import '../../css/public.css';
 
 export default function PublicLayout({ children, auth }) {
@@ -356,7 +357,7 @@ export default function PublicLayout({ children, auth }) {
                 onClick={scrollToTop}
                 aria-label="Volver arriba"
                 title="Volver arriba"
-                className={`fixed bottom-6 right-6 z-50 w-13 h-13 flex items-center justify-center rounded-full bg-sej-primary shadow-lg hover:shadow-xl hover:scale-110 active:scale-95 transition-all duration-300 ease-in-out cursor-pointer group ${showScrollTop
+                className={`fixed bottom-24 right-6 z-40 w-13 h-13 flex items-center justify-center rounded-full bg-sej-primary shadow-lg hover:shadow-xl hover:scale-110 active:scale-95 transition-all duration-300 ease-in-out cursor-pointer group ${showScrollTop
                     ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto visible'
                     : 'opacity-0 translate-y-4 scale-75 pointer-events-none invisible'
                     }`}
@@ -395,6 +396,9 @@ export default function PublicLayout({ children, auth }) {
                     strokeWidth={2.5}
                 />
             </button>
+
+            {/* Asistente Virtual con IA (Google Gemini) */}
+            <ChatBotWidget />
         </div>
     );
 }

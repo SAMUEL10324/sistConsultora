@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Dashboard\Profesionales;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -15,22 +14,6 @@ use Inertia\Response;
 class PerfilProfesionalController extends Controller
 {
     /**
-     * Asegura que la columna booleana 'activo' exista en la tabla perfil_profesional.
-     */
-    public static function asegurarColumnaActivo(): void
-    {
-        try {
-            if (Schema::hasTable('perfil_profesional') && !Schema::hasColumn('perfil_profesional', 'activo')) {
-                Schema::table('perfil_profesional', function (Blueprint $table) {
-                    $table->boolean('activo')->default(true);
-                });
-            }
-        } catch (\Throwable $e) {
-            // Ignorar silenciosamente si no hay permisos DDL en tiempo de ejecución
-        }
-    }
-
-    /**
      * Consulta el perfil profesional propio del especialista autenticado.
      */
     public function inicio(Request $request): Response
@@ -40,8 +23,6 @@ class PerfilProfesionalController extends Controller
         if (!$user || !$user->tienePermiso('profesionales.perfil', 'ver')) {
             abort(403, 'Acceso denegado. No tienes permisos para ver tu perfil profesional.');
         }
-
-        self::asegurarColumnaActivo();
 
         $user->loadMissing(['area', 'sede']);
         $perfil = $user->perfilProfesional;
@@ -72,8 +53,6 @@ class PerfilProfesionalController extends Controller
         if (!$user || !$user->tienePermiso('profesionales.perfil', 'editar')) {
             abort(403, 'Acceso denegado. No tienes permisos para editar tu perfil profesional.');
         }
-
-        self::asegurarColumnaActivo();
 
         $perfilActual = $user->perfilProfesional;
         $requiereFoto = empty($perfilActual?->foto_url) || $request->boolean('eliminar_foto');
@@ -116,9 +95,11 @@ class PerfilProfesionalController extends Controller
             $user->update($datosUsuario);
         }
 
-        $datos = [
-            'activo' => $request->has('activo') ? $request->boolean('activo') : ($perfilActual?->activo ?? true),
-        ];
+        $datos = [];
+
+        if (Schema::hasTable('perfil_profesional') && Schema::hasColumn('perfil_profesional', 'activo')) {
+            $datos['activo'] = $request->has('activo') ? $request->boolean('activo') : ($perfilActual?->activo ?? true);
+        }
 
         foreach (['descripcion', 'servicios_ofrecidos', 'experiencia_cronologica'] as $campo) {
             if (array_key_exists($campo, $validados)) {
