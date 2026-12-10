@@ -13,14 +13,17 @@ import {
     Building2,
     SlidersHorizontal,
     LayoutList,
-    LayoutGrid
+    LayoutGrid,
+    ShieldCheck,
+    Lock,
+    Tag,
+    Mail
 } from 'lucide-react';
 
 import DashboardLayout from '@/Layouts/DashboardLayout';
 import { toastExito, toastInfo, toastError } from '@/composables/useToast';
 import TablaSolicitudes from './Components/TablaSolicitudes';
 import TarjetasSolicitudes from './Components/TarjetasSolicitudes';
-import MetricasInferiores from './Components/MetricasInferiores';
 import ModalDetalleSolicitud from './Components/ModalDetalleSolicitud';
 import ModalDerivarProfesional from './Components/ModalDerivarProfesional';
 import SelectorPicker from '@/Components/SelectorPicker';
@@ -34,11 +37,21 @@ export default function Index({
     metricasProp,
     filtros = {},
     profesionales = [],
-    areasDisponibles = []
+    areasDisponibles = [],
+    areasInfo = [],
+    conteosPorArea = {},
+    esAdmin = false,
+    areaAsignada = null,
 }) {
     // Lista de solicitudes sincronizadas con Laravel
-    const listaSolicitudes = solicitudes && solicitudes.length > 0 ? solicitudes : (solicitudesProp || []);
+    const listaSolicitudes = solicitudes ?? solicitudesProp ?? [];
     const datosMetricas = metricas || metricasProp || {};
+
+    // Mapa rápido de información de áreas (profesionales asignados y consultas)
+    const infoPorArea = areasInfo.reduce((acc, item) => {
+        acc[item.nombre] = item;
+        return acc;
+    }, {});
 
     // Modo de vista: 'tabla' o 'tarjetas'
     const [modoVista, setModoVista] = useState('tabla');
@@ -46,9 +59,13 @@ export default function Index({
     // Estados de filtros superiores
     const [busqueda, setBusqueda] = useState(filtros.search || '');
     const [filtroEstado, setFiltroEstado] = useState(filtros.estado || 'todos');
-    const [filtroArea, setFiltroArea] = useState(filtros.area || 'todas');
+    const [filtroArea, setFiltroArea] = useState(filtros.area || (esAdmin ? 'todas' : ''));
     const [fechaDesde, setFechaDesde] = useState(filtros.fecha_desde || '');
     const [fechaHasta, setFechaHasta] = useState(filtros.fecha_hasta || '');
+
+    useEffect(() => {
+        setFiltroArea(filtros.area || (esAdmin ? 'todas' : ''));
+    }, [filtros.area, esAdmin]);
 
     // Modales
     const [isModalDetalleOpen, setIsModalDetalleOpen] = useState(false);
@@ -57,10 +74,14 @@ export default function Index({
 
     // Función para aplicar filtros hacia el backend vía Inertia router.get
     const aplicarFiltros = useCallback((nuevosFiltros = {}) => {
+        const areaObjetivo = nuevosFiltros.area !== undefined ? nuevosFiltros.area : filtroArea;
+        // Si no es admin y tiene área asignada, el área siempre queda fijada a su área
+        const areaFinal = (!esAdmin && areaAsignada) ? areaAsignada.nombre : areaObjetivo;
+
         const params = {
             search: nuevosFiltros.search !== undefined ? nuevosFiltros.search : busqueda,
             estado: nuevosFiltros.estado !== undefined ? nuevosFiltros.estado : filtroEstado,
-            area: nuevosFiltros.area !== undefined ? nuevosFiltros.area : filtroArea,
+            area: areaFinal,
             fecha_desde: nuevosFiltros.fecha_desde !== undefined ? nuevosFiltros.fecha_desde : fechaDesde,
             fecha_hasta: nuevosFiltros.fecha_hasta !== undefined ? nuevosFiltros.fecha_hasta : fechaHasta,
         };
@@ -78,7 +99,7 @@ export default function Index({
             replace: true,
             preserveScroll: true,
         });
-    }, [busqueda, filtroEstado, filtroArea, fechaDesde, fechaHasta]);
+    }, [busqueda, filtroEstado, filtroArea, fechaDesde, fechaHasta, esAdmin, areaAsignada]);
 
     // Debounce para búsqueda de texto libre
     useEffect(() => {
@@ -95,11 +116,18 @@ export default function Index({
     const handleLimpiarFiltros = () => {
         setBusqueda('');
         setFiltroEstado('todos');
-        setFiltroArea('todas');
         setFechaDesde('');
         setFechaHasta('');
 
-        router.get(route('admision.ver'), {}, {
+        const areaReseteada = esAdmin ? 'todas' : (areaAsignada ? areaAsignada.nombre : 'todas');
+        setFiltroArea(areaReseteada);
+
+        const params = {};
+        if (!esAdmin && areaAsignada) {
+            params.area = areaAsignada.nombre;
+        }
+
+        router.get(route('admision.ver'), params, {
             preserveState: true,
             replace: true,
             preserveScroll: true,
@@ -109,7 +137,7 @@ export default function Index({
     const hayFiltrosActivos = Boolean(
         busqueda ||
         (filtroEstado && filtroEstado !== 'todos') ||
-        (filtroArea && filtroArea !== 'todas') ||
+        (esAdmin && filtroArea && filtroArea !== 'todas') ||
         fechaDesde ||
         fechaHasta
     );
@@ -215,6 +243,129 @@ export default function Index({
                         </p>
                     </div>
                 </div>
+
+                {/* Banner de Área Asignada o Sin Área para Profesionales (Acceso Restringido) */}
+                {!esAdmin && areaAsignada && (
+                    <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white p-4 sm:p-5 rounded-2xl shadow-sm border border-blue-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-center gap-3.5">
+                            <div className="w-11 h-11 rounded-xl bg-blue-600/30 border border-blue-400/40 flex items-center justify-center shrink-0 shadow-inner">
+                                <ShieldCheck className="w-6 h-6 text-blue-400" />
+                            </div>
+                            <div>
+                                <div className="flex items-center gap-2">
+                                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-blue-300 bg-blue-900/80 px-2 py-0.5 rounded border border-blue-700/50">
+                                        ÁREA ASIGNADA
+                                    </span>
+                                    <span className="text-xs text-blue-200/90 flex items-center gap-1 font-medium">
+                                        <Lock className="w-3 h-3 text-blue-300" /> Visibilidad exclusiva de su especialidad
+                                    </span>
+                                </div>
+                                <h3 className="text-lg sm:text-xl font-extrabold text-white mt-0.5 tracking-tight">
+                                    {areaAsignada.nombre}
+                                </h3>
+                            </div>
+                        </div>
+                        <div className="text-xs text-blue-200/80 sm:text-right max-w-sm bg-blue-900/30 border border-blue-700/40 p-2.5 rounded-xl">
+                            Solo los profesionales asignados a esta área tienen acceso a los correos y consultas recibidos aquí.
+                        </div>
+                    </div>
+                )}
+
+                {!esAdmin && !areaAsignada && (
+                    <div className="bg-amber-50 border border-amber-200 text-amber-950 p-4 sm:p-5 rounded-2xl shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-center gap-3.5">
+                            <div className="w-11 h-11 rounded-xl bg-amber-100 border border-amber-200 flex items-center justify-center shrink-0">
+                                <Lock className="w-5 h-5 text-amber-700" />
+                            </div>
+                            <div>
+                                <span className="text-[10px] font-extrabold uppercase tracking-widest text-amber-800 bg-amber-100 px-2 py-0.5 rounded border border-amber-200">
+                                    SIN ÁREA ASIGNADA
+                                </span>
+                                <h3 className="text-base sm:text-lg font-extrabold text-amber-950 mt-1">
+                                    No tenés un área técnica asignada actualmente
+                                </h3>
+                                <p className="text-xs text-amber-800 mt-0.5">
+                                    Mientras no estés vinculado a un área técnica, no se mostrarán consultas en tu bandeja de entrada.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Barra de Separación por Área Técnica (Visible para Administradores) */}
+                {esAdmin && (
+                    <div className="bg-white p-4 rounded-2xl border border-gray-200/90 shadow-2xs space-y-2.5">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 px-1">
+                            <div className="flex items-center gap-2 text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                <Briefcase className="w-4 h-4 text-blue-600" />
+                                <span>Separación de Correos por Área Técnica</span>
+                            </div>
+                            <span className="text-[11px] text-gray-400 font-medium">
+                                Seleccione un área para ver sus expedientes (incluye áreas sin profesionales asignados)
+                            </span>
+                        </div>
+                        <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-0.5 sleek-scrollbar">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setFiltroArea('todas');
+                                    aplicarFiltros({ area: 'todas' });
+                                }}
+                                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 cursor-pointer ${
+                                    filtroArea === 'todas'
+                                        ? 'bg-blue-600 text-white shadow-xs'
+                                        : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/80'
+                                }`}
+                            >
+                                <span>Todas las Áreas</span>
+                                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${
+                                    filtroArea === 'todas' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+                                }`}>
+                                    {datosMetricas.consultasTotales ?? listaSolicitudes.length}
+                                </span>
+                            </button>
+
+                            {areasDisponibles.map((areaNombre) => {
+                                const totalArea = conteosPorArea[areaNombre] || 0;
+                                const infoArea = infoPorArea[areaNombre];
+                                const sinProfesionales = infoArea && infoArea.profesionales_count === 0;
+                                const esActiva = filtroArea === areaNombre;
+                                return (
+                                    <button
+                                        key={areaNombre}
+                                        type="button"
+                                        title={sinProfesionales ? 'Sin profesionales asignados actualmente' : `${infoArea?.profesionales_count ?? 0} profesional(es) asignado(s)`}
+                                        onClick={() => {
+                                            setFiltroArea(areaNombre);
+                                            aplicarFiltros({ area: areaNombre });
+                                        }}
+                                        className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 cursor-pointer ${
+                                            esActiva
+                                                ? 'bg-blue-600 text-white shadow-xs'
+                                                : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/80'
+                                        }`}
+                                    >
+                                        <span>{areaNombre}</span>
+                                        {sinProfesionales && (
+                                            <span className={`text-[9px] uppercase tracking-wide px-1.5 py-0.2 rounded font-bold ${
+                                                esActiva
+                                                    ? 'bg-amber-400/25 text-amber-100 border border-amber-300/40'
+                                                    : 'bg-amber-50 text-amber-700 border border-amber-200'
+                                            }`}>
+                                                Sin prof.
+                                            </span>
+                                        )}
+                                        <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${
+                                            esActiva ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+                                        }`}>
+                                            {totalArea}
+                                        </span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
 
                 {/* Panel de Filtros Superiores y Selector de Vista */}
                 <div className="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200/90 shadow-2xs space-y-3.5">
@@ -322,22 +473,34 @@ export default function Index({
 
                         {/* 3. Filtro desplegable por Área Técnica */}
                         <div className="lg:col-span-3">
-                            <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">
-                                Área Técnica
+                            <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1 flex items-center justify-between">
+                                <span>Área Técnica</span>
+                                {!esAdmin && (
+                                    <span className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200 font-bold flex items-center gap-1">
+                                        <Lock className="w-2.5 h-2.5" /> Fijo
+                                    </span>
+                                )}
                             </label>
-                            <SelectorPicker
-                                width="100%"
-                                value={filtroArea}
-                                onChange={(val) => {
-                                    setFiltroArea(val);
-                                    aplicarFiltros({ area: val });
-                                }}
-                                options={[
-                                    { value: 'todas', label: 'Todas las Áreas' },
-                                    ...areasDisponibles.map((area) => ({ value: area, label: area })),
-                                ]}
-                                triggerClassName="py-2 px-3 text-xs sm:text-sm bg-slate-50 border-gray-200 rounded-xl"
-                            />
+                            {!esAdmin ? (
+                                <div className="py-2 px-3 text-xs sm:text-sm bg-slate-100 border border-slate-200 rounded-xl text-slate-800 font-bold flex items-center gap-2">
+                                    <ShieldCheck className={`w-4 h-4 shrink-0 ${areaAsignada ? 'text-blue-600' : 'text-amber-600'}`} />
+                                    <span className="truncate">{areaAsignada ? areaAsignada.nombre : 'Sin área asignada'}</span>
+                                </div>
+                            ) : (
+                                <SelectorPicker
+                                    width="100%"
+                                    value={filtroArea}
+                                    onChange={(val) => {
+                                        setFiltroArea(val);
+                                        aplicarFiltros({ area: val });
+                                    }}
+                                    options={[
+                                        { value: 'todas', label: 'Todas las Áreas' },
+                                        ...areasDisponibles.map((area) => ({ value: area, label: area })),
+                                    ]}
+                                    triggerClassName="py-2 px-3 text-xs sm:text-sm bg-slate-50 border-gray-200 rounded-xl"
+                                />
+                            )}
                         </div>
 
                         {/* 4. Rango de Fechas: Desde y Hasta */}
@@ -399,11 +562,6 @@ export default function Index({
                         onEliminar={handleEliminar}
                     />
                 )}
-
-                {/* Métricas Operativas */}
-                <MetricasInferiores
-                    consultasTotales={datosMetricas.consultasTotales || listaSolicitudes.length}
-                />
 
             </div>
 

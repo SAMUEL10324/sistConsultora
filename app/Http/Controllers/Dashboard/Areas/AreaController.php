@@ -142,12 +142,36 @@ class AreaController extends Controller
         $ids = $validated['profesionales_ids'] ?? $validated['especialistas_ids'] ?? [];
 
         DB::transaction(function () use ($area, $ids) {
+            // Identificar usuarios que pertenecían al área y están siendo desasignados
+            $idsActuales = User::where('area_id', $area->id)->pluck('id')->all();
+            $idsDesasignados = array_values(array_diff($idsActuales, $ids));
+
             // 1. Desvincular del área actual a quienes ya no pertenezcan a la selección
             User::where('area_id', $area->id)->update(['area_id' => null]);
 
             // 2. Asignar los profesionales seleccionados a esta área
             if (!empty($ids)) {
                 User::whereIn('id', $ids)->update(['area_id' => $area->id]);
+            }
+
+            // 3. Limpiar derivaciones abiertas de los profesionales desasignados en esta área
+            // (las consultas permanecen en el área incluso si no queda ningún profesional asignado)
+            if (!empty($idsDesasignados) && \Illuminate\Support\Facades\Schema::hasTable('solicitudes_contacto')) {
+                $solicitudesArea = \App\Models\SolicitudContacto::whereIn('profesional_asignado_id', $idsDesasignados)
+                    ->where('estado', '!=', 'convertidas')
+                    ->where(function ($q) use ($area) {
+                        if (\Illuminate\Support\Facades\Schema::hasColumn('solicitudes_contacto', 'area_id')) {
+                            $q->where('area_id', $area->id)
+                                ->orWhere(function ($legacy) use ($area) {
+                                    $legacy->whereNull('area_id')
+                                        ->whereRaw('LOWER(TRIM(area)) = ?', [mb_strtolower(trim($area->nombre))]);
+                                });
+                        } else {
+                            $q->whereRaw('LOWER(TRIM(area)) = ?', [mb_strtolower(trim($area->nombre))]);
+                        }
+                    });
+
+                $solicitudesArea->update(['profesional_asignado_id' => null]);
             }
         });
 

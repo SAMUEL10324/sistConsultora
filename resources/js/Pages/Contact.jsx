@@ -3,7 +3,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import ScrollReveal from '@/Components/ScrollReveal';
 import SelectorPicker from '@/Components/SelectorPicker';
-import { Building, MapPin, Phone, Mail } from 'lucide-react';
+import { Building, MapPin, Phone, Mail, CheckCircle2, AlertCircle, X } from 'lucide-react';
 
 export default function Contact({ auth, sedes = [], areas = [] }) {
     const [heroLoaded, setHeroLoaded] = useState(false);
@@ -39,8 +39,23 @@ export default function Contact({ auth, sedes = [], areas = [] }) {
         area: '',
         mensaje: ''
     });
+    const [errorArea, setErrorArea] = useState('');
     const [formSubmitted, setFormSubmitted] = useState(false);
     const [enviando, setEnviando] = useState(false);
+    const [alerta, setAlerta] = useState({
+        visible: false,
+        tipo: 'exito',
+        titulo: '',
+        mensaje: '',
+    });
+
+    useEffect(() => {
+        if (!alerta.visible) return;
+        const timer = setTimeout(() => {
+            setAlerta((prev) => ({ ...prev, visible: false }));
+        }, 5000);
+        return () => clearTimeout(timer);
+    }, [alerta.visible, alerta.mensaje]);
 
     // Filtrar sedes por la provincia activa
     const sedesFiltradas = sedes.filter(s => s.provincia === selectedProvincia);
@@ -50,22 +65,107 @@ export default function Contact({ auth, sedes = [], areas = [] }) {
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        if (!formData.area) {
+            setErrorArea('Debe seleccionar el área técnica correspondiente a su consulta para continuar.');
+            return;
+        }
+        setErrorArea('');
         setEnviando(true);
         router.post(route('contacto.enviar'), formData, {
             preserveScroll: true,
             onSuccess: () => {
                 setFormSubmitted(true);
                 setEnviando(false);
+                setAlerta({
+                    visible: true,
+                    tipo: 'exito',
+                    titulo: '¡Consulta enviada!',
+                    mensaje: `Su consulta fue enviada correctamente al área de ${formData.area}.`,
+                });
             },
-            onError: () => {
+            onError: (errors) => {
                 setEnviando(false);
+                if (errors.area) {
+                    setErrorArea(errors.area);
+                }
+                const primerError = Object.values(errors)[0];
+                if (primerError) {
+                    setAlerta({
+                        visible: true,
+                        tipo: 'error',
+                        titulo: 'Verifique los datos',
+                        mensaje: primerError,
+                    });
+                }
             }
         });
+    };
+
+    const handleNuevaConsulta = () => {
+        setFormData({
+            nombre: '',
+            apellidos: '',
+            email: '',
+            telefono: '',
+            cuit: '',
+            area: '',
+            mensaje: ''
+        });
+        setErrorArea('');
+        setFormSubmitted(false);
     };
 
     return (
         <PublicLayout auth={auth}>
             <Head title="Contacto y Sedes Provinciales - SEJ Consultora" />
+
+            {/* Alerta flotante de confirmación */}
+            {alerta.visible && (
+                <div
+                    role="alert"
+                    className={`fixed top-24 right-4 sm:right-6 z-50 max-w-sm w-[calc(100%-2rem)] rounded-2xl border p-4 shadow-xl backdrop-blur-md animate-fadeIn flex items-start gap-3 ${
+                        alerta.tipo === 'error'
+                            ? 'bg-red-50/95 border-red-200 text-red-900'
+                            : 'bg-emerald-50/95 border-emerald-200 text-emerald-900'
+                    }`}
+                >
+                    <div
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                            alerta.tipo === 'error'
+                                ? 'bg-red-100 text-red-600'
+                                : 'bg-emerald-100 text-emerald-600'
+                        }`}
+                    >
+                        {alerta.tipo === 'error' ? (
+                            <AlertCircle className="w-5 h-5" />
+                        ) : (
+                            <CheckCircle2 className="w-5 h-5" />
+                        )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                        <p className="text-sm font-bold leading-snug">{alerta.titulo}</p>
+                        <p
+                            className={`text-xs mt-0.5 leading-relaxed ${
+                                alerta.tipo === 'error' ? 'text-red-700' : 'text-emerald-700'
+                            }`}
+                        >
+                            {alerta.mensaje}
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setAlerta((prev) => ({ ...prev, visible: false }))}
+                        aria-label="Cerrar alerta"
+                        className={`p-1 rounded-lg transition-colors cursor-pointer ${
+                            alerta.tipo === 'error'
+                                ? 'text-red-500 hover:bg-red-100'
+                                : 'text-emerald-600 hover:bg-emerald-100'
+                        }`}
+                    >
+                        <X className="w-4 h-4" />
+                    </button>
+                </div>
+            )}
 
             <div className="bg-sej-surface py-12 lg:py-16 min-h-screen">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -73,26 +173,23 @@ export default function Contact({ auth, sedes = [], areas = [] }) {
                     {/* Breadcrumb y Encabezado con Staggered Fade-Up */}
                     <div className="mb-12">
                         <div
-                            className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-400 mb-3 transition-all duration-700 ease-out delay-75 ${
-                                heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-                            }`}
+                            className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-400 mb-3 transition-all duration-700 ease-out delay-75 ${heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                                }`}
                         >
                             <Link href="/" className="hover:text-sej-primary transition">Inicio</Link>
                             <span>&gt;</span>
                             <span className="text-sej-accent">Contacto</span>
                         </div>
                         <h1
-                            className={`text-4xl sm:text-5xl font-extrabold text-sej-primary tracking-tight leading-tight transition-all duration-700 ease-out delay-100 ${
-                                heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-                            }`}
+                            className={`text-4xl sm:text-5xl font-extrabold text-sej-primary tracking-tight leading-tight transition-all duration-700 ease-out delay-100 ${heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                                }`}
                         >
                             Estamos a su disposición. <br className="hidden sm:inline" />
                             <span className="text-sej-primary">Contáctenos hoy mismo.</span>
                         </h1>
                         <p
-                            className={`mt-3 text-base sm:text-lg text-gray-600 max-w-2xl leading-relaxed transition-all duration-700 ease-out delay-200 ${
-                                heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-                            }`}
+                            className={`mt-3 text-base sm:text-lg text-gray-600 max-w-2xl leading-relaxed transition-all duration-700 ease-out delay-200 ${heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                                }`}
                         >
                             Ya sea para una consulta jurídica compleja, una auditoría económica o asesoría estratégica empresarial, nuestro equipo está listo para proporcionarle la seguridad que necesita.
                         </p>
@@ -128,8 +225,8 @@ export default function Contact({ auth, sedes = [], areas = [] }) {
                                         </p>
                                         <button
                                             type="button"
-                                            onClick={() => setFormSubmitted(false)}
-                                            className="text-xs font-bold text-emerald-800 underline hover:text-emerald-900"
+                                            onClick={handleNuevaConsulta}
+                                            className="text-xs font-bold text-emerald-800 underline hover:text-emerald-900 cursor-pointer"
                                         >
                                             Enviar otra consulta
                                         </button>
@@ -146,7 +243,6 @@ export default function Contact({ auth, sedes = [], areas = [] }) {
                                                     required
                                                     value={formData.nombre}
                                                     onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
-                                                    placeholder="Ej. Juan"
                                                     className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
                                                 />
                                             </div>
@@ -159,7 +255,6 @@ export default function Contact({ auth, sedes = [], areas = [] }) {
                                                     required
                                                     value={formData.apellidos}
                                                     onChange={(e) => setFormData({ ...formData, apellidos: e.target.value })}
-                                                    placeholder="Ej. García"
                                                     className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
                                                 />
                                             </div>
@@ -175,7 +270,6 @@ export default function Contact({ auth, sedes = [], areas = [] }) {
                                                     required
                                                     value={formData.email}
                                                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                                    placeholder="juan.garcia@empresa.com"
                                                     className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
                                                 />
                                             </div>
@@ -187,7 +281,6 @@ export default function Contact({ auth, sedes = [], areas = [] }) {
                                                     type="tel"
                                                     value={formData.telefono}
                                                     onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
-                                                    placeholder="+54 9..."
                                                     className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
                                                 />
                                             </div>
@@ -211,19 +304,31 @@ export default function Contact({ auth, sedes = [], areas = [] }) {
                                         {/* Área a mandar el correo */}
                                         <div>
                                             <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                                                Área a mandar el correo
+                                                Área a mandar el correo <span className="text-red-500">*</span>
                                             </label>
                                             <SelectorPicker
                                                 width="100%"
                                                 value={formData.area}
-                                                onChange={(val) => setFormData({ ...formData, area: val })}
+                                                onChange={(val) => {
+                                                    setFormData({ ...formData, area: val });
+                                                    if (val) setErrorArea('');
+                                                }}
                                                 placeholder="Seleccione el área a la que desea mandar el correo..."
                                                 options={listaAreas.map((item, idx) => {
                                                     const nombreArea = typeof item === 'string' ? item : item.nombre;
                                                     return { value: nombreArea, label: nombreArea };
                                                 })}
-                                                triggerClassName="py-3 px-4 text-sm rounded-xl border-gray-200"
+                                                triggerClassName={`py-3 px-4 text-sm rounded-xl ${errorArea ? 'border-red-500 ring-1 ring-red-400 bg-red-50/20' : 'border-gray-200'
+                                                    }`}
                                             />
+                                            {errorArea && (
+                                                <p className="mt-1.5 text-xs text-red-600 font-medium flex items-center gap-1">
+                                                    <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                                        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                                                    </svg>
+                                                    {errorArea}
+                                                </p>
+                                            )}
                                         </div>
 
                                         <div>
@@ -279,8 +384,8 @@ export default function Contact({ auth, sedes = [], areas = [] }) {
                                             type="button"
                                             onClick={() => setSelectedProvincia(provincia)}
                                             className={`py-2 px-2.5 rounded-lg text-xs font-bold transition-all duration-200 text-center cursor-pointer ${selectedProvincia === provincia
-                                                    ? 'bg-sej-primary text-white shadow-sm scale-[1.02]'
-                                                    : 'text-gray-600 hover:text-sej-primary'
+                                                ? 'bg-sej-primary text-white shadow-sm scale-[1.02]'
+                                                : 'text-gray-600 hover:text-sej-primary'
                                                 }`}
                                         >
                                             {provincia}

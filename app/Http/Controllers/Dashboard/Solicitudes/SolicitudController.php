@@ -15,16 +15,28 @@ use Inertia\Inertia;
 class SolicitudController extends Controller
 {
     /**
-     * Muestra la Tabla Maestra de Gestión de la Bandeja de Solicitudes (RF-5.3)
+     * Asegura que la tabla solicitudes_contacto cuente con las columnas requeridas.
      */
-    public function ver(Request $request)
+    private function asegurarColumnasTabla(): void
     {
-        // Asegurar que la tabla tenga las columnas necesarias si aún no fueron creadas en la BD
-        if (Schema::hasTable('solicitudes_contacto') && ! Schema::hasColumn('solicitudes_contacto', 'area')) {
-            try {
+        if (! Schema::hasTable('solicitudes_contacto')) {
+            return;
+        }
+
+        try {
+            $faltantes = ! Schema::hasColumn('solicitudes_contacto', 'area')
+                || ! Schema::hasColumn('solicitudes_contacto', 'area_id')
+                || ! Schema::hasColumn('solicitudes_contacto', 'sede')
+                || ! Schema::hasColumn('solicitudes_contacto', 'prioridad')
+                || ! Schema::hasColumn('solicitudes_contacto', 'profesional_asignado_id');
+
+            if ($faltantes) {
                 Schema::table('solicitudes_contacto', function ($table) {
                     if (! Schema::hasColumn('solicitudes_contacto', 'area')) {
                         $table->string('area', 100)->nullable();
+                    }
+                    if (! Schema::hasColumn('solicitudes_contacto', 'area_id')) {
+                        $table->unsignedBigInteger('area_id')->nullable();
                     }
                     if (! Schema::hasColumn('solicitudes_contacto', 'sede')) {
                         $table->string('sede', 100)->nullable();
@@ -36,14 +48,96 @@ class SolicitudController extends Controller
                         $table->unsignedBigInteger('profesional_asignado_id')->nullable();
                     }
                 });
-            } catch (\Throwable $e) {
-                // Silencioso ante contingencias de permisos DDL
             }
+        } catch (\Throwable $e) {
+            // Silencioso ante contingencias de permisos DDL
         }
+    }
+
+    /**
+     * Determina si el usuario cuenta con perfil o permisos de Administrador Global.
+     */
+    private function esAdministrador(?User $user): bool
+    {
+        if (! $user || ! $user->estado) {
+            return false;
+        }
+
+        return $user->tienePermiso('usuarios.usuarios.ver')
+            || $user->tienePermiso('perfiles.perfiles.ver')
+            || $user->perfiles()
+                ->where('perfiles.estado', true)
+                ->wherePivot('estado', true)
+                ->where('perfiles.nombre', 'ilike', '%admin%')
+                ->exists();
+    }
+
+    /**
+     * Aplica filtro estricto de pertenencia de una solicitud a un área técnica específica.
+     */
+    private function aplicarFiltroPorArea($query, ?Area $areaModel, ?string $areaNombre = null): void
+    {
+        $tieneColAreaId = Schema::hasColumn('solicitudes_contacto', 'area_id');
+        $tieneColArea = Schema::hasColumn('solicitudes_contacto', 'area');
+
+        if (! $areaModel && empty($areaNombre)) {
+            $query->whereRaw('1 = 0');
+            return;
+        }
+
+        $nombreNormalizado = mb_strtolower(trim($areaModel ? $areaModel->nombre : (string) $areaNombre));
+
+        $query->where(function ($sub) use ($areaModel, $nombreNormalizado, $tieneColAreaId, $tieneColArea) {
+            if ($areaModel && $tieneColAreaId && $tieneColArea) {
+                $sub->where('solicitudes_contacto.area_id', $areaModel->id)
+                    ->orWhere(function ($legacy) use ($nombreNormalizado) {
+                        $legacy->whereNull('solicitudes_contacto.area_id')
+                            ->whereRaw('LOWER(TRIM(solicitudes_contacto.area)) = ?', [$nombreNormalizado]);
+                    });
+            } elseif ($areaModel && $tieneColAreaId) {
+                $sub->where('solicitudes_contacto.area_id', $areaModel->id);
+            } elseif ($tieneColArea && $nombreNormalizado !== '') {
+                $sub->whereRaw('LOWER(TRIM(solicitudes_contacto.area)) = ?', [$nombreNormalizado]);
+            } else {
+                $sub->whereRaw('1 = 0');
+            }
+        });
+    }
+
+    /**
+     * Muestra la Tabla Maestra de Gestión de la Bandeja de Solicitudes (RF-5.3)
+     */
+    public function ver(Request $request)
+    {
+        $this->asegurarColumnasTabla();
+
+        $usuarioAutenticado = $request->user();
+        $esAdmin = $this->esAdministrador($usuarioAutenticado);
+
+        // Obtener siempre el área actual asignada al usuario directamente desde la BD
+        $areaUsuario = ($usuarioAutenticado && $usuarioAutenticado->area_id)
+            ? Area::find($usuarioAutenticado->area_id)
+            : null;
+
+        // Callback para restringir expedientes estrictamente al área actual del profesional.
+        // Si el profesional fue desasignado de su área (area_id = null), no ve ninguna consulta.
+        $aplicarRestriccionArea = function ($q) use ($areaUsuario) {
+            if (! $areaUsuario) {
+                $q->whereRaw('1 = 0');
+                return;
+            }
+
+            $this->aplicarFiltroPorArea($q, $areaUsuario);
+        };
 
         $query = SolicitudContacto::query();
         if (Schema::hasColumn('solicitudes_contacto', 'profesional_asignado_id')) {
             $query->with('profesionalAsignado');
+        }
+
+        // Restricción estricta: los usuarios no administradores solo ven consultas de su área asignada actual
+        if (! $esAdmin) {
+            $aplicarRestriccionArea($query);
         }
 
         // 1. Buscador por texto libre (nombre, apellido, CUIT, servicio, correo, motivo)
@@ -64,11 +158,14 @@ class SolicitudController extends Controller
             $query->where('estado', $request->estado);
         }
 
-        // 3. Filtro desplegable por Área Técnica
-        if ($request->filled('area') && $request->area !== 'todas') {
-            if (Schema::hasColumn('solicitudes_contacto', 'area')) {
-                $query->where('area', $request->area);
-            }
+        // 3. Filtro por Área Técnica
+        $filtroArea = $request->input('area', 'todas');
+        if (! $esAdmin) {
+            // Un profesional no puede consultar otra área; si no tiene área asignada, queda vacío
+            $filtroArea = $areaUsuario ? $areaUsuario->nombre : '';
+        } elseif ($request->filled('area') && $request->area !== 'todas') {
+            $areaFiltroModel = Area::whereRaw('LOWER(TRIM(nombre)) = ?', [mb_strtolower(trim($request->area))])->first();
+            $this->aplicarFiltroPorArea($query, $areaFiltroModel, $request->area);
         }
 
         // 4. Filtro por Prioridad
@@ -88,15 +185,16 @@ class SolicitudController extends Controller
 
         $solicitudes = $query->orderBy('fecha_solicitud', 'desc')->orderBy('id', 'desc')->get();
 
-        // Cálculo de métricas operativas
-        $totalSolicitudes = SolicitudContacto::count();
-        $totalNuevas = SolicitudContacto::where('estado', 'nuevas')->count();
-        $totalEnRevision = SolicitudContacto::where('estado', 'en_revision')->count();
-        $totalConvertidas = SolicitudContacto::where('estado', 'convertidas')->count();
+        // Cálculo de métricas operativas contextuales al área del usuario
+        $baseMetricasQuery = SolicitudContacto::query();
+        if (! $esAdmin) {
+            $aplicarRestriccionArea($baseMetricasQuery);
+        }
 
-        $tasaConversion = $totalSolicitudes > 0
-            ? round(($totalConvertidas / $totalSolicitudes) * 100) . '%'
-            : '0%';
+        $totalSolicitudes = (clone $baseMetricasQuery)->count();
+        $totalNuevas = (clone $baseMetricasQuery)->where('estado', 'nuevas')->count();
+        $totalEnRevision = (clone $baseMetricasQuery)->where('estado', 'en_revision')->count();
+        $totalConvertidas = (clone $baseMetricasQuery)->where('estado', 'convertidas')->count();
 
         $metricas = [
             'consultasTotales' => $totalSolicitudes,
@@ -105,10 +203,21 @@ class SolicitudController extends Controller
             'convertidas' => $totalConvertidas,
         ];
 
-        // Profesionales activos del staff para derivación
-        $profesionales = User::where('estado', true)
-            ->select('id', 'name', 'apellido', 'email', 'matricula')
-            ->orderBy('name')
+        // Profesionales activos del staff para derivación con sus respectivas áreas
+        $profesionalesQuery = User::with('area')
+            ->where('estado', true)
+            ->select('id', 'name', 'apellido', 'email', 'matricula', 'area_id')
+            ->orderBy('name');
+
+        if (! $esAdmin) {
+            if ($areaUsuario) {
+                $profesionalesQuery->where('area_id', $areaUsuario->id);
+            } else {
+                $profesionalesQuery->whereRaw('1 = 0');
+            }
+        }
+
+        $profesionales = $profesionalesQuery
             ->get()
             ->map(function ($u) {
                 return [
@@ -116,13 +225,22 @@ class SolicitudController extends Controller
                     'nombre' => trim($u->name . ' ' . ($u->apellido ?? '')),
                     'email' => $u->email,
                     'matricula' => $u->matricula ?: 'S/M',
+                    'area_id' => $u->area_id,
+                    'area_nombre' => $u->area?->nombre ?: 'Sin Área Asignada',
                 ];
             });
 
-        // Áreas técnicas disponibles para el selector de filtros (desde el catálogo de Áreas)
+        // Áreas técnicas activas y conteo exacto de consultas (incluso en áreas sin profesionales asignados)
         try {
-            $areasDisponibles = Area::where('estado', true)->pluck('nombre')->filter()->values()->all();
+            $areasDB = Area::where('estado', true)
+                ->withCount(['usuarios as profesionales_count' => function ($q) {
+                    $q->where('estado', true);
+                }])
+                ->orderBy('nombre')
+                ->get();
+            $areasDisponibles = $areasDB->pluck('nombre')->filter()->values()->all();
         } catch (\Throwable $e) {
+            $areasDB = collect([]);
             $areasDisponibles = [];
         }
 
@@ -136,6 +254,45 @@ class SolicitudController extends Controller
             ];
         }
 
+        // Conteo por área para las pestañas/separadores de la bandeja
+        $conteosPorArea = [];
+        $areasInfo = [];
+        if ($esAdmin) {
+            if ($areasDB->isNotEmpty()) {
+                foreach ($areasDB as $areaItem) {
+                    $qArea = SolicitudContacto::query();
+                    $this->aplicarFiltroPorArea($qArea, $areaItem);
+                    $totalArea = $qArea->count();
+                    $conteosPorArea[$areaItem->nombre] = $totalArea;
+                    $areasInfo[] = [
+                        'id' => $areaItem->id,
+                        'nombre' => $areaItem->nombre,
+                        'profesionales_count' => (int) ($areaItem->profesionales_count ?? 0),
+                        'consultas_count' => $totalArea,
+                    ];
+                }
+            } else {
+                foreach ($areasDisponibles as $nombreArea) {
+                    $qArea = SolicitudContacto::query();
+                    $this->aplicarFiltroPorArea($qArea, null, $nombreArea);
+                    $totalArea = $qArea->count();
+                    $conteosPorArea[$nombreArea] = $totalArea;
+                    $areasInfo[] = [
+                        'id' => null,
+                        'nombre' => $nombreArea,
+                        'profesionales_count' => 0,
+                        'consultas_count' => $totalArea,
+                    ];
+                }
+            }
+        } else {
+            // Si es profesional y no admin, las áreas disponibles se acotan exclusivamente a su área actual
+            $areasDisponibles = $areaUsuario ? [$areaUsuario->nombre] : [];
+            if ($areaUsuario) {
+                $conteosPorArea[$areaUsuario->nombre] = $totalSolicitudes;
+            }
+        }
+
         $datosTransformados = $solicitudes->map(fn($s) => $s->toTablaArray())->values()->all();
 
         return Inertia::render('Dashboard/BandejaEntrada/Index', [
@@ -145,10 +302,17 @@ class SolicitudController extends Controller
             'metricasProp' => $metricas, // compatibilidad
             'profesionales' => $profesionales,
             'areasDisponibles' => $areasDisponibles,
+            'areasInfo' => $areasInfo,
+            'conteosPorArea' => $conteosPorArea,
+            'esAdmin' => $esAdmin,
+            'areaAsignada' => $areaUsuario ? [
+                'id' => $areaUsuario->id,
+                'nombre' => $areaUsuario->nombre,
+            ] : null,
             'filtros' => [
                 'search' => $request->input('search', ''),
                 'estado' => $request->input('estado', 'todos'),
-                'area' => $request->input('area', 'todas'),
+                'area' => $filtroArea,
                 'prioridad' => $request->input('prioridad', 'todas'),
                 'fecha_desde' => $request->input('fecha_desde', ''),
                 'fecha_hasta' => $request->input('fecha_hasta', ''),
@@ -161,6 +325,8 @@ class SolicitudController extends Controller
      */
     public function crear(Request $request)
     {
+        $this->asegurarColumnasTabla();
+
         $validated = $request->validate([
             'nombre' => 'required|string|max:100',
             'apellido' => 'nullable|string|max:100',
@@ -175,22 +341,65 @@ class SolicitudController extends Controller
             'estado' => 'nullable|string|in:nuevas,en_revision,convertidas',
         ]);
 
-        $solicitud = SolicitudContacto::create([
+        $usuario = $request->user();
+        $areaNombre = $validated['area'] ?? ($usuario?->area?->nombre ?? 'Contable y Tributaria');
+        $areaModel = Area::whereRaw('LOWER(TRIM(nombre)) = ?', [mb_strtolower(trim($areaNombre))])->first();
+        $areaId = $areaModel?->id ?? $usuario?->area_id;
+
+        $solicitudData = [
             'nombre' => $validated['nombre'],
             'apellido' => $validated['apellido'] ?? '',
             'cuit_cuil' => $validated['cuit_cuil'] ?? 'S/D',
             'telefono' => $validated['telefono'],
             'correo' => $validated['correo'],
             'servicio_interes' => $validated['servicio_interes'] ?? 'Asesoría General',
-            'area' => $validated['area'] ?? 'Contable y Tributaria',
+            'area' => $areaModel ? $areaModel->nombre : $areaNombre,
             'sede' => $validated['sede'] ?? 'Sede Central (Posadas)',
             'motivo_consulta' => $validated['motivo_consulta'],
             'prioridad' => strtoupper($validated['prioridad'] ?? 'MEDIA'),
             'estado' => $validated['estado'] ?? 'nuevas',
             'fecha_solicitud' => now(),
-        ]);
+        ];
+
+        if (Schema::hasTable('solicitudes_contacto') && Schema::hasColumn('solicitudes_contacto', 'area_id')) {
+            $solicitudData['area_id'] = $areaId;
+        }
+
+        $solicitud = SolicitudContacto::create($solicitudData);
 
         return redirect()->back()->with('success', "Solicitud {$solicitud->codigo} registrada exitosamente.");
+    }
+
+    /**
+     * Valida que el usuario actual tenga autorización sobre la solicitud según su área técnica asignada.
+     */
+    private function verificarAccesoSolicitud(?User $user, SolicitudContacto $solicitud): void
+    {
+        if (! $user) {
+            abort(403, 'Acceso denegado: Usuario no autenticado.');
+        }
+
+        if ($this->esAdministrador($user)) {
+            return;
+        }
+
+        // Si el profesional fue desasignado o no tiene un área asignada actualmente, no puede acceder a ninguna consulta
+        if (! $user->area_id) {
+            abort(403, 'Acceso denegado: No se encuentra asignado a ningún área técnica.');
+        }
+
+        $areaUsuario = Area::find($user->area_id);
+        $esDeSuArea = false;
+
+        if ($solicitud->area_id) {
+            $esDeSuArea = ((int) $user->area_id === (int) $solicitud->area_id);
+        } elseif ($areaUsuario && $solicitud->area) {
+            $esDeSuArea = (mb_strtolower(trim($areaUsuario->nombre)) === mb_strtolower(trim($solicitud->area)));
+        }
+
+        if (! $esDeSuArea) {
+            abort(403, 'Acceso denegado: Esta consulta pertenece a otra área técnica y solo puede ser gestionada por sus profesionales asignados.');
+        }
     }
 
     /**
@@ -198,6 +407,8 @@ class SolicitudController extends Controller
      */
     public function cambiarEstado(Request $request, SolicitudContacto $solicitud)
     {
+        $this->verificarAccesoSolicitud($request->user(), $solicitud);
+
         $validated = $request->validate([
             'estado' => 'required|string|in:nuevas,en_revision,convertidas',
         ]);
@@ -235,6 +446,8 @@ class SolicitudController extends Controller
      */
     public function derivar(Request $request, SolicitudContacto $solicitud)
     {
+        $this->verificarAccesoSolicitud($request->user(), $solicitud);
+
         $validated = $request->validate([
             'profesional_id' => 'required|exists:users,id',
             'observacion' => 'nullable|string|max:500',
@@ -263,6 +476,8 @@ class SolicitudController extends Controller
      */
     public function convertir(Request $request, SolicitudContacto $solicitud)
     {
+        $this->verificarAccesoSolicitud($request->user(), $solicitud);
+
         DB::transaction(function () use ($solicitud) {
             $solicitud->update(['estado' => 'convertidas']);
 
@@ -290,6 +505,8 @@ class SolicitudController extends Controller
      */
     public function deshabilitar(SolicitudContacto $solicitud)
     {
+        $this->verificarAccesoSolicitud(auth()->user(), $solicitud);
+
         $codigo = $solicitud->codigo;
         $solicitud->delete();
 
@@ -301,6 +518,8 @@ class SolicitudController extends Controller
      */
     public function crearPublica(Request $request)
     {
+        $this->asegurarColumnasTabla();
+
         $validated = $request->validate([
             'nombre' => 'required|string|max:100',
             'apellidos' => 'nullable|string|max:100',
@@ -308,35 +527,22 @@ class SolicitudController extends Controller
             'cuit_cuil' => 'required_without:cuit|string|max:30',
             'email' => 'required|email|max:150',
             'telefono' => 'required|string|max:50',
-            'area' => 'nullable|string|max:150',
+            'area' => 'required|string|max:150',
             'servicio' => 'nullable|string|max:150',
             'mensaje' => 'required|string|max:1500',
         ], [
+            'area.required' => 'Debe seleccionar el área de destino correspondiente a su consulta.',
             'cuit.required_without' => 'El campo CUIT o CUIL es obligatorio.',
             'cuit_cuil.required_without' => 'El campo CUIT o CUIL es obligatorio.',
         ]);
 
         $cuit = !empty($validated['cuit']) ? $validated['cuit'] : (!empty($validated['cuit_cuil']) ? $validated['cuit_cuil'] : 'S/D');
-        $area = $validated['area'] ?? null;
-
-        // Si no se envió área directa pero sí servicio, inferir área por compatibilidad
-        if (empty($area) && !empty($validated['servicio'])) {
-            $servLower = strtolower($validated['servicio']);
-            if (str_contains($servLower, 'legal') || str_contains($servLower, 'juríd')) {
-                $area = 'Jurídica y Legal';
-            } elseif (str_contains($servLower, 'habilit') || str_contains($servLower, 'gest')) {
-                $area = 'Gestoría y Habilitaciones';
-            } elseif (str_contains($servLower, 'auditor')) {
-                $area = 'Auditoría Técnica';
-            } else {
-                $area = 'Contable y Tributaria';
-            }
-        }
-
-        $areaFinal = $area ?: 'Contable y Tributaria';
+        $areaModel = Area::whereRaw('LOWER(TRIM(nombre)) = ?', [mb_strtolower(trim($validated['area']))])->first();
+        $areaFinal = $areaModel ? $areaModel->nombre : trim($validated['area']);
+        $areaId = $areaModel?->id;
         $servicioFinal = $validated['servicio'] ?? "Atención Área: {$areaFinal}";
 
-        $solicitud = SolicitudContacto::create([
+        $solicitudData = [
             'nombre' => $validated['nombre'],
             'apellido' => $validated['apellidos'] ?? '',
             'cuit_cuil' => $cuit,
@@ -349,11 +555,17 @@ class SolicitudController extends Controller
             'prioridad' => 'MEDIA',
             'estado' => 'nuevas',
             'fecha_solicitud' => now(),
-        ]);
+        ];
 
-        // Intento de envío del correo al área correspondiente (sin interrumpir la respuesta si falla el transporte de mail)
+        if (Schema::hasTable('solicitudes_contacto') && Schema::hasColumn('solicitudes_contacto', 'area_id')) {
+            $solicitudData['area_id'] = $areaId;
+        }
+
+        // La consulta queda registrada en el área seleccionada incluso si no hay profesionales asignados actualmente
+        $solicitud = SolicitudContacto::create($solicitudData);
+
+        // Intento de envío del correo de notificación ÚNICAMENTE a los profesionales activos del área seleccionada
         try {
-            $areaModel = Area::where('nombre', $areaFinal)->first();
             $destinatarios = [];
 
             if ($areaModel) {
@@ -362,10 +574,6 @@ class SolicitudController extends Controller
                     ->pluck('email')
                     ->filter()
                     ->toArray();
-            }
-
-            if (empty($destinatarios) && config('mail.from.address')) {
-                $destinatarios = [config('mail.from.address')];
             }
 
             if (!empty($destinatarios)) {

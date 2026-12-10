@@ -136,6 +136,8 @@ class UserController extends Controller
             'perfiles_id.*' => 'exists:perfiles,id',
         ]);
 
+        $areaAnteriorId = $usuario->area_id;
+
         $usuario->update([
             'name'      => $request->name,
             'apellido'  => $request->apellido,
@@ -145,6 +147,27 @@ class UserController extends Controller
             'area_id'   => $request->area_id,
             'sede_id'   => $request->sede_id,
         ]);
+
+        // Si el profesional fue desasignado o cambiado de área, liberar derivaciones abiertas del área anterior
+        if ($areaAnteriorId && (string) $areaAnteriorId !== (string) $request->area_id && \Illuminate\Support\Facades\Schema::hasTable('solicitudes_contacto')) {
+            $areaAnterior = \App\Models\Area::find($areaAnteriorId);
+            \App\Models\SolicitudContacto::where('profesional_asignado_id', $usuario->id)
+                ->where('estado', '!=', 'convertidas')
+                ->where(function ($q) use ($areaAnteriorId, $areaAnterior) {
+                    if (\Illuminate\Support\Facades\Schema::hasColumn('solicitudes_contacto', 'area_id')) {
+                        $q->where('area_id', $areaAnteriorId);
+                        if ($areaAnterior) {
+                            $q->orWhere(function ($legacy) use ($areaAnterior) {
+                                $legacy->whereNull('area_id')
+                                    ->whereRaw('LOWER(TRIM(area)) = ?', [mb_strtolower(trim($areaAnterior->nombre))]);
+                            });
+                        }
+                    } elseif ($areaAnterior) {
+                        $q->whereRaw('LOWER(TRIM(area)) = ?', [mb_strtolower(trim($areaAnterior->nombre))]);
+                    }
+                })
+                ->update(['profesional_asignado_id' => null]);
+        }
 
         if ($request->has('perfiles_id')) {
             $perfilesConEstado = [];

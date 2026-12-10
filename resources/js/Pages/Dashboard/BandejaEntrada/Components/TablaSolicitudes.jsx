@@ -116,7 +116,6 @@ export default function TablaSolicitudes({
                             <th className="py-3.5 px-4 min-w-[200px]">Cliente / Razón Social</th>
                             <th className="py-3.5 px-4 min-w-[160px]">Servicio de Interés</th>
                             <th className="py-3.5 px-3">Área</th>
-                            <th className="py-3.5 px-3">Sede</th>
                             <th className="py-3.5 px-3 text-center">Prioridad</th>
                             <th className="py-3.5 px-3 text-center">Estado</th>
                             <th className="py-3.5 px-4 pr-5 text-right min-w-[220px]">Acciones</th>
@@ -174,17 +173,7 @@ export default function TablaSolicitudes({
                                         {getAreaBadge(item.area)}
                                     </td>
 
-                                    {/* 7. Sede */}
-                                    <td className="py-3.5 px-3 text-gray-600 whitespace-nowrap">
-                                        <div className="flex items-center gap-1 text-[11px]">
-                                            <MapPin className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                                            <span className="truncate max-w-[120px]" title={item.sede}>
-                                                {item.sede ? item.sede.replace('Sede ', '') : 'Central'}
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    {/* 8. Prioridad */}
+                                    {/* 7. Prioridad */}
                                     <td className="py-3.5 px-3 text-center whitespace-nowrap">
                                         {getPrioridadBadge(item.prioridad)}
                                     </td>
@@ -273,7 +262,7 @@ export default function TablaSolicitudes({
                             ))
                         ) : (
                             <tr>
-                                <td colSpan="8" className="py-14 text-center">
+                                <td colSpan="7" className="py-14 text-center">
                                     <div className="flex flex-col items-center justify-center max-w-sm mx-auto">
                                         <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-3 border border-slate-200">
                                             <Briefcase className="w-6 h-6" />

@@ -101,6 +101,9 @@ export default function ModalDerivarProfesional({
                                 <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                                     {profesionales.map((prof) => {
                                         const esSeleccionado = String(profesionalId) === String(prof.id);
+                                        const esDeMismaArea = solicitud?.area && prof.area_nombre && 
+                                            solicitud.area.toLowerCase().trim() === prof.area_nombre.toLowerCase().trim();
+
                                         return (
                                             <div
                                                 key={prof.id}
@@ -116,11 +119,23 @@ export default function ModalDerivarProfesional({
                                                         {prof.nombre.charAt(0)}
                                                     </div>
                                                     <div>
-                                                        <p className="font-bold text-gray-900 leading-tight">
-                                                            {prof.nombre}
-                                                        </p>
-                                                        <p className="text-[11px] text-gray-500">
-                                                            {prof.email} {prof.matricula && prof.matricula !== 'S/M' ? `• Matrícula: ${prof.matricula}` : ''}
+                                                        <div className="flex items-center gap-2">
+                                                            <p className="font-bold text-gray-900 leading-tight">
+                                                                {prof.nombre}
+                                                            </p>
+                                                            {esDeMismaArea && (
+                                                                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded border border-emerald-200">
+                                                                    Área Correspondiente
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        <p className="text-[11px] text-gray-500 flex items-center gap-1.5 mt-0.5">
+                                                            <span>{prof.email}</span>
+                                                            {prof.area_nombre && (
+                                                                <span className="text-slate-600 bg-slate-100 px-1.5 py-0.2 rounded text-[10px] font-medium border border-slate-200">
+                                                                    {prof.area_nombre}
+                                                                </span>
+                                                            )}
                                                         </p>
                                                     </div>
                                                 </div>

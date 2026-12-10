@@ -25,6 +25,7 @@ class SolicitudContacto extends Model
         'prioridad',
         'fecha_solicitud',
         'area',
+        'area_id',
         'sede',
         'profesional_asignado_id',
     ];
@@ -62,6 +63,14 @@ class SolicitudContacto extends Model
     }
 
     /**
+     * Relación con el área técnica asignada
+     */
+    public function areaRelacion()
+    {
+        return $this->belongsTo(Area::class, 'area_id');
+    }
+
+    /**
      * Relación con el profesional asignado
      */
     public function profesionalAsignado()
@@ -80,7 +89,8 @@ class SolicitudContacto extends Model
             'nombre' => $this->nombre_completo,
             'prioridad' => strtoupper($this->prioridad ?? 'MEDIA'),
             'servicio' => $this->servicio_interes ?: 'Asesoría General',
-            'area' => $this->area ?: 'Área General',
+            'area' => $this->area ?: ($this->areaRelacion?->nombre ?: 'Área General'),
+            'area_id' => $this->area_id,
             'sede' => $this->sede ?: 'Sede Central (Posadas)',
             'cuit' => $this->cuit_cuil ?: 'S/D',
             'fecha' => $this->fecha_solicitud ? $this->fecha_solicitud->format('d/m/Y') : now()->format('d/m/Y'),
