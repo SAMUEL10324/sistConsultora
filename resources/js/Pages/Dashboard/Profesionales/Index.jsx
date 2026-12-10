@@ -380,25 +380,22 @@ export default function Index({ perfil = null, profesional = null }) {
                                     setData('activo', !data.activo);
                                 }
                             }}
-                            className={`flex items-center justify-between gap-4 p-4 rounded-2xl border transition-all duration-300 cursor-pointer select-none shrink-0 sm:min-w-[330px] ${
-                                data.activo
+                            className={`flex items-center justify-between gap-4 p-4 rounded-2xl border transition-all duration-300 cursor-pointer select-none shrink-0 sm:min-w-[330px] ${data.activo
                                     ? 'bg-emerald-50/60 border-emerald-200/90 hover:border-emerald-300'
                                     : 'bg-slate-50 border-slate-200 hover:border-slate-300'
-                            }`}
+                                }`}
                         >
                             <div className="space-y-0.5">
                                 <div className="flex items-center gap-2">
                                     <span
-                                        className={`w-2 h-2 rounded-full transition-colors duration-300 ${
-                                            data.activo
+                                        className={`w-2 h-2 rounded-full transition-colors duration-300 ${data.activo
                                                 ? 'bg-emerald-500 shadow-[0_0_6px_#10b981]'
                                                 : 'bg-slate-400'
-                                        }`}
+                                            }`}
                                     />
                                     <span
-                                        className={`text-xs sm:text-sm font-bold tracking-tight ${
-                                            data.activo ? 'text-emerald-950' : 'text-slate-700'
-                                        }`}
+                                        className={`text-xs sm:text-sm font-bold tracking-tight ${data.activo ? 'text-emerald-950' : 'text-slate-700'
+                                            }`}
                                     >
                                         {data.activo
                                             ? 'Perfil Público: Visible en la web'
@@ -406,9 +403,8 @@ export default function Index({ perfil = null, profesional = null }) {
                                     </span>
                                 </div>
                                 <p
-                                    className={`text-[11px] leading-snug pl-4 ${
-                                        data.activo ? 'text-emerald-700' : 'text-slate-500'
-                                    }`}
+                                    className={`text-[11px] leading-snug pl-4 ${data.activo ? 'text-emerald-700' : 'text-slate-500'
+                                        }`}
                                 >
                                     {data.activo
                                         ? 'Los clientes pueden ver tu ficha en el directorio'
@@ -421,14 +417,12 @@ export default function Index({ perfil = null, profesional = null }) {
                                 type="button"
                                 tabIndex={-1}
                                 aria-label="Alternar visibilidad pública del perfil"
-                                className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-300 ease-in-out focus:outline-none ${
-                                    data.activo ? 'bg-emerald-600' : 'bg-slate-300'
-                                }`}
+                                className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-300 ease-in-out focus:outline-none ${data.activo ? 'bg-emerald-600' : 'bg-slate-300'
+                                    }`}
                             >
                                 <span
-                                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition-transform duration-300 ease-in-out ${
-                                        data.activo ? 'translate-x-6' : 'translate-x-1'
-                                    }`}
+                                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition-transform duration-300 ease-in-out ${data.activo ? 'translate-x-6' : 'translate-x-1'
+                                        }`}
                                 />
                             </button>
                         </div>
@@ -936,19 +930,17 @@ export default function Index({ perfil = null, profesional = null }) {
                 onClick={(e) => {
                     if (e.target === e.currentTarget) setMostrarVistaPrevia(false);
                 }}
-                className={`fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 transition-all duration-300 ease-in-out ${
-                    mostrarVistaPrevia
+                className={`fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 transition-all duration-300 ease-in-out ${mostrarVistaPrevia
                         ? 'opacity-100 pointer-events-auto visible'
                         : 'opacity-0 pointer-events-none invisible'
-                }`}
+                    }`}
                 aria-hidden={!mostrarVistaPrevia}
             >
                 <div
-                    className={`bg-white w-full max-w-4xl rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden my-auto transition-all duration-300 ease-out ${
-                        mostrarVistaPrevia
+                    className={`bg-white w-full max-w-4xl rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden my-auto transition-all duration-300 ease-out ${mostrarVistaPrevia
                             ? 'opacity-100 translate-y-0 scale-100'
                             : 'opacity-0 translate-y-4 scale-95'
-                    }`}
+                        }`}
                 >
                     {/* Encabezado Superior en Azul Marino Institucional */}
                     <div className="bg-[#0B192C] px-6 py-4 flex items-center justify-between border-b border-amber-500/25">

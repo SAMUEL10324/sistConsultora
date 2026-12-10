@@ -15,18 +15,24 @@ export default function Index({ auth, areas = [], profesionales = [] }) {
     const [isModalAreaOpen, setIsModalAreaOpen] = useState(false);
     const [isModalCatalogosOpen, setIsModalCatalogosOpen] = useState(false);
     
-    // Selected Area State
+    // Selected Area States (separados para evitar datos residuales entre modales)
+    const [editingArea, setEditingArea] = useState(null);
     const [selectedArea, setSelectedArea] = useState(null);
 
     // Handlers
     const handleOpenCreateModal = () => {
-        setSelectedArea(null);
+        setEditingArea(null);
         setIsModalAreaOpen(true);
     };
 
     const handleEditArea = (area) => {
-        setSelectedArea(area);
+        setEditingArea(area);
         setIsModalAreaOpen(true);
+    };
+
+    const handleCloseAreaModal = () => {
+        setIsModalAreaOpen(false);
+        setEditingArea(null);
     };
 
     const handleToggleStatus = (area) => {
@@ -74,8 +80,8 @@ export default function Index({ auth, areas = [], profesionales = [] }) {
             {/* Modales */}
             <ModalArea 
                 isOpen={isModalAreaOpen} 
-                onClose={() => setIsModalAreaOpen(false)} 
-                areaToEdit={selectedArea}
+                onClose={handleCloseAreaModal} 
+                areaToEdit={editingArea}
             />
 
             <ModalIntegracionCatalogos 
