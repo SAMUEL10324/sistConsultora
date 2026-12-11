@@ -17,7 +17,8 @@ import {
     ShieldCheck,
     Lock,
     Tag,
-    Mail
+    Mail,
+    Inbox
 } from 'lucide-react';
 
 import DashboardLayout from '@/Layouts/DashboardLayout';
@@ -36,6 +37,11 @@ export default function Index({
     metricas,
     metricasProp,
     filtros = {},
+    bandejaActiva = 'general',
+    puedeVerGeneral = false,
+    puedeVerPersonal = false,
+    permisos = {},
+    contadoresBandejas = { general: 0, personal: 0 },
     profesionales = [],
     areasDisponibles = [],
     areasInfo = [],
@@ -46,6 +52,15 @@ export default function Index({
     // Lista de solicitudes sincronizadas con Laravel
     const listaSolicitudes = solicitudes ?? solicitudesProp ?? [];
     const datosMetricas = metricas || metricasProp || {};
+    const esBandejaPersonal = bandejaActiva === 'personal';
+    const mostrarTabsBandeja = Boolean(puedeVerGeneral && puedeVerPersonal);
+
+    // Permisos efectivos recibidos desde el backend para la bandeja activa
+    const permisosAccion = {
+        editar: Boolean(permisos?.editar),
+        deshabilitar: Boolean(permisos?.deshabilitar),
+        convertir: Boolean(permisos?.convertir),
+    };
 
     // Mapa rápido de información de áreas (profesionales asignados y consultas)
     const infoPorArea = areasInfo.reduce((acc, item) => {
@@ -64,33 +79,58 @@ export default function Index({
     const [fechaHasta, setFechaHasta] = useState(filtros.fecha_hasta || '');
 
     useEffect(() => {
+        setBusqueda(filtros.search || '');
+        setFiltroEstado(filtros.estado || 'todos');
         setFiltroArea(filtros.area || (esAdmin ? 'todas' : ''));
-    }, [filtros.area, esAdmin]);
+        setFechaDesde(filtros.fecha_desde || '');
+        setFechaHasta(filtros.fecha_hasta || '');
+    }, [filtros.search, filtros.estado, filtros.area, filtros.fecha_desde, filtros.fecha_hasta, esAdmin, bandejaActiva]);
 
     // Modales
     const [isModalDetalleOpen, setIsModalDetalleOpen] = useState(false);
     const [isModalDerivarOpen, setIsModalDerivarOpen] = useState(false);
     const [solicitudSeleccionada, setSolicitudSeleccionada] = useState(null);
 
+    // Cambio de pestaña entre Bandeja General y Mis Consultas
+    const handleCambiarBandeja = (nuevaBandeja) => {
+        if (nuevaBandeja === bandejaActiva) return;
+
+        setBusqueda('');
+        setFiltroEstado('todos');
+        setFechaDesde('');
+        setFechaHasta('');
+        setFiltroArea(esAdmin ? 'todas' : (areaAsignada ? areaAsignada.nombre : ''));
+
+        router.get(route('admision.ver'), { bandeja: nuevaBandeja }, {
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+        });
+    };
+
     // Función para aplicar filtros hacia el backend vía Inertia router.get
     const aplicarFiltros = useCallback((nuevosFiltros = {}) => {
+        const bandejaObjetivo = nuevosFiltros.bandeja !== undefined ? nuevosFiltros.bandeja : bandejaActiva;
         const areaObjetivo = nuevosFiltros.area !== undefined ? nuevosFiltros.area : filtroArea;
-        // Si no es admin y tiene área asignada, el área siempre queda fijada a su área
-        const areaFinal = (!esAdmin && areaAsignada) ? areaAsignada.nombre : areaObjetivo;
+        // Si está en bandeja general, no es admin y tiene área asignada, el área queda fijada a su área
+        const areaFinal = (bandejaObjetivo === 'general' && !esAdmin && areaAsignada)
+            ? areaAsignada.nombre
+            : areaObjetivo;
 
         const params = {
+            bandeja: bandejaObjetivo,
             search: nuevosFiltros.search !== undefined ? nuevosFiltros.search : busqueda,
             estado: nuevosFiltros.estado !== undefined ? nuevosFiltros.estado : filtroEstado,
-            area: areaFinal,
+            area: bandejaObjetivo === 'personal' ? 'todas' : areaFinal,
             fecha_desde: nuevosFiltros.fecha_desde !== undefined ? nuevosFiltros.fecha_desde : fechaDesde,
             fecha_hasta: nuevosFiltros.fecha_hasta !== undefined ? nuevosFiltros.fecha_hasta : fechaHasta,
         };
 
         // Limpiar parámetros vacíos o 'todos'
-        const paramsLimpios = {};
+        const paramsLimpios = { bandeja: params.bandeja };
         if (params.search) paramsLimpios.search = params.search;
         if (params.estado && params.estado !== 'todos') paramsLimpios.estado = params.estado;
-        if (params.area && params.area !== 'todas') paramsLimpios.area = params.area;
+        if (params.bandeja === 'general' && params.area && params.area !== 'todas') paramsLimpios.area = params.area;
         if (params.fecha_desde) paramsLimpios.fecha_desde = params.fecha_desde;
         if (params.fecha_hasta) paramsLimpios.fecha_hasta = params.fecha_hasta;
 
@@ -99,7 +139,7 @@ export default function Index({
             replace: true,
             preserveScroll: true,
         });
-    }, [busqueda, filtroEstado, filtroArea, fechaDesde, fechaHasta, esAdmin, areaAsignada]);
+    }, [busqueda, filtroEstado, filtroArea, fechaDesde, fechaHasta, esAdmin, areaAsignada, bandejaActiva]);
 
     // Debounce para búsqueda de texto libre
     useEffect(() => {
@@ -112,7 +152,7 @@ export default function Index({
         return () => clearTimeout(temporizador);
     }, [busqueda]);
 
-    // Limpieza de todos los filtros
+    // Limpieza de todos los filtros manteniendo la bandeja activa
     const handleLimpiarFiltros = () => {
         setBusqueda('');
         setFiltroEstado('todos');
@@ -122,8 +162,8 @@ export default function Index({
         const areaReseteada = esAdmin ? 'todas' : (areaAsignada ? areaAsignada.nombre : 'todas');
         setFiltroArea(areaReseteada);
 
-        const params = {};
-        if (!esAdmin && areaAsignada) {
+        const params = { bandeja: bandejaActiva };
+        if (!esBandejaPersonal && !esAdmin && areaAsignada) {
             params.area = areaAsignada.nombre;
         }
 
@@ -137,7 +177,7 @@ export default function Index({
     const hayFiltrosActivos = Boolean(
         busqueda ||
         (filtroEstado && filtroEstado !== 'todos') ||
-        (esAdmin && filtroArea && filtroArea !== 'todas') ||
+        (!esBandejaPersonal && esAdmin && filtroArea && filtroArea !== 'todas') ||
         fechaDesde ||
         fechaHasta
     );
@@ -228,24 +268,91 @@ export default function Index({
 
             <div className="max-w-[1440px] mx-auto space-y-5">
 
-                {/* Cabecera Principal del Módulo */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-gray-200/90 shadow-2xs">
-                    <div>
-                        <div className="flex items-center gap-2 text-blue-700 font-extrabold text-xs uppercase tracking-wider mb-1">
-                            <Layers className="w-4 h-4" />
-                            <span>GESTIÓN DE CONSULTAS</span>
+                {/* Cabecera Principal del Módulo + Navegación por Pestañas (Pills) */}
+                <div className="bg-white p-5 sm:p-6 rounded-xl border border-gray-200/90 shadow-sm space-y-4">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <div className="flex items-center gap-2 text-[#0B192C] font-extrabold text-xs uppercase tracking-wider mb-1">
+                                {esBandejaPersonal ? (
+                                    <UserCheck className="w-4 h-4 text-[#b5811c]" />
+                                ) : (
+                                    <Layers className="w-4 h-4 text-blue-700" />
+                                )}
+                                <span className={esBandejaPersonal ? 'text-[#b5811c]' : 'text-blue-700'}>
+                                    {esBandejaPersonal ? 'MI BANDEJA ASIGNADA' : 'GESTIÓN DE CONSULTAS'}
+                                </span>
+                            </div>
+                            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                                {esBandejaPersonal ? 'Mis Consultas' : 'Bandeja de Solicitudes'}
+                            </h1>
+                            <p className="text-xs sm:text-sm text-slate-500 max-w-3xl mt-1 leading-relaxed">
+                                {esBandejaPersonal
+                                    ? 'Solicitudes enviadas directamente a tu perfil profesional desde la sección pública de Servicios y Profesionales o derivadas a tu atención.'
+                                    : 'Supervise el flujo de prospectos entrantes, derive expedientes a los profesionales técnicos y convierta las solicitudes aprobadas en clientes formales sin reingresar información.'}
+                            </p>
                         </div>
-                        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                            Bandeja de Solicitudes
-                        </h1>
-                        <p className="text-xs sm:text-sm text-slate-500 max-w-3xl mt-1 leading-relaxed">
-                            Supervise el flujo de prospectos entrantes, derive expedientes a los profesionales técnicos y convierta las solicitudes aprobadas en clientes formales sin reingresar información.
-                        </p>
+
+                        {/* Pestañas estilo Pills (solo si el usuario tiene acceso a ambas bandejas) */}
+                        {mostrarTabsBandeja && (
+                            <div className="inline-flex items-center gap-1.5 bg-slate-100/90 p-1.5 rounded-xl border border-slate-200/80 self-start md:self-center shrink-0">
+                                {puedeVerGeneral && (
+                                    <button
+                                        type="button"
+                                        onClick={() => handleCambiarBandeja('general')}
+                                        className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                                            !esBandejaPersonal
+                                                ? 'bg-[#0B192C] text-white shadow-sm'
+                                                : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
+                                        }`}
+                                    >
+                                        <Inbox className={`w-4 h-4 ${!esBandejaPersonal ? 'text-amber-400' : 'text-slate-400'}`} />
+                                        <span>Bandeja General</span>
+                                        {(contadoresBandejas?.general ?? 0) > 0 && (
+                                            <span
+                                                className={`text-[11px] px-2 py-0.5 rounded-full font-extrabold ${
+                                                    !esBandejaPersonal
+                                                        ? 'bg-white/15 text-amber-300'
+                                                        : 'bg-slate-200 text-slate-700'
+                                                }`}
+                                            >
+                                                {contadoresBandejas.general}
+                                            </span>
+                                        )}
+                                    </button>
+                                )}
+
+                                {puedeVerPersonal && (
+                                    <button
+                                        type="button"
+                                        onClick={() => handleCambiarBandeja('personal')}
+                                        className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                                            esBandejaPersonal
+                                                ? 'bg-[#0B192C] text-white shadow-sm'
+                                                : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
+                                        }`}
+                                    >
+                                        <UserCheck className={`w-4 h-4 ${esBandejaPersonal ? 'text-amber-400' : 'text-slate-400'}`} />
+                                        <span>Mis Consultas</span>
+                                        {(contadoresBandejas?.personal ?? 0) > 0 && (
+                                            <span
+                                                className={`text-[11px] px-2 py-0.5 rounded-full font-extrabold ${
+                                                    esBandejaPersonal
+                                                        ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
+                                                        : 'bg-amber-100 text-amber-800 border border-amber-200'
+                                                }`}
+                                            >
+                                                {contadoresBandejas.personal}
+                                            </span>
+                                        )}
+                                    </button>
+                                )}
+                            </div>
+                        )}
                     </div>
                 </div>
 
-                {/* Banner de Área Asignada o Sin Área para Profesionales (Acceso Restringido) */}
-                {!esAdmin && areaAsignada && (
+                {/* Banner de Área Asignada o Sin Área para Profesionales (Solo en Bandeja General) */}
+                {!esBandejaPersonal && !esAdmin && areaAsignada && (
                     <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white p-4 sm:p-5 rounded-2xl shadow-sm border border-blue-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-3.5">
                             <div className="w-11 h-11 rounded-xl bg-blue-600/30 border border-blue-400/40 flex items-center justify-center shrink-0 shadow-inner">
@@ -271,7 +378,7 @@ export default function Index({
                     </div>
                 )}
 
-                {!esAdmin && !areaAsignada && (
+                {!esBandejaPersonal && !esAdmin && !areaAsignada && (
                     <div className="bg-amber-50 border border-amber-200 text-amber-950 p-4 sm:p-5 rounded-2xl shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-3.5">
                             <div className="w-11 h-11 rounded-xl bg-amber-100 border border-amber-200 flex items-center justify-center shrink-0">
@@ -285,15 +392,15 @@ export default function Index({
                                     No tenés un área técnica asignada actualmente
                                 </h3>
                                 <p className="text-xs text-amber-800 mt-0.5">
-                                    Mientras no estés vinculado a un área técnica, no se mostrarán consultas en tu bandeja de entrada.
+                                    Mientras no estés vinculado a un área técnica, no se mostrarán consultas en la bandeja general.
                                 </p>
                             </div>
                         </div>
                     </div>
                 )}
 
-                {/* Barra de Separación por Área Técnica (Visible para Administradores) */}
-                {esAdmin && (
+                {/* Barra de Separación por Área Técnica (Visible para Administradores en Bandeja General) */}
+                {!esBandejaPersonal && esAdmin && (
                     <div className="bg-white p-4 rounded-2xl border border-gray-200/90 shadow-2xs space-y-2.5">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 px-1">
                             <div className="flex items-center gap-2 text-xs font-bold text-gray-700 uppercase tracking-wider">
@@ -421,7 +528,7 @@ export default function Index({
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-1">
 
                         {/* 1. Buscador por texto libre (nombre o CUIT) */}
-                        <div className="lg:col-span-4 relative">
+                        <div className={`${esBandejaPersonal ? 'lg:col-span-5' : 'lg:col-span-4'} relative`}>
                             <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">
                                 Buscar por Texto Libre
                             </label>
@@ -450,7 +557,7 @@ export default function Index({
                         </div>
 
                         {/* 2. Filtro desplegable por Estado Actual */}
-                        <div className="lg:col-span-2">
+                        <div className={esBandejaPersonal ? 'lg:col-span-3' : 'lg:col-span-2'}>
                             <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">
                                 Estado Actual
                             </label>
@@ -471,40 +578,42 @@ export default function Index({
                             />
                         </div>
 
-                        {/* 3. Filtro desplegable por Área Técnica */}
-                        <div className="lg:col-span-3">
-                            <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1 flex items-center justify-between">
-                                <span>Área Técnica</span>
-                                {!esAdmin && (
-                                    <span className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200 font-bold flex items-center gap-1">
-                                        <Lock className="w-2.5 h-2.5" /> Fijo
-                                    </span>
+                        {/* 3. Filtro desplegable por Área Técnica (solo en Bandeja General) */}
+                        {!esBandejaPersonal && (
+                            <div className="lg:col-span-3">
+                                <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1 flex items-center justify-between">
+                                    <span>Área Técnica</span>
+                                    {!esAdmin && (
+                                        <span className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200 font-bold flex items-center gap-1">
+                                            <Lock className="w-2.5 h-2.5" /> Fijo
+                                        </span>
+                                    )}
+                                </label>
+                                {!esAdmin ? (
+                                    <div className="py-2 px-3 text-xs sm:text-sm bg-slate-100 border border-slate-200 rounded-xl text-slate-800 font-bold flex items-center gap-2">
+                                        <ShieldCheck className={`w-4 h-4 shrink-0 ${areaAsignada ? 'text-blue-600' : 'text-amber-600'}`} />
+                                        <span className="truncate">{areaAsignada ? areaAsignada.nombre : 'Sin área asignada'}</span>
+                                    </div>
+                                ) : (
+                                    <SelectorPicker
+                                        width="100%"
+                                        value={filtroArea}
+                                        onChange={(val) => {
+                                            setFiltroArea(val);
+                                            aplicarFiltros({ area: val });
+                                        }}
+                                        options={[
+                                            { value: 'todas', label: 'Todas las Áreas' },
+                                            ...areasDisponibles.map((area) => ({ value: area, label: area })),
+                                        ]}
+                                        triggerClassName="py-2 px-3 text-xs sm:text-sm bg-slate-50 border-gray-200 rounded-xl"
+                                    />
                                 )}
-                            </label>
-                            {!esAdmin ? (
-                                <div className="py-2 px-3 text-xs sm:text-sm bg-slate-100 border border-slate-200 rounded-xl text-slate-800 font-bold flex items-center gap-2">
-                                    <ShieldCheck className={`w-4 h-4 shrink-0 ${areaAsignada ? 'text-blue-600' : 'text-amber-600'}`} />
-                                    <span className="truncate">{areaAsignada ? areaAsignada.nombre : 'Sin área asignada'}</span>
-                                </div>
-                            ) : (
-                                <SelectorPicker
-                                    width="100%"
-                                    value={filtroArea}
-                                    onChange={(val) => {
-                                        setFiltroArea(val);
-                                        aplicarFiltros({ area: val });
-                                    }}
-                                    options={[
-                                        { value: 'todas', label: 'Todas las Áreas' },
-                                        ...areasDisponibles.map((area) => ({ value: area, label: area })),
-                                    ]}
-                                    triggerClassName="py-2 px-3 text-xs sm:text-sm bg-slate-50 border-gray-200 rounded-xl"
-                                />
-                            )}
-                        </div>
+                            </div>
+                        )}
 
                         {/* 4. Rango de Fechas: Desde y Hasta */}
-                        <div className="lg:col-span-3 grid grid-cols-2 gap-2">
+                        <div className={`${esBandejaPersonal ? 'lg:col-span-4' : 'lg:col-span-3'} grid grid-cols-2 gap-2`}>
                             <div>
                                 <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">
                                     Fecha Desde
@@ -546,6 +655,9 @@ export default function Index({
                 {modoVista === 'tabla' ? (
                     <TablaSolicitudes
                         solicitudes={listaSolicitudes}
+                        permisos={permisosAccion}
+                        bandejaActiva={bandejaActiva}
+                        hayFiltrosActivos={hayFiltrosActivos}
                         onMarcarRevisada={handleMarcarRevisada}
                         onDerivar={handleAbrirDerivar}
                         onConvertir={handleConvertir}
@@ -555,6 +667,9 @@ export default function Index({
                 ) : (
                     <TarjetasSolicitudes
                         solicitudes={listaSolicitudes}
+                        permisos={permisosAccion}
+                        bandejaActiva={bandejaActiva}
+                        hayFiltrosActivos={hayFiltrosActivos}
                         onMarcarRevisada={handleMarcarRevisada}
                         onDerivar={handleAbrirDerivar}
                         onConvertir={handleConvertir}
@@ -569,6 +684,7 @@ export default function Index({
             <ModalDetalleSolicitud
                 solicitud={solicitudSeleccionada}
                 isOpen={isModalDetalleOpen}
+                permisos={permisosAccion}
                 onClose={() => {
                     setIsModalDetalleOpen(false);
                     setSolicitudSeleccionada(null);
@@ -579,16 +695,18 @@ export default function Index({
             />
 
             {/* Modal: Derivar a Profesional */}
-            <ModalDerivarProfesional
-                solicitud={solicitudSeleccionada}
-                profesionales={profesionales}
-                isOpen={isModalDerivarOpen}
-                onClose={() => {
-                    setIsModalDerivarOpen(false);
-                    setSolicitudSeleccionada(null);
-                }}
-                onDerivar={handleConfirmarDerivar}
-            />
+            {permisosAccion.editar && (
+                <ModalDerivarProfesional
+                    solicitud={solicitudSeleccionada}
+                    profesionales={profesionales}
+                    isOpen={isModalDerivarOpen}
+                    onClose={() => {
+                        setIsModalDerivarOpen(false);
+                        setSolicitudSeleccionada(null);
+                    }}
+                    onDerivar={handleConfirmarDerivar}
+                />
+            )}
         </>
     );
 }

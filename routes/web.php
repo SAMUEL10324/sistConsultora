@@ -14,6 +14,8 @@ use App\Http\Controllers\Dashboard\Areas\AreaController;
 use App\Models\Area;
 use App\Models\PerfilProfesional;
 use App\Models\Sede;
+use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use App\Http\Controllers\Dashboard\Profesionales\PerfilProfesionalController;
 use App\Http\Controllers\Dashboard\Profesionales\ProfesionalesController;
@@ -118,10 +120,41 @@ Route::get('/', function () use ($obtenerProfesionalesPublicosActivos) {
 Route::get('/about', function () {
     return Inertia::render('About');
 })->name('about');
-Route::get('/contact', function () {
+$obtenerProfesionalContacto = function (Request $request): ?array {
+    $profesionalId = $request->query('profesional_id');
+    if (! $profesionalId || ! is_numeric($profesionalId)) {
+        return null;
+    }
+
+    try {
+        $usuario = User::with(['area', 'sede'])
+            ->where('id', (int) $profesionalId)
+            ->where('estado', true)
+            ->first();
+
+        if (! $usuario) {
+            return null;
+        }
+
+        return [
+            'id'     => $usuario->id,
+            'nombre' => trim($usuario->name . ' ' . ($usuario->apellido ?? '')),
+            'area'   => $usuario->area?->nombre ?: null,
+            'sede'   => $usuario->sede?->nombre ?: null,
+        ];
+    } catch (\Throwable $e) {
+        return null;
+    }
+};
+
+Route::get('/contact', function (Request $request) use ($obtenerProfesionalContacto) {
     $sedes = Sede::where('estado', true)->get();
     $areas = Area::where('estado', true)->orderBy('nombre')->get();
-    return Inertia::render('Contact', ['sedes' => $sedes, 'areas' => $areas]);
+    return Inertia::render('Contact', [
+        'sedes' => $sedes,
+        'areas' => $areas,
+        'profesionalSeleccionado' => $obtenerProfesionalContacto($request),
+    ]);
 })->name('contact');
 Route::get('/services', function () use ($obtenerProfesionalesPublicosActivos, $obtenerCategoriasAreasPublicas) {
     $profesionales = $obtenerProfesionalesPublicosActivos();
@@ -143,10 +176,14 @@ Route::get('/servicios', function () use ($obtenerProfesionalesPublicosActivos, 
     ]);
 });
 
-Route::get('/contacto', function () {
+Route::get('/contacto', function (Request $request) use ($obtenerProfesionalContacto) {
     $sedes = Sede::where('estado', true)->get();
     $areas = Area::where('estado', true)->orderBy('nombre')->get();
-    return Inertia::render('Contact', ['sedes' => $sedes, 'areas' => $areas]);
+    return Inertia::render('Contact', [
+        'sedes' => $sedes,
+        'areas' => $areas,
+        'profesionalSeleccionado' => $obtenerProfesionalContacto($request),
+    ]);
 });
 Route::post('/contacto', [SolicitudController::class, 'crearPublica'])->name('contacto.enviar');
 Route::post('/asistente-chat', [ChatBotController::class, 'ask'])->name('chatbot.ask');
@@ -162,8 +199,8 @@ Route::get('/dashboard', function () {
             return redirect()->route('admin.usuarios.ver');
         }
 
-        // 2. Si tiene permiso para ver la Bandeja de Solicitudes (Admisión)
-        if ($user->tienePermiso('admision.solicitudes.ver')) {
+        // 2. Si tiene permiso para ver la Bandeja General o Mi Bandeja Asignada (Admisión)
+        if ($user->tienePermiso('admision.solicitudes.ver') || $user->tienePermiso('admision.bandeja_profesional.ver')) {
             return redirect()->route('admision.ver');
         }
 
@@ -192,7 +229,7 @@ Route::get('/dashboard', function () {
 // Bandeja de Solicitud (RF-5 / Admisión)
 Route::middleware(['auth', 'verified'])->prefix('dashboard/admision')->name('admision.')->group(function () {
     Route::get('/', [SolicitudController::class, 'ver'])
-        ->middleware('permission:admision.solicitudes.ver')
+        ->middleware('permission:admision.solicitudes.ver|admision.bandeja_profesional.ver')
         ->name('ver');
 
     Route::post('/', [SolicitudController::class, 'crear'])
@@ -200,11 +237,11 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard/admision')->name('adm
         ->name('crear');
 
     Route::patch('/{solicitud}/estado', [SolicitudController::class, 'cambiarEstado'])
-        ->middleware('permission:admision.solicitudes.editar')
+        ->middleware('permission:admision.solicitudes.editar|admision.bandeja_profesional.editar')
         ->name('cambiar_estado');
 
     Route::post('/{solicitud}/derivar', [SolicitudController::class, 'derivar'])
-        ->middleware('permission:admision.solicitudes.editar')
+        ->middleware('permission:admision.solicitudes.editar|admision.bandeja_profesional.editar')
         ->name('derivar');
 
     Route::post('/{solicitud}/convertir', [SolicitudController::class, 'convertir'])
@@ -212,7 +249,7 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard/admision')->name('adm
         ->name('convertir');
 
     Route::delete('/{solicitud}', [SolicitudController::class, 'deshabilitar'])
-        ->middleware('permission:admision.solicitudes.deshabilitar')
+        ->middleware('permission:admision.solicitudes.deshabilitar|admision.bandeja_profesional.deshabilitar')
         ->name('deshabilitar');
 });
 

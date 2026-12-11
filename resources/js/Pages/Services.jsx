@@ -90,22 +90,24 @@ export default function Services({
         return origen.filter((p) => p && p.activo !== false);
     }, [profesionales, profesionalesPublicos]);
 
-    // Áreas únicas extraídas dinámicamente de los profesionales cargados
+    // Áreas tomadas del catálogo de áreas activas creadas en el sistema
     const areasUnicas = useMemo(() => {
+        const desdeCatalogo = Array.isArray(areasDisponibles)
+            ? areasDisponibles
+                .map((a) => (typeof a === 'string' ? a : a?.nombre || '').trim())
+                .filter(Boolean)
+            : [];
+
+        if (desdeCatalogo.length > 0) {
+            return [...new Set(desdeCatalogo)];
+        }
+
         const desdePerfiles = directorioReal
             .map((p) => (p.area || p.category || '').trim())
             .filter(Boolean);
 
-        if (desdePerfiles.length > 0) {
-            return [...new Set(desdePerfiles)];
-        }
-
-        const desdeCatalogo = Array.isArray(areasDisponibles)
-            ? areasDisponibles.map((a) => (a || '').trim()).filter(Boolean)
-            : [];
-
-        return desdeCatalogo.length > 0 ? [...new Set(desdeCatalogo)] : CATEGORIAS_BASE;
-    }, [directorioReal, areasDisponibles]);
+        return desdePerfiles.length > 0 ? [...new Set(desdePerfiles)] : CATEGORIAS_BASE;
+    }, [areasDisponibles, directorioReal]);
 
     // Sedes únicas extraídas dinámicamente de los profesionales cargados
     const sedesUnicas = useMemo(() => {
@@ -187,7 +189,8 @@ export default function Services({
                 servicios.includes(query);
 
             const matchesArea =
-                selectedAreas.length === 0 || selectedAreas.includes(areaValor);
+                selectedAreas.length === 0 ||
+                selectedAreas.some((a) => a.trim().toLowerCase() === areaLower);
 
             const matchesSede =
                 selectedSedes.length === 0 || selectedSedes.includes(sedeValor);
@@ -654,7 +657,9 @@ export default function Services({
                                                         Ver perfil
                                                     </button>
                                                     <Link
-                                                        href={`/contacto?profesional=${encodeURIComponent(
+                                                        href={`/contacto?profesional_id=${encodeURIComponent(
+                                                            esp.user_id ?? ''
+                                                        )}&profesional=${encodeURIComponent(
                                                             esp.name || ''
                                                         )}&area=${encodeURIComponent(esp.area || '')}`}
                                                         className="w-full py-2 px-2 text-xs font-semibold bg-sej-primary text-white rounded-lg hover:bg-opacity-90 transition text-center"
@@ -771,7 +776,9 @@ export default function Services({
 
                                 <div className="shrink-0">
                                     <Link
-                                        href={`/contacto?profesional=${encodeURIComponent(
+                                        href={`/contacto?profesional_id=${encodeURIComponent(
+                                            selectedProfesional.user_id ?? ''
+                                        )}&profesional=${encodeURIComponent(
                                             selectedProfesional.name || ''
                                         )}&area=${encodeURIComponent(selectedProfesional.area || '')}`}
                                         className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#0B192C] hover:bg-slate-800 text-white font-bold text-xs sm:text-sm shadow-md transition-all whitespace-nowrap"

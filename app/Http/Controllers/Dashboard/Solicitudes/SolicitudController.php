@@ -106,21 +106,58 @@ class SolicitudController extends Controller
 
     /**
      * Muestra la Tabla Maestra de Gestión de la Bandeja de Solicitudes (RF-5.3)
+     * Soporta la Bandeja General (admision.solicitudes) y Mi Bandeja Asignada (admision.bandeja_profesional).
      */
     public function ver(Request $request)
     {
         $this->asegurarColumnasTabla();
 
         $usuarioAutenticado = $request->user();
+        if (! $usuarioAutenticado) {
+            abort(403, 'Acceso denegado: Usuario no autenticado.');
+        }
+
+        // Permisos reales del usuario autenticado sobre Admisión
+        $puedeVerGeneral = $usuarioAutenticado->tienePermiso('admision.solicitudes.ver');
+        $puedeVerPersonal = $usuarioAutenticado->tienePermiso('admision.bandeja_profesional.ver');
+
+        if (! $puedeVerGeneral && ! $puedeVerPersonal) {
+            abort(403, 'Acceso denegado: No posee permisos para acceder al módulo de Admisión.');
+        }
+
+        // Determinar la bandeja activa respetando estrictamente los permisos del usuario
+        if ($puedeVerGeneral && $puedeVerPersonal) {
+            $bandejaActiva = $request->input('bandeja') === 'personal' ? 'personal' : 'general';
+        } elseif ($puedeVerPersonal) {
+            $bandejaActiva = 'personal';
+        } else {
+            $bandejaActiva = 'general';
+        }
+
+        $puedeEditarGeneral = $usuarioAutenticado->tienePermiso('admision.solicitudes.editar');
+        $puedeEditarPersonal = $usuarioAutenticado->tienePermiso('admision.bandeja_profesional.editar');
+        $puedeDeshabilitarGeneral = $usuarioAutenticado->tienePermiso('admision.solicitudes.deshabilitar');
+        $puedeDeshabilitarPersonal = $usuarioAutenticado->tienePermiso('admision.bandeja_profesional.deshabilitar');
+        $puedeConvertir = $usuarioAutenticado->tienePermiso('admision.transformar.convertir');
+
+        $puedeEditarActiva = $bandejaActiva === 'personal'
+            ? ($puedeEditarPersonal || $puedeEditarGeneral)
+            : $puedeEditarGeneral;
+
+        $puedeDeshabilitarActiva = $bandejaActiva === 'personal'
+            ? ($puedeDeshabilitarPersonal || $puedeDeshabilitarGeneral)
+            : $puedeDeshabilitarGeneral;
+
         $esAdmin = $this->esAdministrador($usuarioAutenticado);
+        $tieneColProfesional = Schema::hasColumn('solicitudes_contacto', 'profesional_asignado_id');
 
         // Obtener siempre el área actual asignada al usuario directamente desde la BD
-        $areaUsuario = ($usuarioAutenticado && $usuarioAutenticado->area_id)
+        $areaUsuario = ($usuarioAutenticado->area_id)
             ? Area::find($usuarioAutenticado->area_id)
             : null;
 
-        // Callback para restringir expedientes estrictamente al área actual del profesional.
-        // Si el profesional fue desasignado de su área (area_id = null), no ve ninguna consulta.
+        // Callback para restringir expedientes estrictamente al área actual del profesional en bandeja general.
+        // Si el profesional fue desasignado de su área (area_id = null), no ve ninguna consulta general.
         $aplicarRestriccionArea = function ($q) use ($areaUsuario) {
             if (! $areaUsuario) {
                 $q->whereRaw('1 = 0');
@@ -131,13 +168,28 @@ class SolicitudController extends Controller
         };
 
         $query = SolicitudContacto::query();
-        if (Schema::hasColumn('solicitudes_contacto', 'profesional_asignado_id')) {
+        if ($tieneColProfesional) {
             $query->with('profesionalAsignado');
         }
 
-        // Restricción estricta: los usuarios no administradores solo ven consultas de su área asignada actual
-        if (! $esAdmin) {
-            $aplicarRestriccionArea($query);
+        // Filtrado base según la bandeja activa
+        if ($bandejaActiva === 'personal') {
+            if ($tieneColProfesional) {
+                $query->where('profesional_asignado_id', $usuarioAutenticado->id);
+            } else {
+                $query->whereRaw('1 = 0');
+            }
+        } else {
+            // En Bandeja General solo se muestran consultas generales (sin profesional específico asignado),
+            // evitando que las consultas directas a un profesional sean visibles para otros miembros del área.
+            if ($tieneColProfesional) {
+                $query->whereNull('profesional_asignado_id');
+            }
+
+            if (! $esAdmin) {
+                // En bandeja general, los usuarios no administradores solo ven consultas de su área asignada actual
+                $aplicarRestriccionArea($query);
+            }
         }
 
         // 1. Buscador por texto libre (nombre, apellido, CUIT, servicio, correo, motivo)
@@ -158,9 +210,11 @@ class SolicitudController extends Controller
             $query->where('estado', $request->estado);
         }
 
-        // 3. Filtro por Área Técnica
+        // 3. Filtro por Área Técnica (aplica en bandeja general)
         $filtroArea = $request->input('area', 'todas');
-        if (! $esAdmin) {
+        if ($bandejaActiva === 'personal') {
+            $filtroArea = 'todas';
+        } elseif (! $esAdmin) {
             // Un profesional no puede consultar otra área; si no tiene área asignada, queda vacío
             $filtroArea = $areaUsuario ? $areaUsuario->nombre : '';
         } elseif ($request->filled('area') && $request->area !== 'todas') {
@@ -185,10 +239,22 @@ class SolicitudController extends Controller
 
         $solicitudes = $query->orderBy('fecha_solicitud', 'desc')->orderBy('id', 'desc')->get();
 
-        // Cálculo de métricas operativas contextuales al área del usuario
+        // Cálculo de métricas operativas contextuales a la bandeja activa
         $baseMetricasQuery = SolicitudContacto::query();
-        if (! $esAdmin) {
-            $aplicarRestriccionArea($baseMetricasQuery);
+        if ($bandejaActiva === 'personal') {
+            if ($tieneColProfesional) {
+                $baseMetricasQuery->where('profesional_asignado_id', $usuarioAutenticado->id);
+            } else {
+                $baseMetricasQuery->whereRaw('1 = 0');
+            }
+        } else {
+            if ($tieneColProfesional) {
+                $baseMetricasQuery->whereNull('profesional_asignado_id');
+            }
+
+            if (! $esAdmin) {
+                $aplicarRestriccionArea($baseMetricasQuery);
+            }
         }
 
         $totalSolicitudes = (clone $baseMetricasQuery)->count();
@@ -202,6 +268,26 @@ class SolicitudController extends Controller
             'enRevision' => $totalEnRevision,
             'convertidas' => $totalConvertidas,
         ];
+
+        // Contadores de consultas pendientes ('nuevas') para los badges de cada bandeja
+        $pendientesGeneral = 0;
+        if ($puedeVerGeneral) {
+            $qPendGeneral = SolicitudContacto::where('estado', 'nuevas');
+            if ($tieneColProfesional) {
+                $qPendGeneral->whereNull('profesional_asignado_id');
+            }
+            if (! $esAdmin) {
+                $aplicarRestriccionArea($qPendGeneral);
+            }
+            $pendientesGeneral = $qPendGeneral->count();
+        }
+
+        $pendientesPersonal = 0;
+        if ($puedeVerPersonal && $tieneColProfesional) {
+            $pendientesPersonal = SolicitudContacto::where('profesional_asignado_id', $usuarioAutenticado->id)
+                ->where('estado', 'nuevas')
+                ->count();
+        }
 
         // Profesionales activos del staff para derivación con sus respectivas áreas
         $profesionalesQuery = User::with('area')
@@ -230,7 +316,7 @@ class SolicitudController extends Controller
                 ];
             });
 
-        // Áreas técnicas activas y conteo exacto de consultas (incluso en áreas sin profesionales asignados)
+        // Áreas técnicas activas y conteo exacto de consultas (solo relevantes en bandeja general)
         try {
             $areasDB = Area::where('estado', true)
                 ->withCount(['usuarios as profesionales_count' => function ($q) {
@@ -254,13 +340,16 @@ class SolicitudController extends Controller
             ];
         }
 
-        // Conteo por área para las pestañas/separadores de la bandeja
+        // Conteo por área para las pestañas/separadores de la bandeja general (solo consultas generales sin profesional asignado)
         $conteosPorArea = [];
         $areasInfo = [];
-        if ($esAdmin) {
+        if ($esAdmin && $puedeVerGeneral) {
             if ($areasDB->isNotEmpty()) {
                 foreach ($areasDB as $areaItem) {
                     $qArea = SolicitudContacto::query();
+                    if ($tieneColProfesional) {
+                        $qArea->whereNull('profesional_asignado_id');
+                    }
                     $this->aplicarFiltroPorArea($qArea, $areaItem);
                     $totalArea = $qArea->count();
                     $conteosPorArea[$areaItem->nombre] = $totalArea;
@@ -274,6 +363,9 @@ class SolicitudController extends Controller
             } else {
                 foreach ($areasDisponibles as $nombreArea) {
                     $qArea = SolicitudContacto::query();
+                    if ($tieneColProfesional) {
+                        $qArea->whereNull('profesional_asignado_id');
+                    }
                     $this->aplicarFiltroPorArea($qArea, null, $nombreArea);
                     $totalArea = $qArea->count();
                     $conteosPorArea[$nombreArea] = $totalArea;
@@ -300,6 +392,24 @@ class SolicitudController extends Controller
             'solicitudesProp' => $datosTransformados, // compatibilidad
             'metricas' => $metricas,
             'metricasProp' => $metricas, // compatibilidad
+            'bandejaActiva' => $bandejaActiva,
+            'puedeVerGeneral' => $puedeVerGeneral,
+            'puedeVerPersonal' => $puedeVerPersonal,
+            'permisos' => [
+                'puedeVerGeneral' => $puedeVerGeneral,
+                'puedeVerPersonal' => $puedeVerPersonal,
+                'editar' => $puedeEditarActiva,
+                'deshabilitar' => $puedeDeshabilitarActiva,
+                'convertir' => $puedeConvertir,
+                'editarGeneral' => $puedeEditarGeneral,
+                'editarPersonal' => $puedeEditarPersonal,
+                'deshabilitarGeneral' => $puedeDeshabilitarGeneral,
+                'deshabilitarPersonal' => $puedeDeshabilitarPersonal,
+            ],
+            'contadoresBandejas' => [
+                'general' => $pendientesGeneral,
+                'personal' => $pendientesPersonal,
+            ],
             'profesionales' => $profesionales,
             'areasDisponibles' => $areasDisponibles,
             'areasInfo' => $areasInfo,
@@ -310,6 +420,7 @@ class SolicitudController extends Controller
                 'nombre' => $areaUsuario->nombre,
             ] : null,
             'filtros' => [
+                'bandeja' => $bandejaActiva,
                 'search' => $request->input('search', ''),
                 'estado' => $request->input('estado', 'todos'),
                 'area' => $filtroArea,
@@ -371,19 +482,56 @@ class SolicitudController extends Controller
     }
 
     /**
-     * Valida que el usuario actual tenga autorización sobre la solicitud según su área técnica asignada.
+     * Valida autorización y propiedad Anti-IDOR sobre la solicitud.
+     * - Si el usuario NO tiene permiso general (admision.solicitudes), únicamente puede operar
+     *   sobre solicitudes cuyo profesional_asignado_id coincida estrictamente con $user->id.
+     * - Si tiene permiso general, valida perfil administrador, propiedad directa o pertenencia al área.
      */
-    private function verificarAccesoSolicitud(?User $user, SolicitudContacto $solicitud): void
+    private function verificarAccesoSolicitud(?User $user, SolicitudContacto $solicitud, string $accion = 'editar'): void
     {
-        if (! $user) {
-            abort(403, 'Acceso denegado: Usuario no autenticado.');
+        if (! $user || ! $user->estado) {
+            abort(403, 'Acceso denegado: Usuario no autenticado o inactivo.');
         }
 
-        if ($this->esAdministrador($user)) {
+        if ($accion === 'convertir') {
+            if (! $user->tienePermiso('admision.transformar.convertir')) {
+                abort(403, 'Acceso denegado: No posee permisos para convertir solicitudes en clientes.');
+            }
+            $tienePermisoGeneral = $user->tienePermiso('admision.solicitudes.ver');
+            $tienePermisoPersonal = $user->tienePermiso('admision.bandeja_profesional.ver');
+        } elseif ($accion === 'deshabilitar') {
+            $tienePermisoGeneral = $user->tienePermiso('admision.solicitudes.deshabilitar');
+            $tienePermisoPersonal = $user->tienePermiso('admision.bandeja_profesional.deshabilitar');
+        } else {
+            $tienePermisoGeneral = $user->tienePermiso('admision.solicitudes.editar');
+            $tienePermisoPersonal = $user->tienePermiso('admision.bandeja_profesional.editar');
+        }
+
+        if (! $tienePermisoGeneral && ! $tienePermisoPersonal) {
+            abort(403, 'Acceso denegado: No posee permisos suficientes para ejecutar esta acción.');
+        }
+
+        $esPropia = $solicitud->profesional_asignado_id !== null
+            && (int) $solicitud->profesional_asignado_id === (int) $user->id;
+
+        // Validación estricta Anti-IDOR: sin permiso de Bandeja General, solo puede operar sus propias solicitudes
+        if (! $tienePermisoGeneral) {
+            if (! $esPropia) {
+                abort(403, 'Acceso denegado: Solo puede gestionar solicitudes asignadas directamente a su perfil.');
+            }
             return;
         }
 
-        // Si el profesional fue desasignado o no tiene un área asignada actualmente, no puede acceder a ninguna consulta
+        if ($this->esAdministrador($user) || $esPropia) {
+            return;
+        }
+
+        // Si la solicitud fue dirigida/asignada a un profesional específico, ningún otro colega del área puede operarla
+        if ($solicitud->profesional_asignado_id !== null) {
+            abort(403, 'Acceso denegado: Esta consulta está asignada de forma exclusiva a otro profesional.');
+        }
+
+        // Si el profesional fue desasignado o no tiene un área asignada actualmente, no puede acceder a consultas generales
         if (! $user->area_id) {
             abort(403, 'Acceso denegado: No se encuentra asignado a ningún área técnica.');
         }
@@ -407,11 +555,15 @@ class SolicitudController extends Controller
      */
     public function cambiarEstado(Request $request, SolicitudContacto $solicitud)
     {
-        $this->verificarAccesoSolicitud($request->user(), $solicitud);
+        $this->verificarAccesoSolicitud($request->user(), $solicitud, 'editar');
 
         $validated = $request->validate([
             'estado' => 'required|string|in:nuevas,en_revision,convertidas',
         ]);
+
+        if ($validated['estado'] === 'convertidas' && ! $request->user()->tienePermiso('admision.transformar.convertir')) {
+            abort(403, 'Acceso denegado: No posee permisos para convertir solicitudes en clientes.');
+        }
 
         DB::transaction(function () use ($solicitud, $validated) {
             $solicitud->update(['estado' => $validated['estado']]);
@@ -446,7 +598,7 @@ class SolicitudController extends Controller
      */
     public function derivar(Request $request, SolicitudContacto $solicitud)
     {
-        $this->verificarAccesoSolicitud($request->user(), $solicitud);
+        $this->verificarAccesoSolicitud($request->user(), $solicitud, 'editar');
 
         $validated = $request->validate([
             'profesional_id' => 'required|exists:users,id',
@@ -476,7 +628,7 @@ class SolicitudController extends Controller
      */
     public function convertir(Request $request, SolicitudContacto $solicitud)
     {
-        $this->verificarAccesoSolicitud($request->user(), $solicitud);
+        $this->verificarAccesoSolicitud($request->user(), $solicitud, 'convertir');
 
         DB::transaction(function () use ($solicitud) {
             $solicitud->update(['estado' => 'convertidas']);
@@ -503,9 +655,9 @@ class SolicitudController extends Controller
     /**
      * Descarta / Elimina una solicitud
      */
-    public function deshabilitar(SolicitudContacto $solicitud)
+    public function deshabilitar(Request $request, SolicitudContacto $solicitud)
     {
-        $this->verificarAccesoSolicitud(auth()->user(), $solicitud);
+        $this->verificarAccesoSolicitud($request->user(), $solicitud, 'deshabilitar');
 
         $codigo = $solicitud->codigo;
         $solicitud->delete();
@@ -530,11 +682,21 @@ class SolicitudController extends Controller
             'area' => 'required|string|max:150',
             'servicio' => 'nullable|string|max:150',
             'mensaje' => 'required|string|max:1500',
+            'profesional_asignado_id' => 'nullable|integer|exists:users,id',
+            'profesional_id' => 'nullable|integer|exists:users,id',
         ], [
             'area.required' => 'Debe seleccionar el área de destino correspondiente a su consulta.',
             'cuit.required_without' => 'El campo CUIT o CUIL es obligatorio.',
             'cuit_cuil.required_without' => 'El campo CUIT o CUIL es obligatorio.',
+            'profesional_asignado_id.exists' => 'El profesional seleccionado no es válido.',
+            'profesional_id.exists' => 'El profesional seleccionado no es válido.',
         ]);
+
+        // Capturar profesional destinatario si viene desde Servicios y Profesionales (null en contacto general)
+        $profesionalIdInput = $validated['profesional_asignado_id'] ?? $validated['profesional_id'] ?? null;
+        $profesionalDestino = $profesionalIdInput
+            ? User::where('id', $profesionalIdInput)->where('estado', true)->first()
+            : null;
 
         $cuit = !empty($validated['cuit']) ? $validated['cuit'] : (!empty($validated['cuit_cuil']) ? $validated['cuit_cuil'] : 'S/D');
         $areaModel = Area::whereRaw('LOWER(TRIM(nombre)) = ?', [mb_strtolower(trim($validated['area']))])->first();
@@ -561,14 +723,20 @@ class SolicitudController extends Controller
             $solicitudData['area_id'] = $areaId;
         }
 
-        // La consulta queda registrada en el área seleccionada incluso si no hay profesionales asignados actualmente
+        if (Schema::hasTable('solicitudes_contacto') && Schema::hasColumn('solicitudes_contacto', 'profesional_asignado_id')) {
+            $solicitudData['profesional_asignado_id'] = $profesionalDestino?->id;
+        }
+
+        // La consulta queda registrada en el área seleccionada (y vinculada al profesional si fue elegido)
         $solicitud = SolicitudContacto::create($solicitudData);
 
-        // Intento de envío del correo de notificación ÚNICAMENTE a los profesionales activos del área seleccionada
+        // Envío de notificación: si se eligió un profesional específico se le notifica directamente; si no, al área
         try {
             $destinatarios = [];
 
-            if ($areaModel) {
+            if ($profesionalDestino && !empty($profesionalDestino->email)) {
+                $destinatarios = [$profesionalDestino->email];
+            } elseif ($areaModel) {
                 $destinatarios = User::where('area_id', $areaModel->id)
                     ->where('estado', true)
                     ->pluck('email')
@@ -580,9 +748,13 @@ class SolicitudController extends Controller
                 \Illuminate\Support\Facades\Mail::to($destinatarios)->send(new \App\Mail\SolicitudContactoMail($solicitud));
             }
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::info('Aviso: No se pudo enviar el correo de notificación al área: ' . $e->getMessage());
+            \Illuminate\Support\Facades\Log::info('Aviso: No se pudo enviar el correo de notificación: ' . $e->getMessage());
         }
 
-        return redirect()->back()->with('success', '¡Gracias por contactarnos! Su solicitud ha sido enviada al área seleccionada y nuestro equipo la revisará a la brevedad.');
+        $mensajeExito = $profesionalDestino
+            ? '¡Gracias por contactarnos! Su solicitud fue enviada directamente al profesional seleccionado y será revisada a la brevedad.'
+            : '¡Gracias por contactarnos! Su solicitud ha sido enviada al área seleccionada y nuestro equipo la revisará a la brevedad.';
+
+        return redirect()->back()->with('success', $mensajeExito);
     }
 }

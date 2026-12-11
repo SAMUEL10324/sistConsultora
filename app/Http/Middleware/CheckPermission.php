@@ -15,7 +15,24 @@ class CheckPermission
      */
     public function handle(Request $request, Closure $next, string $funcionalidad, ?string $permiso = null): Response
     {
-        if (!$request->user() || !$request->user()->tienePermiso($funcionalidad, $permiso)) {
+        $user = $request->user();
+        if (!$user) {
+            abort(403, 'Acceso Denegado. No tienes permisos para realizar esta acción.');
+        }
+
+        // Soporta múltiples permisos separados por '|' (basta con tener al menos uno)
+        if ($permiso === null && str_contains($funcionalidad, '|')) {
+            $permisos = array_filter(array_map('trim', explode('|', $funcionalidad)));
+            foreach ($permisos as $item) {
+                if ($user->tienePermiso($item)) {
+                    return $next($request);
+                }
+            }
+
+            abort(403, 'Acceso Denegado. No tienes permisos para realizar esta acción.');
+        }
+
+        if (!$user->tienePermiso($funcionalidad, $permiso)) {
             abort(403, 'Acceso Denegado. No tienes permisos para realizar esta acción.');
         }
 

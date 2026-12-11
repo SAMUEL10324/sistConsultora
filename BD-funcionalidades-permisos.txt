@@ -37,22 +37,9 @@ ON CONFLICT (codigo) DO NOTHING;
 
 -- ── Admisión y Solicitudes de Contacto (RF-5) ───────────────
 INSERT INTO funcionalidad (nombre, codigo, descripcion, estado) VALUES
-('Bandeja de solicitudes', 'admision.solicitudes', 'Consultar y gestionar las solicitudes de contacto recibidas', 'activo'),
-('Transformar solicitud',  'admision.transformar', 'Convertir los datos de una solicitud en un registro de cliente', 'activo')
-ON CONFLICT (codigo) DO NOTHING;
-
--- ── Información de Clientes y Legajos Fiscales (RF-6) ───────
-INSERT INTO funcionalidad (nombre, codigo, descripcion, estado) VALUES
-('Gestionar clientes',  'clientes.clientes', 'Registrar, modificar, consultar y dar de baja clientes', 'activo'),
-('Asignar profesional', 'clientes.asignar',  'Asociar cada cliente con un especialista titular', 'activo')
-ON CONFLICT (codigo) DO NOTHING;
-
--- ── Servicios, Paquetes y Honorarios (RF-7) ─────────────────
-INSERT INTO funcionalidad (nombre, codigo, descripcion, estado) VALUES
-('Gestionar servicios',    'servicios.servicios',    'Registrar, modificar y dar de baja servicios', 'activo'),
-('Configurar paquetes',    'servicios.paquetes',     'Configurar la cantidad de servicios en los planes', 'activo'),
-('Actualizar honorarios',  'servicios.honorarios',   'Actualizar periódicamente los aranceles de servicios y paquetes', 'activo'),
-('Gestionar presupuestos', 'servicios.presupuestos', 'Generar y almacenar cotizaciones emitidas a clientes', 'activo')
+('Bandeja de solicitudes', 'admision.solicitudes',         'Consultar y gestionar todas las solicitudes de contacto recibidas', 'activo'),
+('Mi bandeja asignada',    'admision.bandeja_profesional', 'Consultar y gestionar las solicitudes derivadas exclusivamente al profesional', 'activo'),
+('Transformar solicitud',  'admision.transformar',         'Convertir los datos de una solicitud en un registro de cliente', 'activo')
 ON CONFLICT (codigo) DO NOTHING;
 
 -- ── Gestión de Sedes Provinciales (RF-8) ────────────────────
@@ -108,34 +95,12 @@ SELECT (SELECT id_funcionalidad FROM funcionalidad WHERE codigo = 'admision.soli
 FROM permiso WHERE codigo IN ('ver', 'editar', 'deshabilitar') ON CONFLICT DO NOTHING;
 
 INSERT INTO funcionalidad_permiso (id_funcionalidad, id_permiso)
+SELECT (SELECT id_funcionalidad FROM funcionalidad WHERE codigo = 'admision.bandeja_profesional'), id_permiso 
+FROM permiso WHERE codigo IN ('ver', 'editar', 'deshabilitar') ON CONFLICT DO NOTHING;
+
+INSERT INTO funcionalidad_permiso (id_funcionalidad, id_permiso)
 SELECT (SELECT id_funcionalidad FROM funcionalidad WHERE codigo = 'admision.transformar'), id_permiso 
 FROM permiso WHERE codigo IN ('convertir') ON CONFLICT DO NOTHING;
-
--- ── RF-6 (Clientes) ─────────────────────────────────────────
-INSERT INTO funcionalidad_permiso (id_funcionalidad, id_permiso)
-SELECT (SELECT id_funcionalidad FROM funcionalidad WHERE codigo = 'clientes.clientes'), id_permiso 
-FROM permiso WHERE codigo IN ('ver', 'crear', 'editar', 'deshabilitar', 'activar') ON CONFLICT DO NOTHING;
-
-INSERT INTO funcionalidad_permiso (id_funcionalidad, id_permiso)
-SELECT (SELECT id_funcionalidad FROM funcionalidad WHERE codigo = 'clientes.asignar'), id_permiso 
-FROM permiso WHERE codigo IN ('asociar') ON CONFLICT DO NOTHING;
-
--- ── RF-7 (Servicios) ────────────────────────────────────────
-INSERT INTO funcionalidad_permiso (id_funcionalidad, id_permiso)
-SELECT (SELECT id_funcionalidad FROM funcionalidad WHERE codigo = 'servicios.servicios'), id_permiso 
-FROM permiso WHERE codigo IN ('ver', 'crear', 'editar', 'deshabilitar') ON CONFLICT DO NOTHING;
-
-INSERT INTO funcionalidad_permiso (id_funcionalidad, id_permiso)
-SELECT (SELECT id_funcionalidad FROM funcionalidad WHERE codigo = 'servicios.paquetes'), id_permiso 
-FROM permiso WHERE codigo IN ('ver', 'crear', 'editar', 'deshabilitar') ON CONFLICT DO NOTHING;
-
-INSERT INTO funcionalidad_permiso (id_funcionalidad, id_permiso)
-SELECT (SELECT id_funcionalidad FROM funcionalidad WHERE codigo = 'servicios.honorarios'), id_permiso 
-FROM permiso WHERE codigo IN ('ver', 'editar') ON CONFLICT DO NOTHING;
-
-INSERT INTO funcionalidad_permiso (id_funcionalidad, id_permiso)
-SELECT (SELECT id_funcionalidad FROM funcionalidad WHERE codigo = 'servicios.presupuestos'), id_permiso 
-FROM permiso WHERE codigo IN ('ver', 'crear', 'editar', 'deshabilitar') ON CONFLICT DO NOTHING;
 
 -- ── RF-8 (Sedes) ────────────────────────────────────────────
 INSERT INTO funcionalidad_permiso (id_funcionalidad, id_permiso)

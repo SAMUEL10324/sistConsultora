@@ -15,11 +15,15 @@ import {
     Trash2,
     Tag,
     Briefcase,
-    ExternalLink
+    ExternalLink,
+    Mail
 } from 'lucide-react';
 
 export default function TablaSolicitudes({
     solicitudes = [],
+    permisos = { editar: false, deshabilitar: false, convertir: false },
+    bandejaActiva = 'general',
+    hayFiltrosActivos = false,
     onMarcarRevisada = () => { },
     onDerivar = () => { },
     onConvertir = () => { },
@@ -27,6 +31,10 @@ export default function TablaSolicitudes({
     onEliminar = () => { }
 }) {
     const [menuAbiertoId, setMenuAbiertoId] = useState(null);
+    const puedeEditar = Boolean(permisos?.editar);
+    const puedeDeshabilitar = Boolean(permisos?.deshabilitar);
+    const puedeConvertir = Boolean(permisos?.convertir);
+    const esPersonalVacia = bandejaActiva === 'personal' && !hayFiltrosActivos;
 
     const getPrioridadBadge = (prioridad) => {
         const p = (prioridad || '').toUpperCase();
@@ -187,8 +195,8 @@ export default function TablaSolicitudes({
                                     <td className="py-3.5 px-4 pr-5 text-right whitespace-nowrap">
                                         <div className="flex items-center justify-end gap-1.5">
 
-                                            {/* Acción: Marcar como Revisada (si está en 'nuevas') */}
-                                            {item.estado === 'nuevas' && (
+                                            {/* Acción: Marcar como Revisada (si está en 'nuevas' y tiene permiso editar) */}
+                                            {puedeEditar && item.estado === 'nuevas' && (
                                                 <button
                                                     type="button"
                                                     onClick={() => onMarcarRevisada(item.id)}
@@ -200,33 +208,37 @@ export default function TablaSolicitudes({
                                                 </button>
                                             )}
 
-                                            {/* Acción: Derivar a Profesional */}
-                                            <button
-                                                type="button"
-                                                onClick={() => onDerivar(item)}
-                                                className={`px-2 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 border transition-all shadow-2xs ${item.profesional_asignado
-                                                        ? 'bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 border-indigo-200'
-                                                        : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
-                                                    }`}
-                                                title={item.profesional_asignado ? `Derivado a ${item.profesional_asignado.nombre}` : 'Derivar a Profesional'}
-                                            >
-                                                <UserCheck className="w-3.5 h-3.5" />
-                                                <span className="hidden xl:inline">
-                                                    {item.profesional_asignado ? 'Reasignar' : 'Derivar'}
-                                                </span>
-                                            </button>
-
-                                            {/* Acción Principal: Convertir a Cliente */}
-                                            {item.estado !== 'convertidas' ? (
+                                            {/* Acción: Derivar a Profesional (solo con permiso editar) */}
+                                            {puedeEditar && (
                                                 <button
                                                     type="button"
-                                                    onClick={() => onConvertir(item)}
-                                                    className="px-2.5 py-1.5 rounded-lg bg-[#b5811c] hover:bg-[#996a12] text-white text-[11px] font-bold flex items-center gap-1.5 shadow-2xs transition-all"
-                                                    title="Convertir a Cliente"
+                                                    onClick={() => onDerivar(item)}
+                                                    className={`px-2 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 border transition-all shadow-2xs ${item.profesional_asignado
+                                                            ? 'bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 border-indigo-200'
+                                                            : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                                                        }`}
+                                                    title={item.profesional_asignado ? `Derivado a ${item.profesional_asignado.nombre}` : 'Derivar a Profesional'}
                                                 >
-                                                    <Sparkles className="w-3.5 h-3.5 text-amber-200" />
-                                                    <span>Convertir</span>
+                                                    <UserCheck className="w-3.5 h-3.5" />
+                                                    <span className="hidden xl:inline">
+                                                        {item.profesional_asignado ? 'Reasignar' : 'Derivar'}
+                                                    </span>
                                                 </button>
+                                            )}
+
+                                            {/* Acción Principal: Convertir a Cliente (solo con permiso admision.transformar.convertir) */}
+                                            {item.estado !== 'convertidas' ? (
+                                                puedeConvertir && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => onConvertir(item)}
+                                                        className="px-2.5 py-1.5 rounded-lg bg-[#b5811c] hover:bg-[#996a12] text-white text-[11px] font-bold flex items-center gap-1.5 shadow-2xs transition-all"
+                                                        title="Convertir a Cliente"
+                                                    >
+                                                        <Sparkles className="w-3.5 h-3.5 text-amber-200" />
+                                                        <span>Convertir</span>
+                                                    </button>
+                                                )
                                             ) : (
                                                 <span
                                                     className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold flex items-center gap-1 cursor-default"
@@ -247,31 +259,41 @@ export default function TablaSolicitudes({
                                                 <Eye className="w-3.5 h-3.5" />
                                             </button>
 
-                                            {/* Acción: Eliminar */}
-                                            <button
-                                                type="button"
-                                                onClick={() => onEliminar(item.id)}
-                                                className="p-1.5 rounded-lg border border-transparent text-gray-400 hover:text-red-600 hover:bg-red-50 hover:border-red-200 transition-colors"
-                                                title="Descartar solicitud"
-                                            >
-                                                <Trash2 className="w-3.5 h-3.5" />
-                                            </button>
+                                            {/* Acción: Deshabilitar / Eliminar (solo con permiso deshabilitar) */}
+                                            {puedeDeshabilitar && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => onEliminar(item.id)}
+                                                    className="p-1.5 rounded-lg border border-transparent text-gray-400 hover:text-red-600 hover:bg-red-50 hover:border-red-200 transition-colors"
+                                                    title="Descartar solicitud"
+                                                >
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                </button>
+                                            )}
                                         </div>
                                     </td>
                                 </tr>
                             ))
                         ) : (
                             <tr>
-                                <td colSpan="7" className="py-14 text-center">
-                                    <div className="flex flex-col items-center justify-center max-w-sm mx-auto">
-                                        <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-3 border border-slate-200">
-                                            <Briefcase className="w-6 h-6" />
+                                <td colSpan="7" className="py-16 text-center">
+                                    <div className="flex flex-col items-center justify-center max-w-md mx-auto px-4">
+                                        <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-3.5 border ${
+                                            esPersonalVacia
+                                                ? 'bg-[#0B192C]/5 text-[#0B192C] border-[#0B192C]/15'
+                                                : 'bg-slate-100 text-slate-400 border-slate-200'
+                                        }`}>
+                                            {esPersonalVacia ? <Mail className="w-6 h-6 text-[#b5811c]" /> : <Briefcase className="w-6 h-6" />}
                                         </div>
-                                        <h4 className="text-sm font-bold text-gray-900 mb-1">
-                                            No se encontraron solicitudes
+                                        <h4 className="text-sm font-bold text-slate-900 mb-1">
+                                            {esPersonalVacia
+                                                ? 'Todavía no recibiste consultas directas'
+                                                : 'No se encontraron solicitudes'}
                                         </h4>
-                                        <p className="text-xs text-gray-500 leading-relaxed text-center">
-                                            No hay registros que coincidan con los criterios de búsqueda y filtros seleccionados. Intente restablecer los filtros.
+                                        <p className="text-xs text-slate-500 leading-relaxed text-center">
+                                            {esPersonalVacia
+                                                ? 'Cuando un visitante te contacte desde tu perfil en Servicios y Profesionales, o cuando te deriven una consulta, aparecerá aquí automáticamente.'
+                                                : 'No hay registros que coincidan con los criterios de búsqueda y filtros seleccionados. Intente restablecer los filtros.'}
                                         </p>
                                     </div>
                                 </td>
@@ -286,7 +308,9 @@ export default function TablaSolicitudes({
                 <div className="flex items-center gap-2">
                     <span>Mostrando <strong className="text-gray-900 font-bold">{solicitudes.length}</strong> solicitudes en total</span>
                     <span className="text-gray-300">•</span>
-                    <span className="text-slate-600 font-medium">Bandeja de Solicitudes</span>
+                    <span className="text-slate-600 font-medium">
+                        {bandejaActiva === 'personal' ? 'Mis Consultas Asignadas' : 'Bandeja General de Solicitudes'}
+                    </span>
                 </div>
                 <div className="flex items-center gap-3">
                     <span className="text-[11px] text-gray-400">SEJ Consultora Integral</span>

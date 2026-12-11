@@ -3,9 +3,9 @@ import { Head, Link, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import ScrollReveal from '@/Components/ScrollReveal';
 import SelectorPicker from '@/Components/SelectorPicker';
-import { Building, MapPin, Phone, Mail, CheckCircle2, AlertCircle, X } from 'lucide-react';
+import { Building, MapPin, Phone, Mail, CheckCircle2, AlertCircle, X, UserCheck } from 'lucide-react';
 
-export default function Contact({ auth, sedes = [], areas = [] }) {
+export default function Contact({ auth, sedes = [], areas = [], profesionalSeleccionado = null }) {
     const [heroLoaded, setHeroLoaded] = useState(false);
 
     useEffect(() => {
@@ -29,6 +29,22 @@ export default function Contact({ auth, sedes = [], areas = [] }) {
     // Provincia activa seleccionada
     const [selectedProvincia, setSelectedProvincia] = useState(provinciasUnicas.length > 0 ? provinciasUnicas[0] : '');
 
+    // Profesional destinatario si el visitante llegó desde "Servicios y Profesionales"
+    const [profesionalDestino, setProfesionalDestino] = useState(profesionalSeleccionado || null);
+
+    // Leer área inicial si viene por query string o desde el profesional seleccionado
+    const obtenerAreaInicial = () => {
+        if (profesionalSeleccionado?.area) {
+            return profesionalSeleccionado.area;
+        }
+        if (typeof window !== 'undefined') {
+            const params = new URLSearchParams(window.location.search);
+            const areaQuery = params.get('area');
+            if (areaQuery) return areaQuery.trim();
+        }
+        return '';
+    };
+
     // Estado del formulario
     const [formData, setFormData] = useState({
         nombre: '',
@@ -36,8 +52,9 @@ export default function Contact({ auth, sedes = [], areas = [] }) {
         email: '',
         telefono: '',
         cuit: '',
-        area: '',
-        mensaje: ''
+        area: obtenerAreaInicial(),
+        mensaje: '',
+        profesional_asignado_id: profesionalSeleccionado?.id ?? null,
     });
     const [errorArea, setErrorArea] = useState('');
     const [formSubmitted, setFormSubmitted] = useState(false);
@@ -80,7 +97,9 @@ export default function Contact({ auth, sedes = [], areas = [] }) {
                     visible: true,
                     tipo: 'exito',
                     titulo: '¡Consulta enviada!',
-                    mensaje: `Su consulta fue enviada correctamente al área de ${formData.area}.`,
+                    mensaje: profesionalDestino
+                        ? `Su consulta fue enviada directamente a ${profesionalDestino.nombre} (${formData.area}).`
+                        : `Su consulta fue enviada correctamente al área de ${formData.area}.`,
                 });
             },
             onError: (errors) => {
@@ -101,6 +120,11 @@ export default function Contact({ auth, sedes = [], areas = [] }) {
         });
     };
 
+    const handleQuitarProfesional = () => {
+        setProfesionalDestino(null);
+        setFormData((prev) => ({ ...prev, profesional_asignado_id: null }));
+    };
+
     const handleNuevaConsulta = () => {
         setFormData({
             nombre: '',
@@ -108,8 +132,9 @@ export default function Contact({ auth, sedes = [], areas = [] }) {
             email: '',
             telefono: '',
             cuit: '',
-            area: '',
-            mensaje: ''
+            area: profesionalDestino?.area || '',
+            mensaje: '',
+            profesional_asignado_id: profesionalDestino?.id ?? null,
         });
         setErrorArea('');
         setFormSubmitted(false);
@@ -204,11 +229,45 @@ export default function Contact({ auth, sedes = [], areas = [] }) {
                         <ScrollReveal className="lg:col-span-7">
                             <div className="card-sej p-8 md:p-10 border border-gray-100 hover:shadow-xl hover:border-amber-400/30 transition-all duration-300">
                                 <h3 className="text-2xl font-bold text-sej-primary mb-2">
-                                    Envíanos un mensaje
+                                    {profesionalDestino ? `Consulta para ${profesionalDestino.nombre}` : 'Envíanos un mensaje'}
                                 </h3>
-                                <p className="text-xs sm:text-sm text-gray-500 mb-8">
-                                    Complete el siguiente formulario y un consultor especializado se pondrá en contacto con usted en menos de 24 horas.
+                                <p className="text-xs sm:text-sm text-gray-500 mb-6">
+                                    {profesionalDestino
+                                        ? 'Su mensaje será enviado directamente a la bandeja personal del profesional seleccionado.'
+                                        : 'Complete el siguiente formulario y un consultor especializado se pondrá en contacto con usted en menos de 24 horas.'}
                                 </p>
+
+                                {profesionalDestino && !formSubmitted && (
+                                    <div className="mb-6 p-4 rounded-xl bg-slate-900 text-white border border-amber-400/30 flex items-center justify-between gap-3 shadow-sm">
+                                        <div className="flex items-center gap-3 min-w-0">
+                                            <div className="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0">
+                                                <UserCheck className="w-5 h-5" />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <span className="block text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+                                                    Contacto Directo con Profesional
+                                                </span>
+                                                <p className="text-sm font-bold text-white truncate">
+                                                    {profesionalDestino.nombre}
+                                                </p>
+                                                {profesionalDestino.area && (
+                                                    <p className="text-xs text-slate-300 truncate">
+                                                        {profesionalDestino.area}
+                                                        {profesionalDestino.sede ? ` • ${profesionalDestino.sede}` : ''}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={handleQuitarProfesional}
+                                            className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
+                                            title="Cambiar a consulta general"
+                                        >
+                                            <X className="w-4 h-4" />
+                                        </button>
+                                    </div>
+                                )}
 
                                 {formSubmitted ? (
                                     <div className="p-8 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-4">
@@ -221,7 +280,15 @@ export default function Contact({ auth, sedes = [], areas = [] }) {
                                             Consulta de Admisión Enviada
                                         </h4>
                                         <p className="text-sm text-emerald-700 max-w-md mx-auto">
-                                            Gracias por comunicarse con SEJ Consultora. Su consulta ha sido enviada con éxito al área de <strong>{formData.area || 'atención seleccionada'}</strong> ({activeSedeParaCTAs?.provincia || 'Sede Central'}). Un profesional senior revisará su caso a la brevedad.
+                                            {profesionalDestino ? (
+                                                <>
+                                                    Gracias por comunicarse con SEJ Consultora. Su consulta fue dirigida directamente a <strong>{profesionalDestino.nombre}</strong> ({formData.area || 'atención seleccionada'}). El profesional revisará su caso a la brevedad.
+                                                </>
+                                            ) : (
+                                                <>
+                                                    Gracias por comunicarse con SEJ Consultora. Su consulta ha sido enviada con éxito al área de <strong>{formData.area || 'atención seleccionada'}</strong> ({activeSedeParaCTAs?.provincia || 'Sede Central'}). Un profesional senior revisará su caso a la brevedad.
+                                                </>
+                                            )}
                                         </p>
                                         <button
                                             type="button"

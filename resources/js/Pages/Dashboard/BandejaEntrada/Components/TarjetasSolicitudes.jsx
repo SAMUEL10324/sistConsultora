@@ -20,6 +20,9 @@ import {
 
 export default function TarjetasSolicitudes({
     solicitudes = [],
+    permisos = { editar: false, deshabilitar: false, convertir: false },
+    bandejaActiva = 'general',
+    hayFiltrosActivos = false,
     onMarcarRevisada = () => {},
     onDerivar = () => {},
     onConvertir = () => {},
@@ -27,6 +30,10 @@ export default function TarjetasSolicitudes({
     onEliminar = () => {}
 }) {
     const [cuitCopiado, setCuitCopiado] = useState(null);
+    const puedeEditar = Boolean(permisos?.editar);
+    const puedeDeshabilitar = Boolean(permisos?.deshabilitar);
+    const puedeConvertir = Boolean(permisos?.convertir);
+    const esPersonalVacia = bandejaActiva === 'personal' && !hayFiltrosActivos;
 
     const copiarAlPortapapeles = (texto, id) => {
         if (!texto || texto === 'S/D') return;
@@ -115,15 +122,23 @@ export default function TarjetasSolicitudes({
 
     if (solicitudes.length === 0) {
         return (
-            <div className="bg-white rounded-2xl border border-gray-200/90 p-12 text-center shadow-2xs">
-                <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mx-auto mb-3 border border-slate-200">
-                    <Briefcase className="w-6 h-6" />
+            <div className="bg-white rounded-2xl border border-gray-200/90 p-14 text-center shadow-sm">
+                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3.5 border ${
+                    esPersonalVacia
+                        ? 'bg-[#0B192C]/5 text-[#0B192C] border-[#0B192C]/15'
+                        : 'bg-slate-100 text-slate-400 border-slate-200'
+                }`}>
+                    {esPersonalVacia ? <Mail className="w-6 h-6 text-[#b5811c]" /> : <Briefcase className="w-6 h-6" />}
                 </div>
-                <h4 className="text-sm font-bold text-gray-900 mb-1">
-                    No se encontraron solicitudes
+                <h4 className="text-sm font-bold text-slate-900 mb-1">
+                    {esPersonalVacia
+                        ? 'Todavía no recibiste consultas directas'
+                        : 'No se encontraron solicitudes'}
                 </h4>
-                <p className="text-xs text-gray-500 leading-relaxed max-w-sm mx-auto">
-                    No hay registros que coincidan con los criterios de búsqueda y filtros seleccionados. Intente restablecer los filtros.
+                <p className="text-xs text-slate-500 leading-relaxed max-w-md mx-auto">
+                    {esPersonalVacia
+                        ? 'Cuando un visitante te contacte desde tu perfil en Servicios y Profesionales, o cuando te deriven una consulta, aparecerá aquí automáticamente.'
+                        : 'No hay registros que coincidan con los criterios de búsqueda y filtros seleccionados. Intente restablecer los filtros.'}
                 </p>
             </div>
         );
@@ -242,7 +257,7 @@ export default function TarjetasSolicitudes({
                         <div className="pt-3.5 mt-3.5 border-t border-gray-100 flex items-center justify-between gap-1.5">
                             <div className="flex items-center gap-1.5">
                                 {/* Botón: Marcar Revisada */}
-                                {item.estado === 'nuevas' && (
+                                {puedeEditar && item.estado === 'nuevas' && (
                                     <button
                                         type="button"
                                         onClick={() => onMarcarRevisada(item.id)}
@@ -255,31 +270,35 @@ export default function TarjetasSolicitudes({
                                 )}
 
                                 {/* Botón: Derivar a Profesional */}
-                                <button
-                                    type="button"
-                                    onClick={() => onDerivar(item)}
-                                    className={`px-2 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 border transition-all shadow-2xs ${
-                                        item.profesional_asignado
-                                            ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200'
-                                            : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
-                                    }`}
-                                    title="Derivar a Profesional"
-                                >
-                                    <UserCheck className="w-3.5 h-3.5" />
-                                    <span>{item.profesional_asignado ? 'Reasignar' : 'Derivar'}</span>
-                                </button>
+                                {puedeEditar && (
+                                    <button
+                                        type="button"
+                                        onClick={() => onDerivar(item)}
+                                        className={`px-2 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 border transition-all shadow-2xs ${
+                                            item.profesional_asignado
+                                                ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200'
+                                                : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                                        }`}
+                                        title="Derivar a Profesional"
+                                    >
+                                        <UserCheck className="w-3.5 h-3.5" />
+                                        <span>{item.profesional_asignado ? 'Reasignar' : 'Derivar'}</span>
+                                    </button>
+                                )}
 
                                 {/* Botón Principal: Convertir a Cliente */}
                                 {item.estado !== 'convertidas' ? (
-                                    <button
-                                        type="button"
-                                        onClick={() => onConvertir(item)}
-                                        className="px-2.5 py-1.5 rounded-lg bg-[#b5811c] hover:bg-[#996a12] text-white text-xs font-bold flex items-center gap-1 shadow-2xs transition-all"
-                                        title="Convertir a Cliente"
-                                    >
-                                        <Sparkles className="w-3.5 h-3.5 text-amber-200" />
-                                        <span>Convertir</span>
-                                    </button>
+                                    puedeConvertir && (
+                                        <button
+                                            type="button"
+                                            onClick={() => onConvertir(item)}
+                                            className="px-2.5 py-1.5 rounded-lg bg-[#b5811c] hover:bg-[#996a12] text-white text-xs font-bold flex items-center gap-1 shadow-2xs transition-all"
+                                            title="Convertir a Cliente"
+                                        >
+                                            <Sparkles className="w-3.5 h-3.5 text-amber-200" />
+                                            <span>Convertir</span>
+                                        </button>
+                                    )
                                 ) : (
                                     <span className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1 cursor-default">
                                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
@@ -300,14 +319,16 @@ export default function TarjetasSolicitudes({
                                 </button>
 
                                 {/* Botón: Eliminar */}
-                                <button
-                                    type="button"
-                                    onClick={() => onEliminar(item.id)}
-                                    className="p-1.5 rounded-lg border border-transparent text-gray-400 hover:text-red-600 hover:bg-red-50 hover:border-red-200 transition-colors"
-                                    title="Descartar solicitud"
-                                >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                </button>
+                                {puedeDeshabilitar && (
+                                    <button
+                                        type="button"
+                                        onClick={() => onEliminar(item.id)}
+                                        className="p-1.5 rounded-lg border border-transparent text-gray-400 hover:text-red-600 hover:bg-red-50 hover:border-red-200 transition-colors"
+                                        title="Descartar solicitud"
+                                    >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -319,7 +340,9 @@ export default function TarjetasSolicitudes({
                 <div className="flex items-center gap-2">
                     <span>Mostrando <strong className="text-gray-900 font-bold">{solicitudes.length}</strong> solicitudes en total</span>
                     <span className="text-gray-300">•</span>
-                    <span className="text-slate-600 font-medium">Bandeja de Solicitudes</span>
+                    <span className="text-slate-600 font-medium">
+                        {bandejaActiva === 'personal' ? 'Mis Consultas Asignadas' : 'Bandeja General de Solicitudes'}
+                    </span>
                 </div>
                 <div className="flex items-center gap-3">
                     <span className="text-[11px] text-gray-400">SEJ Consultora Integral</span>

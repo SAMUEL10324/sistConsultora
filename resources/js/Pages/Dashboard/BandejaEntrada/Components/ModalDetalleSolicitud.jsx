@@ -22,14 +22,18 @@ import {
 export default function ModalDetalleSolicitud({
     solicitud,
     isOpen,
+    permisos = { editar: false, deshabilitar: false, convertir: false },
     onClose,
     onMarcarRevisada,
     onAbrirDerivar,
     onConvertir
 }) {
+    const [cuitCopiado, setCuitCopiado] = useState(false);
+
     if (!isOpen || !solicitud) return null;
 
-    const [cuitCopiado, setCuitCopiado] = useState(false);
+    const puedeEditar = Boolean(permisos?.editar);
+    const puedeConvertir = Boolean(permisos?.convertir);
 
     const copiarAlPortapapeles = (texto) => {
         if (!texto || texto === 'S/D') return;
@@ -284,53 +288,52 @@ export default function ModalDetalleSolicitud({
 
                     <div className="flex items-center gap-2">
                         {/* Botón Marcar Revisada */}
-                        {
-                            solicitud.estado === 'nuevas' && (
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        onMarcarRevisada(solicitud.id);
-                                        onClose();
-                                    }}
-                                    className="px-3 py-2 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors flex items-center gap-1.5"
-                                    title="Marcar como Revisada"
-                                >
-                                    <Check className="w-3.5 h-3.5" />
-                                    <span>Marcar Revisada</span>
-                                </button>
-                            )}
+                        {puedeEditar && solicitud.estado === 'nuevas' && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    onMarcarRevisada(solicitud.id);
+                                    onClose();
+                                }}
+                                className="px-3 py-2 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors flex items-center gap-1.5"
+                                title="Marcar como Revisada"
+                            >
+                                <Check className="w-3.5 h-3.5" />
+                                <span>Marcar Revisada</span>
+                            </button>
+                        )}
 
                         {/* Botón Derivar a Profesional */}
-                        <button
-                            type="button"
-                            onClick={() => {
-                                onClose();
-                                onAbrirDerivar(solicitud);
-                            }}
-                            className="px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition-colors flex items-center gap-1.5"
-                            title="Derivar a Profesional del Staff"
-                        >
-                            <UserCheck className="w-3.5 h-3.5" />
-                            <span>Derivar</span>
-                        </button>
+                        {puedeEditar && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    onClose();
+                                    onAbrirDerivar(solicitud);
+                                }}
+                                className="px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition-colors flex items-center gap-1.5"
+                                title="Derivar a Profesional del Staff"
+                            >
+                                <UserCheck className="w-3.5 h-3.5" />
+                                <span>Derivar</span>
+                            </button>
+                        )}
 
                         {/* Botón Convertir a Cliente */}
-                        {
-                            solicitud.estado !== 'convertidas' && (
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        onConvertir(solicitud);
-                                        onClose();
-                                    }}
-                                    className="px-3.5 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-xs transition-all flex items-center gap-1.5"
-                                    title="Convertir a Cliente"
-                                >
-                                    <Sparkles className="w-3.5 h-3.5" />
-                                    <span>Convertir a Cliente</span>
-                                </button>
-                            )
-                        }
+                        {puedeConvertir && solicitud.estado !== 'convertidas' && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    onConvertir(solicitud);
+                                    onClose();
+                                }}
+                                className="px-3.5 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-xs transition-all flex items-center gap-1.5"
+                                title="Convertir a Cliente"
+                            >
+                                <Sparkles className="w-3.5 h-3.5" />
+                                <span>Convertir a Cliente</span>
+                            </button>
+                        )}
                     </div>
                 </div>
             </div>
