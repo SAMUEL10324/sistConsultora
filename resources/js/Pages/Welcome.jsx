@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import MapaSedes from '@/Components/MapaSedes';
 import ScrollReveal from '@/Components/ScrollReveal';
+import ProcesoSejCarousel from '@/Components/ProcesoSejCarousel';
 import { 
     consultoraInfo, 
     areasDeServicio,
@@ -100,66 +101,21 @@ export default function Welcome({ auth, sedes = [] }) {
                 </div>
             </section>
 
-            {/* Proceso SEJ: Cómo agendar su consulta estratégica */}
+            {/* Proceso SEJ: ¿Cómo accede un cliente a nuestros servicios? */}
             <section className="py-20 bg-white">
                 <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center max-w-3xl mx-auto mb-16">
+                    <div className="text-center max-w-3xl mx-auto mb-12">
                         <span className="badge-gold mb-2">Proceso SEJ</span>
                         <h2 className="text-3xl sm:text-4xl font-extrabold text-sej-primary mt-1">
-                            Cómo agendar su consulta estratégica
+                            ¿Cómo accede un cliente a nuestros servicios?
                         </h2>
                         <p className="mt-3 text-sm sm:text-base text-gray-600">
-                            Hemos diseñado un proceso ágil y confidencial para asegurar que cada cliente reciba la atención de alto nivel que su caso requiere.
+                            Un proceso simple, claro y profesional diseñado para asegurar que cada cliente reciba la atención de alto nivel que su caso requiere.
                         </p>
                     </div>
 
-                    {/* 3 Pasos Secuenciales */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-                        {guiaDeAtencion.map((item, idx) => (
-                            <div
-                                key={idx}
-                                className="card-sej text-center p-8 flex flex-col justify-between relative group transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:border-amber-400/40"
-                            >
-                                <div>
-                                    {/* Icono Círculo Azul Oscuro */}
-                                    <div className="w-16 h-16 rounded-full bg-sej-primary text-white flex items-center justify-center text-xl font-bold mx-auto mb-6 shadow-md group-hover:bg-sej-accent transition-colors duration-300">
-                                        {item.numero === '1' && (
-                                            <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                                            </svg>
-                                        )}
-                                        {item.numero === '2' && (
-                                            <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                            </svg>
-                                        )}
-                                        {item.numero === '3' && (
-                                            <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                            </svg>
-                                        )}
-                                    </div>
-
-                                    <h3 className="text-lg font-bold text-sej-primary mb-3">
-                                        {item.titulo}
-                                    </h3>
-
-                                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed mb-4">
-                                        {item.descripcion}
-                                    </p>
-                                </div>
-
-                                <div className="pt-4 border-t border-gray-100">
-                                    <Link 
-                                        href="/contacto"
-                                        className="text-xs font-bold text-sej-highlight tracking-wider group-hover:translate-x-1 inline-flex items-center gap-1 transition-transform"
-                                    >
-                                        {item.paso} &rarr;
-                                    </Link>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                    {/* Carrusel interactivo de los 10 pasos */}
+                    <ProcesoSejCarousel pasos={guiaDeAtencion} />
 
                     {/* Botón Central de la Guía */}
                     <div className="text-center mt-12">

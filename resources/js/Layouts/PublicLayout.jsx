@@ -268,7 +268,7 @@ export default function PublicLayout({ children, auth }) {
 
             {/* Footer Corporativo (Fiel al PDF) */}
             <footer className="bg-sej-primary text-gray-300 pt-16 pb-12 border-t border-sej-primary/40">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-12">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-12">
                     {/* Columna 1: Identidad Institucional */}
                     <div className="col-span-1 md:col-span-1">
                         <div className="flex items-center gap-3 mb-5">
@@ -306,20 +306,7 @@ export default function PublicLayout({ children, auth }) {
                         </ul>
                     </div>
 
-                    {/* Columna 3: Especialidades */}
-                    <div>
-                        <h4 className="text-white font-semibold text-sm tracking-wider uppercase mb-5 border-l-2 border-sej-accent pl-3">
-                            Especialidades
-                        </h4>
-                        <ul className="space-y-3 text-sm">
-                            <li><Link href="/servicios" className="hover:text-white transition-colors">Derecho Mercantil</Link></li>
-                            <li><Link href="/servicios" className="hover:text-white transition-colors">Auditoría Económica</Link></li>
-                            <li><Link href="/servicios" className="hover:text-white transition-colors">Seguridad Jurídica</Link></li>
-                            <li><Link href="/servicios" className="hover:text-white transition-colors">Consultoría Estratégica</Link></li>
-                        </ul>
-                    </div>
-
-                    {/* Columna 4: Contacto Institucional */}
+                    {/* Columna 3: Contacto Institucional */}
                     <div>
                         <h4 className="text-white font-semibold text-sm tracking-wider uppercase mb-5 border-l-2 border-sej-accent pl-3">
                             Contacto

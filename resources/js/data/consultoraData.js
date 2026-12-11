@@ -138,29 +138,98 @@ export const sedesProvinciales = [
     }
 ];
 
-// RF-4.4: Guía de atención estratégica (Paso a paso)
+// RF-4.4: Guía de atención estratégica (Proceso SEJ - 10 pasos)
 export const guiaDeAtencion = [
     {
         paso: "PASO 01",
         numero: "1",
-        titulo: "Primer Contacto",
-        descripcion: "Inicie el contacto a través de nuestro formulario o teléfono directo para una evaluación preliminar de su situación.",
-        detalle: "Nuestro equipo de admisiones recepciona su requerimiento y realiza un triaje confidencial en menos de 24 horas."
+        titulo: "Conoce nuestras áreas en la página web.",
+        descripcion: "Explora nuestras especialidades jurídicas, económicas y estratégicas para identificar el área acorde a tu necesidad.",
+        icono: "monitor",
+        badgeColor: "primary",
+        iconStyle: "navy-white",
     },
     {
         paso: "PASO 02",
         numero: "2",
-        titulo: "Análisis de Caso",
-        descripcion: "Nuestros analistas revisarán su situación técnica y seleccionarán al profesional senior más idóneo.",
-        detalle: "Se elabora un diagnóstico de viabilidad jurídica y económica previa a cualquier compromiso formal."
+        titulo: "Completa el formulario de consulta.",
+        descripcion: "Envía los datos preliminares de tu caso a través de nuestro formulario confidencial para iniciar la evaluación.",
+        icono: "formulario",
+        badgeColor: "accent",
+        iconStyle: "navy-gold",
     },
     {
         paso: "PASO 03",
         numero: "3",
-        titulo: "Consulta Agendada",
-        descripcion: "Recibirá una propuesta de reunión presencial o telemática para definir la estrategia de blindaje a seguir.",
-        detalle: "Sesión ejecutiva con el socio responsable donde se entrega el plan de acción y presupuesto cerrado."
-    }
+        titulo: "Abona la primera consulta de asesoramiento (según el área de interés).",
+        descripcion: "Confirma tu primera instancia de asesoramiento profesional según la especialidad seleccionada.",
+        icono: "pago",
+        badgeColor: "highlight",
+        iconStyle: "navy-white",
+    },
+    {
+        paso: "PASO 04",
+        numero: "4",
+        titulo: "Entrevista y diagnóstico inicial.",
+        descripcion: "Mantenemos una reunión inicial para analizar a fondo tu situación técnica y relevar prioridades.",
+        icono: "entrevista",
+        badgeColor: "accent",
+        iconStyle: "gold-white",
+    },
+    {
+        paso: "PASO 05",
+        numero: "5",
+        titulo: "Derivación al área especializada.",
+        descripcion: "Asignamos tu caso al equipo de profesionales senior más idóneo según la materia requerida.",
+        icono: "derivacion",
+        badgeColor: "primary",
+        iconStyle: "navy-white",
+    },
+    {
+        paso: "PASO 06",
+        numero: "6",
+        titulo: "Elaboración de propuesta o presupuesto.",
+        descripcion: "Recibirás un plan de acción transparente con alcances definidos, plazos y honorarios claros.",
+        icono: "propuesta",
+        badgeColor: "accent",
+        iconStyle: "navy-gold",
+    },
+    {
+        paso: "PASO 07",
+        numero: "7",
+        titulo: "Ejecución del servicio según Manual de Procedimientos.",
+        descripcion: "Desarrollamos la estrategia acordada bajo rigurosos protocolos técnicos y estándares internos de calidad.",
+        icono: "ejecucion",
+        badgeColor: "primary",
+        iconStyle: "navy-white",
+    },
+    {
+        paso: "PASO 08",
+        numero: "8",
+        titulo: "Control del servicio.",
+        descripcion: "Supervisamos de manera continua cada etapa en curso para garantizar cumplimiento y precisión.",
+        icono: "control",
+        badgeColor: "primary",
+        iconStyle: "navy-gold",
+    },
+    {
+        paso: "PASO 09",
+        numero: "9",
+        titulo: "Informe final y resultados.",
+        descripcion: "Entregamos un reporte documentado con las conclusiones, acciones ejecutadas y resultados alcanzados.",
+        icono: "informe",
+        badgeColor: "primary",
+        iconStyle: "navy-gold",
+    },
+    {
+        paso: "PASO 10",
+        numero: "10",
+        titulo: "Seguimiento del cliente.",
+        descripcion: "Acompañamos la etapa posterior al cierre para asegurar continuidad, respaldo y tranquilidad a largo plazo.",
+        icono: "seguimiento",
+        badgeColor: "primary",
+        iconStyle: "navy-white",
+    },
 ];
 
 // RF-4.5: Catálogo de Servicios y Áreas
