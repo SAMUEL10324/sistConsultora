@@ -86,9 +86,14 @@ export default function Index({ perfil = null, profesional = null }) {
         ...(auth?.user || {}),
         ...(profesional || {}),
     };
+    const tieneAreaAsignada = Boolean(
+        profesional?.tiene_area_asignada !== undefined
+            ? profesional.tiene_area_asignada
+            : datosUsuario?.area
+    );
     const fileInputRef = useRef(null);
 
-    const construirEstadoInicial = (perfilActual, usuarioActual) => ({
+    const construirEstadoInicial = (perfilActual, usuarioActual, puedePublicarse) => ({
         name: usuarioActual?.name ?? '',
         apellido: usuarioActual?.apellido ?? '',
         telefono: usuarioActual?.telefono ?? '',
@@ -98,11 +103,13 @@ export default function Index({ perfil = null, profesional = null }) {
         descripcion: perfilActual?.descripcion ?? '',
         servicios_ofrecidos: perfilActual?.servicios_ofrecidos ?? '',
         experiencia_cronologica: normalizarExperiencia(perfilActual?.experiencia_cronologica),
-        activo: perfilActual?.activo !== undefined ? Boolean(perfilActual.activo) : true,
+        activo: puedePublicarse
+            ? (perfilActual?.activo !== undefined ? Boolean(perfilActual.activo) : false)
+            : false,
     });
 
     const { data, setData, post, processing, errors, clearErrors } = useForm(
-        construirEstadoInicial(perfil, datosUsuario)
+        construirEstadoInicial(perfil, datosUsuario, tieneAreaAsignada)
     );
 
     const [fotoPreview, setFotoPreview] = useState(resolverUrlFoto(perfil?.foto_url));
@@ -146,8 +153,9 @@ export default function Index({ perfil = null, profesional = null }) {
             apellido: datosUsuario?.apellido ?? '',
             telefono: datosUsuario?.telefono ?? '',
             email: datosUsuario?.email ?? '',
+            activo: tieneAreaAsignada ? prev.activo : false,
         }));
-    }, [profesional?.name, profesional?.apellido, profesional?.telefono, profesional?.email, auth?.user?.name, auth?.user?.apellido, auth?.user?.telefono, auth?.user?.email]);
+    }, [profesional?.name, profesional?.apellido, profesional?.telefono, profesional?.email, auth?.user?.name, auth?.user?.apellido, auth?.user?.telefono, auth?.user?.email, tieneAreaAsignada]);
 
     useEffect(() => {
         setFotoPreview(resolverUrlFoto(perfil?.foto_url));
@@ -301,12 +309,24 @@ export default function Index({ perfil = null, profesional = null }) {
     const handleCancelar = () => {
         clearErrors();
         setErrorFotoLocal('');
-        setData(construirEstadoInicial(perfil, datosUsuario));
+        setData(construirEstadoInicial(perfil, datosUsuario, tieneAreaAsignada));
         setFotoPreview(resolverUrlFoto(perfil?.foto_url));
         if (fileInputRef.current) {
             fileInputRef.current.value = '';
         }
         toastInfo('Se han descartado los cambios no guardados.', 'Mi Perfil Profesional');
+    };
+
+    const handleAlternarActivo = () => {
+        if (!tieneAreaAsignada) {
+            toastInfo(
+                'Tu perfil permanecerá desactivado y oculto en la web hasta que un administrador te asigne un área técnica.',
+                'Área Técnica Requerida'
+            );
+            return;
+        }
+
+        setData('activo', !data.activo);
     };
 
     const handleSubmit = (e) => {
@@ -328,11 +348,19 @@ export default function Index({ perfil = null, profesional = null }) {
                     ...prev,
                     foto: null,
                     eliminar_foto: false,
+                    activo: tieneAreaAsignada ? prev.activo : false,
                 }));
                 if (fileInputRef.current) {
                     fileInputRef.current.value = '';
                 }
-                toastExito('Perfil actualizado correctamente.', 'Mi Perfil Profesional');
+                if (tieneAreaAsignada) {
+                    toastExito('Perfil actualizado correctamente.', 'Mi Perfil Profesional');
+                } else {
+                    toastInfo(
+                        'Perfil guardado en modo desactivado. Se podrá publicar en la web cuando tengas un área asignada.',
+                        'Mi Perfil Profesional'
+                    );
+                }
             },
             onError: () => {
                 toastError(
@@ -370,45 +398,67 @@ export default function Index({ perfil = null, profesional = null }) {
 
                         {/* Bloque Toggle Switch de Visibilidad Pública */}
                         <div
-                            onClick={() => setData('activo', !data.activo)}
+                            onClick={handleAlternarActivo}
                             role="switch"
-                            aria-checked={Boolean(data.activo)}
+                            aria-checked={Boolean(tieneAreaAsignada && data.activo)}
+                            aria-disabled={!tieneAreaAsignada}
                             tabIndex={0}
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter' || e.key === ' ') {
                                     e.preventDefault();
-                                    setData('activo', !data.activo);
+                                    handleAlternarActivo();
                                 }
                             }}
-                            className={`flex items-center justify-between gap-4 p-4 rounded-2xl border transition-all duration-300 cursor-pointer select-none shrink-0 sm:min-w-[330px] ${data.activo
-                                    ? 'bg-emerald-50/60 border-emerald-200/90 hover:border-emerald-300'
-                                    : 'bg-slate-50 border-slate-200 hover:border-slate-300'
-                                }`}
+                            className={`flex items-center justify-between gap-4 p-4 rounded-2xl border transition-all duration-300 select-none shrink-0 sm:min-w-[330px] ${
+                                !tieneAreaAsignada
+                                    ? 'bg-amber-50/70 border-amber-200/90 cursor-not-allowed'
+                                    : data.activo
+                                        ? 'bg-emerald-50/60 border-emerald-200/90 hover:border-emerald-300 cursor-pointer'
+                                        : 'bg-slate-50 border-slate-200 hover:border-slate-300 cursor-pointer'
+                            }`}
                         >
                             <div className="space-y-0.5">
                                 <div className="flex items-center gap-2">
+                                    {!tieneAreaAsignada ? (
+                                        <Lock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                                    ) : (
+                                        <span
+                                            className={`w-2 h-2 rounded-full transition-colors duration-300 ${data.activo
+                                                    ? 'bg-emerald-500 shadow-[0_0_6px_#10b981]'
+                                                    : 'bg-slate-400'
+                                                }`}
+                                        />
+                                    )}
                                     <span
-                                        className={`w-2 h-2 rounded-full transition-colors duration-300 ${data.activo
-                                                ? 'bg-emerald-500 shadow-[0_0_6px_#10b981]'
-                                                : 'bg-slate-400'
-                                            }`}
-                                    />
-                                    <span
-                                        className={`text-xs sm:text-sm font-bold tracking-tight ${data.activo ? 'text-emerald-950' : 'text-slate-700'
-                                            }`}
+                                        className={`text-xs sm:text-sm font-bold tracking-tight ${
+                                            !tieneAreaAsignada
+                                                ? 'text-amber-950'
+                                                : data.activo
+                                                    ? 'text-emerald-950'
+                                                    : 'text-slate-700'
+                                        }`}
                                     >
-                                        {data.activo
-                                            ? 'Perfil Público: Visible en la web'
-                                            : 'Perfil Oculto: Modo borrador'}
+                                        {!tieneAreaAsignada
+                                            ? 'Perfil Desactivado: Sin área asignada'
+                                            : data.activo
+                                                ? 'Perfil Público: Visible en la web'
+                                                : 'Perfil Oculto: Modo borrador'}
                                     </span>
                                 </div>
                                 <p
-                                    className={`text-[11px] leading-snug pl-4 ${data.activo ? 'text-emerald-700' : 'text-slate-500'
-                                        }`}
+                                    className={`text-[11px] leading-snug pl-4 ${
+                                        !tieneAreaAsignada
+                                            ? 'text-amber-800'
+                                            : data.activo
+                                                ? 'text-emerald-700'
+                                                : 'text-slate-500'
+                                    }`}
                                 >
-                                    {data.activo
-                                        ? 'Los clientes pueden ver tu ficha en el directorio'
-                                        : 'Tus cambios se guardan pero no se muestran en la web pública'}
+                                    {!tieneAreaAsignada
+                                        ? 'No aparecerás en la web pública hasta tener un área asignada'
+                                        : data.activo
+                                            ? 'Los clientes pueden ver tu ficha en el directorio'
+                                            : 'Tus cambios se guardan pero no se muestran en la web pública'}
                                 </p>
                             </div>
 
@@ -416,17 +466,41 @@ export default function Index({ perfil = null, profesional = null }) {
                             <button
                                 type="button"
                                 tabIndex={-1}
+                                disabled={!tieneAreaAsignada}
                                 aria-label="Alternar visibilidad pública del perfil"
-                                className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-300 ease-in-out focus:outline-none ${data.activo ? 'bg-emerald-600' : 'bg-slate-300'
-                                    }`}
+                                className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-300 ease-in-out focus:outline-none ${
+                                    !tieneAreaAsignada
+                                        ? 'bg-amber-200/80 opacity-75 cursor-not-allowed'
+                                        : data.activo
+                                            ? 'bg-emerald-600'
+                                            : 'bg-slate-300'
+                                }`}
                             >
                                 <span
-                                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition-transform duration-300 ease-in-out ${data.activo ? 'translate-x-6' : 'translate-x-1'
-                                        }`}
+                                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition-transform duration-300 ease-in-out ${
+                                        tieneAreaAsignada && data.activo ? 'translate-x-6' : 'translate-x-1'
+                                    }`}
                                 />
                             </button>
                         </div>
                     </div>
+
+                    {/* Aviso institucional cuando el profesional no posee área técnica asignada */}
+                    {!tieneAreaAsignada && (
+                        <div className="mt-5 p-4 rounded-xl bg-amber-50 border border-amber-200/90 flex items-start gap-3">
+                            <div className="w-9 h-9 rounded-lg bg-amber-100 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                                <Lock className="w-4 h-4" />
+                            </div>
+                            <div className="space-y-0.5">
+                                <p className="text-xs sm:text-sm font-bold text-amber-950">
+                                    Tu perfil profesional permanecerá desactivado hasta que tengas un área técnica asignada
+                                </p>
+                                <p className="text-xs text-amber-800 leading-relaxed">
+                                    Podés completar y guardar tu fotografía, descripción, servicios y experiencia normalmente, pero tu ficha no aparecerá en el directorio público ni recibirá consultas web hasta que un administrador te vincule a un área técnica activa.
+                                </p>
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 {/* =========================================================
@@ -999,7 +1073,7 @@ export default function Index({ perfil = null, profesional = null }) {
                                     <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs text-slate-600 font-medium">
                                         <span className="inline-flex items-center gap-1 text-slate-600">
                                             <Briefcase className="w-3.5 h-3.5 text-[#0B192C]" />
-                                            {datosUsuario?.area || 'Consultoría Jurídica y Económica'}
+                                            {datosUsuario?.area || 'Sin área técnica asignada'}
                                         </span>
                                         <span className="text-slate-300">&bull;</span>
                                         <span className="inline-flex items-center gap-1 text-slate-600">

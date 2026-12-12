@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Dashboard\Profesionales;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -13,6 +14,20 @@ use Inertia\Response;
 
 class PerfilProfesionalController extends Controller
 {
+    /**
+     * Determina si el usuario cuenta con un área técnica activa asignada.
+     */
+    private function tieneAreaActiva(?User $user): bool
+    {
+        if (!$user || !$user->area_id) {
+            return false;
+        }
+
+        $user->loadMissing('area');
+
+        return $user->area !== null && (bool) $user->area->estado;
+    }
+
     /**
      * Consulta el perfil profesional propio del especialista autenticado.
      */
@@ -25,20 +40,35 @@ class PerfilProfesionalController extends Controller
         }
 
         $user->loadMissing(['area', 'sede']);
+        $tieneAreaActiva = $this->tieneAreaActiva($user);
         $perfil = $user->perfilProfesional;
+
+        // Si el profesional no tiene un área activa asignada, garantizar que su perfil quede desactivado
+        if (
+            !$tieneAreaActiva
+            && $perfil
+            && Schema::hasTable('perfil_profesional')
+            && Schema::hasColumn('perfil_profesional', 'activo')
+            && $perfil->activo
+        ) {
+            $perfil->activo = false;
+            $perfil->save();
+        }
 
         return Inertia::render('Dashboard/Profesionales/Index', [
             'perfil' => $perfil,
             'profesional' => [
-                'id'         => $user->id,
-                'name'       => $user->name ?? '',
-                'apellido'   => $user->apellido ?? '',
-                'email'      => $user->email ?? '',
-                'telefono'   => $user->telefono ?? '',
-                'matricula'  => $user->matricula,
-                'area'       => $user->area?->nombre ?? null,
-                'sede'       => $user->sede?->nombre ?? null,
-                'updated_at' => $user->updated_at ? $user->updated_at->toIso8601String() : null,
+                'id'                  => $user->id,
+                'name'                => $user->name ?? '',
+                'apellido'            => $user->apellido ?? '',
+                'email'               => $user->email ?? '',
+                'telefono'            => $user->telefono ?? '',
+                'matricula'           => $user->matricula,
+                'area_id'             => $user->area_id,
+                'area'                => $tieneAreaActiva ? ($user->area?->nombre ?? null) : null,
+                'tiene_area_asignada' => $tieneAreaActiva,
+                'sede'                => $user->sede?->nombre ?? null,
+                'updated_at'          => $user->updated_at ? $user->updated_at->toIso8601String() : null,
             ],
         ]);
     }
@@ -95,10 +125,14 @@ class PerfilProfesionalController extends Controller
             $user->update($datosUsuario);
         }
 
+        $tieneAreaActiva = $this->tieneAreaActiva($user);
         $datos = [];
 
         if (Schema::hasTable('perfil_profesional') && Schema::hasColumn('perfil_profesional', 'activo')) {
-            $datos['activo'] = $request->has('activo') ? $request->boolean('activo') : ($perfilActual?->activo ?? true);
+            // Sin área técnica activa asignada, el perfil permanece obligatoriamente desactivado (no visible en la web)
+            $datos['activo'] = $tieneAreaActiva
+                ? ($request->has('activo') ? $request->boolean('activo') : ($perfilActual?->activo ?? false))
+                : false;
         }
 
         foreach (['descripcion', 'servicios_ofrecidos', 'experiencia_cronologica'] as $campo) {
@@ -118,7 +152,11 @@ class PerfilProfesionalController extends Controller
             $datos
         );
 
-        return redirect()->back()->with('success', 'Perfil actualizado correctamente.');
+        $mensaje = $tieneAreaActiva
+            ? 'Perfil actualizado correctamente.'
+            : 'Perfil guardado en modo desactivado. Permanecerá oculto en la web hasta tener un área técnica asignada.';
+
+        return redirect()->back()->with('success', $mensaje);
     }
 
     /**

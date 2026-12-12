@@ -5,6 +5,7 @@ import ScrollReveal from '@/Components/ScrollReveal';
 import {
     Briefcase,
     CheckCircle2,
+    Clock,
     FileText,
     ListChecks,
     Mail,
@@ -242,14 +243,14 @@ export default function Services({
                         className={`text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mt-2 mb-4 max-w-4xl mx-auto leading-tight transition-all duration-700 ease-out delay-150 ${heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
                             }`}
                     >
-                        Nuestros Especialistas en{' '}
+                        Nuestros Profesionales en{' '}
                         <span className="text-sej-accent">Seguridad Económica y Jurídica</span>
                     </h1>
                     <p
                         className={`text-base sm:text-lg text-gray-300 max-w-2xl mx-auto leading-relaxed transition-all duration-700 ease-out delay-200 ${heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
                             }`}
                     >
-                        Navegue por nuestra red de profesionales de élite. Ofrecemos soluciones integrales en seguridad económica y jurídica con los más altos estándares éticos.
+                        Conozca a nuestros profesionales. Ofrecemos soluciones integrales en seguridad, económia y jurídica con los más altos estándares éticos.
                     </p>
                 </div>
             </section>
@@ -318,8 +319,8 @@ export default function Services({
                                     type="button"
                                     onClick={() => toggleArea(cat)}
                                     className={`px-3 py-1 rounded-full border font-medium transition-all duration-200 cursor-pointer active:scale-95 ${active
-                                            ? 'bg-sej-primary text-amber-300 border-amber-400/60 shadow-sm font-semibold'
-                                            : 'bg-slate-50 text-sej-primary border-gray-200 hover:border-amber-400 hover:bg-amber-50/50'
+                                        ? 'bg-sej-primary text-amber-300 border-amber-400/60 shadow-sm font-semibold'
+                                        : 'bg-slate-50 text-sej-primary border-gray-200 hover:border-amber-400 hover:bg-amber-50/50'
                                         }`}
                                 >
                                     {cat}
@@ -357,8 +358,8 @@ export default function Services({
                                         onClick={limpiarFiltros}
                                         disabled={!hayFiltrosActivos}
                                         className={`text-xs font-semibold transition-colors duration-200 ${hayFiltrosActivos
-                                                ? 'text-sej-accent hover:text-sej-primary cursor-pointer'
-                                                : 'text-gray-300 cursor-default'
+                                            ? 'text-sej-accent hover:text-sej-primary cursor-pointer'
+                                            : 'text-gray-300 cursor-default'
                                             }`}
                                     >
                                         Restablecer filtros
@@ -394,8 +395,8 @@ export default function Services({
                                                     <label
                                                         key={idx}
                                                         className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm cursor-pointer transition-all duration-200 select-none ${isSelected
-                                                                ? 'bg-amber-50/70 text-sej-primary font-semibold border border-amber-400/40'
-                                                                : 'text-gray-700 hover:text-sej-primary hover:bg-gray-50 border border-transparent'
+                                                            ? 'bg-amber-50/70 text-sej-primary font-semibold border border-amber-400/40'
+                                                            : 'text-gray-700 hover:text-sej-primary hover:bg-gray-50 border border-transparent'
                                                             }`}
                                                     >
                                                         <input
@@ -436,8 +437,8 @@ export default function Services({
                                                 <label
                                                     key={idx}
                                                     className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm cursor-pointer transition-all duration-200 select-none ${isSelected
-                                                            ? 'bg-amber-50/70 text-sej-primary font-semibold border border-amber-400/40'
-                                                            : 'text-gray-700 hover:text-sej-primary hover:bg-gray-50 border border-transparent'
+                                                        ? 'bg-amber-50/70 text-sej-primary font-semibold border border-amber-400/40'
+                                                        : 'text-gray-700 hover:text-sej-primary hover:bg-gray-50 border border-transparent'
                                                         }`}
                                                 >
                                                     <input
@@ -512,8 +513,8 @@ export default function Services({
                                         type="button"
                                         onClick={() => setTabFilter('todos')}
                                         className={`px-4 py-1.5 rounded-lg transition-all duration-200 ${tabFilter === 'todos'
-                                                ? 'bg-sej-primary text-amber-300 shadow-sm'
-                                                : 'text-gray-600 hover:text-sej-primary'
+                                            ? 'bg-sej-primary text-amber-300 shadow-sm'
+                                            : 'text-gray-600 hover:text-sej-primary'
                                             }`}
                                     >
                                         Todos
@@ -522,8 +523,8 @@ export default function Services({
                                         type="button"
                                         onClick={() => setTabFilter('destacados')}
                                         className={`px-4 py-1.5 rounded-lg transition-all duration-200 ${tabFilter === 'destacados'
-                                                ? 'bg-sej-primary text-amber-300 shadow-sm'
-                                                : 'text-gray-600 hover:text-sej-primary'
+                                            ? 'bg-sej-primary text-amber-300 shadow-sm'
+                                            : 'text-gray-600 hover:text-sej-primary'
                                             }`}
                                     >
                                         Destacados
@@ -684,15 +685,26 @@ export default function Services({
                         ¿No encuentra lo que busca?
                     </h3>
                     <p className="text-sm sm:text-base text-gray-600 max-w-2xl mx-auto leading-relaxed">
-                        Nuestro equipo de coordinación puede ayudarle a seleccionar el perfil que mejor se adapte a sus necesidades específicas de consultoría económica o defensa jurídica.
+                        Nuestro equipo de coordinación puede ayudarle a seleccionar el perfil que mejor se adapte a sus necesidades específicas.
                     </p>
-                    <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
-                        <Link href="/contacto" className="btn-primary">
-                            Asesoramiento Personalizado
-                        </Link>
-                        <Link href="/nosotros" className="btn-outline">
-                            Ver Organigrama y Equipo
-                        </Link>
+                    <div className="pt-4 flex justify-center">
+                        <div className="relative max-w-2xl bg-amber-50/80 border border-sej-accent/35 rounded-2xl px-6 py-5 shadow-card text-left sm:text-center">
+                            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+                                <div className="w-11 h-11 rounded-full bg-sej-primary text-sej-accent flex items-center justify-center shrink-0 shadow-sm">
+                                    <MapPin className="w-5 h-5" />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <p className="text-sm sm:text-base text-sej-primary leading-relaxed font-medium">
+                                        Para un asesoramiento más personalizado, presentarse en las oficinas ubicada en{' '}
+                                        <span className="font-bold">Padre Patiño 1179</span> en estos horarios de atención al público:{' '}
+                                        <span className="inline-flex items-center gap-1 font-bold text-sej-primary bg-white/90 border border-sej-accent/30 px-2.5 py-0.5 rounded-full text-xs sm:text-sm align-middle mt-1 sm:mt-0">
+                                            <Clock className="w-3.5 h-3.5 text-sej-accent shrink-0" />
+                                            Lunes a Jueves de 9:00 a 11:00
+                                        </span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </ScrollReveal>
             </section>
@@ -706,8 +718,8 @@ export default function Services({
                     if (e.target === e.currentTarget) setSelectedProfesional(null);
                 }}
                 className={`fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 transition-all duration-300 ease-in-out ${selectedProfesional
-                        ? 'opacity-100 pointer-events-auto visible'
-                        : 'opacity-0 pointer-events-none invisible'
+                    ? 'opacity-100 pointer-events-auto visible'
+                    : 'opacity-0 pointer-events-none invisible'
                     }`}
                 aria-hidden={!selectedProfesional}
             >

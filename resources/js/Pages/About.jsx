@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Head, Link } from '@inertiajs/react';
+import { Check, Target, FileText, Users, Lightbulb } from 'lucide-react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import ScrollReveal from '@/Components/ScrollReveal';
-import { 
-    consultoraInfo 
+import {
+    consultoraInfo
 } from '@/data/consultoraData';
 
 export default function About({ auth }) {
@@ -23,38 +24,34 @@ export default function About({ auth }) {
                 <div className="absolute inset-0 bg-grid-pattern-dark opacity-10 pointer-events-none"></div>
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                        
+
                         <div className="lg:col-span-7 space-y-6">
                             <div
-                                className={`transition-all duration-700 ease-out delay-75 ${
-                                    heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-                                }`}
+                                className={`transition-all duration-700 ease-out delay-75 ${heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                                    }`}
                             >
                                 <span className="badge-gold bg-white/10 text-sej-accent border-sej-accent/30">
                                     Sobre Nosotros
                                 </span>
                             </div>
                             <h1
-                                className={`text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight transition-all duration-700 ease-out delay-100 ${
-                                    heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-                                }`}
+                                className={`text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight transition-all duration-700 ease-out delay-100 ${heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                                    }`}
                             >
                                 Liderando con <span className="text-sej-accent">Integridad</span> y Visión Estratégica.
                             </h1>
                             <p
-                                className={`text-base sm:text-lg text-gray-300 max-w-xl leading-relaxed transition-all duration-700 ease-out delay-200 ${
-                                    heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-                                }`}
+                                className={`text-base sm:text-lg text-gray-300 max-w-xl leading-relaxed transition-all duration-700 ease-out delay-200 ${heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                                    }`}
                             >
                                 En SEJ Consultora, transformamos la complejidad económica y jurídica en seguridad operativa para nuestros clientes desde hace más de dos décadas.
                             </p>
                             <div
-                                className={`flex flex-wrap items-center gap-4 pt-2 transition-all duration-700 ease-out delay-300 ${
-                                    heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-                                }`}
+                                className={`flex flex-wrap items-center gap-4 pt-2 transition-all duration-700 ease-out delay-300 ${heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                                    }`}
                             >
-                                <Link href="/contacto" className="btn-primary">
-                                    Hablar con un Socio
+                                <Link href="/servicios" className="btn-primary">
+                                    Contactar un profesional
                                 </Link>
                                 <Link href="/servicios" className="btn-outline-white">
                                     Nuestras Especialidades
@@ -64,14 +61,13 @@ export default function About({ auth }) {
 
                         {/* Imagen Hero con transición suave de aparición y zoom */}
                         <div
-                            className={`lg:col-span-5 relative transition-all duration-700 ease-out delay-200 ${
-                                heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-                            }`}
+                            className={`lg:col-span-5 relative transition-all duration-700 ease-out delay-200 ${heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                                }`}
                         >
                             <div className="aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border-4 border-white/20 group bg-slate-800/40">
-                                <img 
-                                    src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?fit=crop&w=800&h=600&q=80" 
-                                    alt="Equipo Directivo SEJ" 
+                                <img
+                                    src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?fit=crop&w=800&h=600&q=80"
+                                    alt="Equipo Directivo SEJ"
                                     className="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-700 ease-out"
                                 />
                             </div>
@@ -85,19 +81,19 @@ export default function About({ auth }) {
             <section className="py-24 bg-white">
                 <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                        
+
                         {/* Imagen Ilustrativa */}
                         <div className="lg:col-span-5">
                             <div className="relative group">
                                 <div className="aspect-[3/4] rounded-3xl overflow-hidden shadow-xl border-4 border-white">
-                                    <img 
-                                        src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?fit=crop&w=600&h=800&q=80" 
-                                        alt="Socios Fundadores" 
+                                    <img
+                                        src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?fit=crop&w=600&h=800&q=80"
+                                        alt="Socios Fundadores"
                                         className="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-700 ease-out"
                                     />
                                 </div>
                                 <div className="absolute -bottom-6 -right-6 bg-sej-accent text-white p-6 rounded-2xl shadow-xl max-w-xs hidden sm:block transition-transform duration-300 group-hover:-translate-y-1">
-                                    <span className="text-2xl font-extrabold block">20+ Años</span>
+                                    <span className="text-2xl font-extrabold block">+15 Años</span>
                                     <span className="text-xs font-medium">De solidez institucional protegiendo patrimonios.</span>
                                 </div>
                             </div>
@@ -145,8 +141,53 @@ export default function About({ auth }) {
                 </ScrollReveal>
             </section>
 
-            {/* RF-4.1: Valores que nos Definen (Principios Funcionales) */}
+            {/* Herramientas para un Futuro Seguro */}
             <section className="py-20 bg-sej-surface border-y border-gray-100">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <ScrollReveal className="text-center max-w-2xl mx-auto mb-14">
+                        <span className="badge-gold mb-2">SEJ Consultora</span>
+                        <h2 className="text-3xl font-extrabold text-sej-primary mt-1">
+                            Herramientas para un Futuro Seguro
+                        </h2>
+                    </ScrollReveal>
+
+                    <ScrollReveal delay={100} className="max-w-5xl mx-auto">
+                        <div className="bg-white rounded-3xl border border-amber-500/20 shadow-card p-6 sm:p-10 lg:p-12">
+                            <div className="space-y-6">
+                                {consultoraInfo.herramientasFuturo.map((item, idx) => (
+                                    <div
+                                        key={idx}
+                                        className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 p-4 sm:p-5 rounded-2xl bg-sej-surface/70 border border-gray-100 group hover:border-sej-accent/40 hover:bg-amber-50/30 transition-all duration-300"
+                                    >
+                                        <div
+                                            className={`w-14 h-14 rounded-full flex items-center justify-center shrink-0 shadow-md transition-transform duration-300 group-hover:scale-105 ${idx === 1
+                                                ? 'bg-sej-primary text-white'
+                                                : 'bg-sej-primary text-sej-accent'
+                                                }`}
+                                        >
+                                            {item.icono === 'documento' && (
+                                                <FileText className="w-6 h-6" strokeWidth={1.9} />
+                                            )}
+                                            {item.icono === 'usuarios' && (
+                                                <Users className="w-6 h-6" strokeWidth={1.9} />
+                                            )}
+                                            {item.icono === 'idea' && (
+                                                <Lightbulb className="w-6 h-6" strokeWidth={1.9} />
+                                            )}
+                                        </div>
+                                        <p className="text-sm sm:text-base text-gray-700 leading-relaxed font-medium">
+                                            {item.texto}
+                                        </p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </ScrollReveal>
+                </div>
+            </section>
+
+            {/* RF-4.1: Valores que nos Definen (Principios Funcionales) */}
+            <section className="py-20 bg-white">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <ScrollReveal className="text-center max-w-2xl mx-auto mb-16">
                         <span className="badge-gold mb-2">Principios Funcionales</span>
@@ -193,6 +234,51 @@ export default function About({ auth }) {
                 </div>
             </section>
 
+            {/* Beneficios para Nuestros Clientes */}
+            <section className="py-20 bg-sej-surface border-y border-gray-100">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <ScrollReveal className="text-center max-w-2xl mx-auto mb-14">
+                        <span className="badge-gold mb-2">Propuesta de Valor</span>
+                        <h2 className="text-3xl font-extrabold text-sej-primary mt-1">
+                            Beneficios para Nuestros Clientes
+                        </h2>
+                        <p className="mt-3 text-sm text-gray-600">
+                            Combinamos experiencia técnica, procesos estandarizados y cercanía estratégica para respaldar cada decisión de su organización.
+                        </p>
+                    </ScrollReveal>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch max-w-6xl mx-auto">
+                        {/* Listado de 6 Beneficios */}
+                        <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            {consultoraInfo.beneficiosClientes.map((beneficio, idx) => (
+                                <ScrollReveal key={idx} delay={idx * 70}>
+                                    <div className="bg-white rounded-2xl border border-gray-100 shadow-card p-5 h-full flex items-center gap-4 group transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-lg hover:border-amber-400/40">
+                                        <div className="w-10 h-10 rounded-xl bg-amber-50 text-sej-accent flex items-center justify-center flex-shrink-0 shadow-sm group-hover:bg-sej-primary group-hover:text-sej-accent transition-colors duration-300">
+                                            <Check className="w-5 h-5" strokeWidth={2.5} />
+                                        </div>
+                                        <span className="text-sm sm:text-base font-semibold text-sej-primary leading-snug">
+                                            {beneficio}
+                                        </span>
+                                    </div>
+                                </ScrollReveal>
+                            ))}
+                        </div>
+
+                        {/* Tarjeta Destacada: Alianza para tu crecimiento */}
+                        <ScrollReveal delay={200} className="lg:col-span-4">
+                            <div className="rounded-3xl bg-gradient-to-br from-amber-50 via-amber-100/70 to-amber-200/50 border border-sej-accent/35 shadow-card p-8 h-full flex flex-col items-center justify-center text-center relative overflow-hidden group hover:shadow-xl transition-all duration-300">
+                                <div className="w-20 h-20 rounded-2xl bg-sej-primary text-sej-accent flex items-center justify-center shadow-lg mb-6 group-hover:scale-105 transition-transform duration-300">
+                                    <Target className="w-10 h-10" strokeWidth={1.9} />
+                                </div>
+                                <p className="text-xl sm:text-2xl font-extrabold text-sej-primary leading-snug tracking-tight">
+                                    Más que asesoramiento, una alianza para tu crecimiento.
+                                </p>
+                            </div>
+                        </ScrollReveal>
+                    </div>
+                </div>
+            </section>
+
             {/* Banner CTA Final (Fiel a la Página 4 del PDF) */}
             <section className="py-20 bg-white">
                 <ScrollReveal className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -206,7 +292,7 @@ export default function About({ auth }) {
                             </p>
                             <div className="pt-4">
                                 <Link href="/contacto" className="btn-primary">
-                                    Solicitar Diagnóstico
+                                    Realizar Consulta
                                 </Link>
                             </div>
                         </div>

@@ -26,14 +26,18 @@ class PerfilProfesional extends Model
     ];
 
     /**
-     * Filtra los perfiles visibles en la web pública (toggle encendido 
-     * y usuario activo en el sistema).
+     * Filtra los perfiles visibles en la web pública (toggle encendido,
+     * usuario activo en el sistema y con área técnica activa asignada).
      */
     public function scopePublicos($query)
     {
         return $query->where('activo', true)
             ->whereHas('usuario', function ($q) {
-                $q->where('estado', true);
+                $q->where('estado', true)
+                    ->whereNotNull('area_id')
+                    ->whereHas('area', function ($areaQ) {
+                        $areaQ->where('estado', true);
+                    });
             });
     }
 

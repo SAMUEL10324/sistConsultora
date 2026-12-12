@@ -109,6 +109,17 @@ class AreaController extends Controller
         $area = Area::findOrFail($id);
         $area->update(['estado' => false]);
 
+        // Desactivar los perfiles profesionales de quienes pertenezcan a un área deshabilitada
+        if (
+            \Illuminate\Support\Facades\Schema::hasTable('perfil_profesional')
+            && \Illuminate\Support\Facades\Schema::hasColumn('perfil_profesional', 'activo')
+        ) {
+            $idsUsuariosArea = User::where('area_id', $area->id)->pluck('id')->all();
+            if (!empty($idsUsuariosArea)) {
+                \App\Models\PerfilProfesional::whereIn('user_id', $idsUsuariosArea)->update(['activo' => false]);
+            }
+        }
+
         return redirect()->back()->with('success', 'Área deshabilitada correctamente.');
     }
 
@@ -154,7 +165,16 @@ class AreaController extends Controller
                 User::whereIn('id', $ids)->update(['area_id' => $area->id]);
             }
 
-            // 3. Limpiar derivaciones abiertas de los profesionales desasignados en esta área
+            // 3. Si algún profesional quedó sin área asignada, desactivar su perfil profesional público
+            if (
+                !empty($idsDesasignados)
+                && \Illuminate\Support\Facades\Schema::hasTable('perfil_profesional')
+                && \Illuminate\Support\Facades\Schema::hasColumn('perfil_profesional', 'activo')
+            ) {
+                \App\Models\PerfilProfesional::whereIn('user_id', $idsDesasignados)->update(['activo' => false]);
+            }
+
+            // 4. Limpiar derivaciones abiertas de los profesionales desasignados en esta área
             // (las consultas permanecen en el área incluso si no queda ningún profesional asignado)
             if (!empty($idsDesasignados) && \Illuminate\Support\Facades\Schema::hasTable('solicitudes_contacto')) {
                 $solicitudesArea = \App\Models\SolicitudContacto::whereIn('profesional_asignado_id', $idsDesasignados)

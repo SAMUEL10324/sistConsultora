@@ -148,6 +148,15 @@ class UserController extends Controller
             'sede_id'   => $request->sede_id,
         ]);
 
+        // Si el usuario quedó sin área asignada, desactivar su perfil profesional público automáticamente
+        if (
+            empty($usuario->area_id)
+            && \Illuminate\Support\Facades\Schema::hasTable('perfil_profesional')
+            && \Illuminate\Support\Facades\Schema::hasColumn('perfil_profesional', 'activo')
+        ) {
+            \App\Models\PerfilProfesional::where('user_id', $usuario->id)->update(['activo' => false]);
+        }
+
         // Si el profesional fue desasignado o cambiado de área, liberar derivaciones abiertas del área anterior
         if ($areaAnteriorId && (string) $areaAnteriorId !== (string) $request->area_id && \Illuminate\Support\Facades\Schema::hasTable('solicitudes_contacto')) {
             $areaAnterior = \App\Models\Area::find($areaAnteriorId);

@@ -24,7 +24,11 @@ $obtenerProfesionalesPublicosActivos = function (): array {
     try {
         $query = PerfilProfesional::with(['usuario.area', 'usuario.sede'])
             ->whereHas('usuario', function ($q) {
-                $q->where('estado', true);
+                $q->where('estado', true)
+                    ->whereNotNull('area_id')
+                    ->whereHas('area', function ($areaQ) {
+                        $areaQ->where('estado', true);
+                    });
             });
 
         if (Schema::hasTable('perfil_profesional') && Schema::hasColumn('perfil_profesional', 'activo')) {
@@ -127,10 +131,21 @@ $obtenerProfesionalContacto = function (Request $request): ?array {
     }
 
     try {
-        $usuario = User::with(['area', 'sede'])
+        $usuarioQuery = User::with(['area', 'sede'])
             ->where('id', (int) $profesionalId)
             ->where('estado', true)
-            ->first();
+            ->whereNotNull('area_id')
+            ->whereHas('area', function ($q) {
+                $q->where('estado', true);
+            });
+
+        if (Schema::hasTable('perfil_profesional') && Schema::hasColumn('perfil_profesional', 'activo')) {
+            $usuarioQuery->whereHas('perfilProfesional', function ($q) {
+                $q->where('activo', true);
+            });
+        }
+
+        $usuario = $usuarioQuery->first();
 
         if (! $usuario) {
             return null;

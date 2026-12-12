@@ -4,10 +4,12 @@ import PublicLayout from '@/Layouts/PublicLayout';
 import MapaSedes from '@/Components/MapaSedes';
 import ScrollReveal from '@/Components/ScrollReveal';
 import ProcesoSejCarousel from '@/Components/ProcesoSejCarousel';
-import { 
-    consultoraInfo, 
+import MetodologiaTrabajoSection from '@/Components/MetodologiaTrabajoSection';
+import {
+    consultoraInfo,
     areasDeServicio,
-    guiaDeAtencion
+    guiaDeAtencion,
+    metodologiaDeTrabajo
 } from '@/data/consultoraData';
 
 export default function Welcome({ auth, sedes = [] }) {
@@ -26,32 +28,29 @@ export default function Welcome({ auth, sedes = [] }) {
             <section className="relative bg-white pt-12 pb-16 lg:pt-16 lg:pb-24 overflow-hidden border-b border-gray-100">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                        
+
                         {/* Columna Izquierda: Mensaje y Titular con Staggered Fade-Up */}
                         <div className="lg:col-span-7 space-y-6">
                             <h1
-                                className={`text-4xl sm:text-5xl lg:text-6xl font-extrabold text-sej-primary tracking-tight leading-[1.15] transition-all duration-700 ease-out delay-100 ${
-                                    heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-                                }`}
+                                className={`text-4xl sm:text-5xl lg:text-6xl font-extrabold text-sej-primary tracking-tight leading-[1.15] transition-all duration-700 ease-out delay-100 ${heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                                    }`}
                             >
                                 Protegemos tu patrimonio con todas las <span className="text-sej-primary underline decoration-amber-400 decoration-2 underline-offset-8">herramientas legales</span> y planificación estratégica.
                             </h1>
 
                             <p
-                                className={`text-lg text-gray-600 max-w-xl leading-relaxed transition-all duration-700 ease-out delay-200 ${
-                                    heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-                                }`}
+                                className={`text-lg text-gray-600 max-w-xl leading-relaxed transition-all duration-700 ease-out delay-200 ${heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                                    }`}
                             >
                                 {consultoraInfo.subtituloHero}
                             </p>
 
                             <div
-                                className={`flex flex-wrap items-center gap-4 pt-4 transition-all duration-700 ease-out delay-300 ${
-                                    heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-                                }`}
+                                className={`flex flex-wrap items-center gap-4 pt-4 transition-all duration-700 ease-out delay-300 ${heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                                    }`}
                             >
-                                <Link 
-                                    href="/contacto" 
+                                <Link
+                                    href="/services"
                                     className="bg-sej-primary text-white border border-slate-700/80 px-8 py-4 rounded-xl font-semibold text-base shadow-lg shadow-slate-900/20 hover:-translate-y-0.5 hover:bg-slate-800 transition-all duration-200 inline-flex items-center gap-2.5 group"
                                 >
                                     Contactar con un experto
@@ -64,15 +63,14 @@ export default function Welcome({ auth, sedes = [] }) {
 
                         {/* Columna Derecha: Imagen Hero con Tarjeta Flotante (Fiel al PDF) */}
                         <div
-                            className={`lg:col-span-5 relative transition-all duration-700 ease-out delay-200 ${
-                                heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-                            }`}
+                            className={`lg:col-span-5 relative transition-all duration-700 ease-out delay-200 ${heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                                }`}
                         >
                             <div className="relative mx-auto max-w-md lg:max-w-none group">
                                 <div className="aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
-                                    <img 
-                                        src="https://images.unsplash.com/photo-1556761175-4b46a572b786?fit=crop&w=800&h=600&q=80" 
-                                        alt="Consultoría Jurídica y Financiera SEJ" 
+                                    <img
+                                        src="https://images.unsplash.com/photo-1556761175-4b46a572b786?fit=crop&w=800&h=600&q=80"
+                                        alt="Consultoría Jurídica y Financiera SEJ"
                                         className="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-700 ease-out"
                                     />
                                 </div>
@@ -89,7 +87,7 @@ export default function Welcome({ auth, sedes = [] }) {
                                             Excelencia Garantizada
                                         </span>
                                         <span className="text-base font-extrabold text-white">
-                                            Más de 20 años de experiencia
+                                            Más de 15 años de experiencia
                                         </span>
                                     </div>
                                 </div>
@@ -129,6 +127,13 @@ export default function Welcome({ auth, sedes = [] }) {
                 </ScrollReveal>
             </section>
 
+            {/* Metodología de Trabajo y Manual de Procedimientos */}
+            <section className="py-16 bg-gradient-to-b from-white to-sej-surface/70 border-t border-gray-100">
+                <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <MetodologiaTrabajoSection bloques={metodologiaDeTrabajo} />
+                </ScrollReveal>
+            </section>
+
             {/* RF-4.5: Pilares de Seguridad Integral (3 Áreas Madre) */}
             <section className="py-24 bg-sej-surface">
                 <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -144,8 +149,8 @@ export default function Welcome({ auth, sedes = [] }) {
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                         {areasDeServicio.map((area) => (
-                            <div 
-                                key={area.id} 
+                            <div
+                                key={area.id}
                                 className="card-sej group flex flex-col justify-between transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:border-amber-400/40"
                             >
                                 <div>
@@ -166,18 +171,18 @@ export default function Welcome({ auth, sedes = [] }) {
                                             </svg>
                                         )}
                                     </div>
-                                    
+
                                     <h3 className="text-xl font-bold text-sej-primary mb-3">
                                         {area.title}
                                     </h3>
-                                    
+
                                     <p className="text-sm text-gray-600 leading-relaxed mb-6">
                                         {area.shortDesc}
                                     </p>
                                 </div>
 
-                                <Link 
-                                    href="/servicios" 
+                                <Link
+                                    href="/servicios"
                                     className="text-sm font-semibold text-sej-highlight hover:text-blue-800 transition-colors inline-flex items-center gap-1.5 pt-4 border-t border-gray-100"
                                 >
                                     Explorar área

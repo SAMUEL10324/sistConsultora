@@ -8,7 +8,6 @@ export default function Login({ status, canResetPassword }) {
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
         password: '',
-        remember: false,
     });
 
     const [showPassword, setShowPassword] = useState(false);
@@ -132,22 +131,6 @@ export default function Login({ status, canResetPassword }) {
                     </div>
 
                     <InputError message={errors.password} className="mt-1.5" />
-                </div>
-
-                {/* Checkbox: Mantener mi sesión iniciada */}
-                <div className="pt-1 animate-fade-in-up-stagger animation-delay-250">
-                    <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
-                        <input
-                            type="checkbox"
-                            name="remember"
-                            checked={data.remember}
-                            onChange={(e) => setData('remember', e.target.checked)}
-                            className="w-4 h-4 rounded border-gray-300 text-[#C9A144] focus:ring-[#C9A144] focus:ring-offset-0 transition-colors cursor-pointer"
-                        />
-                        <span className="text-sm text-gray-600 font-normal">
-                            Mantener mi sesión iniciada
-                        </span>
-                    </label>
                 </div>
 
                 {/* Botón Principal: Ingresar */}

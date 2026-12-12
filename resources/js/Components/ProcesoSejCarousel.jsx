@@ -14,9 +14,10 @@ import {
     ChevronRight,
     ArrowRight,
     CheckCircle2,
-    Pause,
-    Play,
 } from 'lucide-react';
+
+const AUTOPLAY_INTERVAL_MS = 1800;
+const INTERACTION_PAUSE_MS = 5000;
 
 const ICON_MAP = {
     monitor: Monitor,
@@ -55,13 +56,32 @@ export default function ProcesoSejCarousel({ pasos = [] }) {
     );
     const [currentIndex, setCurrentIndex] = useState(0);
     const [focusedStep, setFocusedStep] = useState(0);
-    const [isPaused, setIsPaused] = useState(false);
-    const [isHovering, setIsHovering] = useState(false);
+    const [isInteractionPaused, setIsInteractionPaused] = useState(false);
+    const resumeTimerRef = useRef(null);
     const touchStartX = useRef(null);
     const touchDeltaX = useRef(0);
 
     const total = pasos.length;
     const maxIndex = Math.max(0, total - itemsPerView);
+
+    const pauseTemporarily = useCallback(() => {
+        setIsInteractionPaused(true);
+        if (resumeTimerRef.current) {
+            clearTimeout(resumeTimerRef.current);
+        }
+        resumeTimerRef.current = setTimeout(() => {
+            setIsInteractionPaused(false);
+            resumeTimerRef.current = null;
+        }, INTERACTION_PAUSE_MS);
+    }, []);
+
+    useEffect(() => {
+        return () => {
+            if (resumeTimerRef.current) {
+                clearTimeout(resumeTimerRef.current);
+            }
+        };
+    }, []);
 
     useEffect(() => {
         const handleResize = () => {
@@ -75,7 +95,7 @@ export default function ProcesoSejCarousel({ pasos = [] }) {
         return () => window.removeEventListener('resize', handleResize);
     }, [total]);
 
-    const goNext = useCallback(() => {
+    const advanceNext = useCallback(() => {
         setCurrentIndex((prev) => {
             const next = prev >= maxIndex ? 0 : prev + 1;
             setFocusedStep(next);
@@ -83,28 +103,35 @@ export default function ProcesoSejCarousel({ pasos = [] }) {
         });
     }, [maxIndex]);
 
-    const goPrev = useCallback(() => {
+    const handleManualNext = useCallback(() => {
+        pauseTemporarily();
+        advanceNext();
+    }, [pauseTemporarily, advanceNext]);
+
+    const handleManualPrev = useCallback(() => {
+        pauseTemporarily();
         setCurrentIndex((prev) => {
             const next = prev <= 0 ? maxIndex : prev - 1;
             setFocusedStep(next);
             return next;
         });
-    }, [maxIndex]);
+    }, [maxIndex, pauseTemporarily]);
 
     const goToStep = useCallback(
         (stepIdx) => {
+            pauseTemporarily();
             setFocusedStep(stepIdx);
             const targetIndex = Math.min(Math.max(0, stepIdx), maxIndex);
             setCurrentIndex(targetIndex);
         },
-        [maxIndex]
+        [maxIndex, pauseTemporarily]
     );
 
     useEffect(() => {
-        if (isPaused || isHovering || total <= itemsPerView) return;
-        const timer = setInterval(goNext, 2500);
+        if (isInteractionPaused || total <= itemsPerView) return;
+        const timer = setInterval(advanceNext, AUTOPLAY_INTERVAL_MS);
         return () => clearInterval(timer);
-    }, [isPaused, isHovering, total, itemsPerView, goNext]);
+    }, [isInteractionPaused, total, itemsPerView, advanceNext]);
 
     const handleTouchStart = (e) => {
         touchStartX.current = e.touches[0].clientX;
@@ -119,9 +146,9 @@ export default function ProcesoSejCarousel({ pasos = [] }) {
     const handleTouchEnd = () => {
         if (Math.abs(touchDeltaX.current) > 45) {
             if (touchDeltaX.current < 0) {
-                goNext();
+                handleManualNext();
             } else {
-                goPrev();
+                handleManualPrev();
             }
         }
         touchStartX.current = null;
@@ -131,21 +158,16 @@ export default function ProcesoSejCarousel({ pasos = [] }) {
     const handleKeyDown = (e) => {
         if (e.key === 'ArrowRight') {
             e.preventDefault();
-            goNext();
+            handleManualNext();
         } else if (e.key === 'ArrowLeft') {
             e.preventDefault();
-            goPrev();
+            handleManualPrev();
         }
     };
-
-    const visibleStart = currentIndex + 1;
-    const visibleEnd = Math.min(total, currentIndex + itemsPerView);
 
     return (
         <div
             className="relative max-w-6xl mx-auto"
-            onMouseEnter={() => setIsHovering(true)}
-            onMouseLeave={() => setIsHovering(false)}
             onKeyDown={handleKeyDown}
             tabIndex={0}
             role="region"
@@ -192,15 +214,15 @@ export default function ProcesoSejCarousel({ pasos = [] }) {
             </div>
 
             {/* Contenedor principal del carrusel con flechas laterales */}
-            <div className="relative md:px-12">
-                {/* Botón Anterior (Desktop) */}
+            <div className="relative px-10 md:px-12">
+                {/* Botón Anterior */}
                 <button
                     type="button"
-                    onClick={goPrev}
+                    onClick={handleManualPrev}
                     aria-label="Paso anterior"
-                    className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white border border-gray-200 text-sej-primary shadow-md items-center justify-center hover:bg-sej-primary hover:text-white hover:border-sej-primary transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-sej-accent"
+                    className="flex absolute left-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 md:w-10 md:h-10 rounded-full bg-white border border-gray-200 text-sej-primary shadow-md items-center justify-center hover:bg-sej-primary hover:text-white hover:border-sej-primary transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-sej-accent"
                 >
-                    <ChevronLeft className="w-5 h-5" />
+                    <ChevronLeft className="w-4 h-4 md:w-5 md:h-5" />
                 </button>
 
                 {/* Viewport del carrusel */}
@@ -230,7 +252,10 @@ export default function ProcesoSejCarousel({ pasos = [] }) {
                                     className="px-3 relative"
                                 >
                                     <article
-                                        onClick={() => setFocusedStep(idx)}
+                                        onClick={() => {
+                                            pauseTemporarily();
+                                            setFocusedStep(idx);
+                                        }}
                                         className={`card-sej text-center p-7 h-full flex flex-col justify-between relative group cursor-pointer transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg ${
                                             isHighlighted
                                                 ? 'border-sej-accent/50 shadow-lg'
@@ -303,66 +328,15 @@ export default function ProcesoSejCarousel({ pasos = [] }) {
                     </div>
                 </div>
 
-                {/* Botón Siguiente (Desktop) */}
+                {/* Botón Siguiente */}
                 <button
                     type="button"
-                    onClick={goNext}
+                    onClick={handleManualNext}
                     aria-label="Siguiente paso"
-                    className="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white border border-gray-200 text-sej-primary shadow-md items-center justify-center hover:bg-sej-primary hover:text-white hover:border-sej-primary transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-sej-accent"
+                    className="flex absolute right-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 md:w-10 md:h-10 rounded-full bg-white border border-gray-200 text-sej-primary shadow-md items-center justify-center hover:bg-sej-primary hover:text-white hover:border-sej-primary transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-sej-accent"
                 >
-                    <ChevronRight className="w-5 h-5" />
+                    <ChevronRight className="w-4 h-4 md:w-5 md:h-5" />
                 </button>
-            </div>
-
-            {/* Barra de estado y controles inferiores */}
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 max-w-4xl mx-auto px-2">
-                <span className="text-xs font-semibold text-gray-500">
-                    Mostrando pasos{' '}
-                    <span className="text-sej-primary font-bold">
-                        {visibleStart === visibleEnd ? visibleStart : `${visibleStart}–${visibleEnd}`}
-                    </span>{' '}
-                    de <span className="text-sej-primary font-bold">{total}</span>
-                </span>
-
-                {/* Barra de progreso */}
-                <div className="flex-1 max-w-xs h-1.5 bg-gray-100 rounded-full overflow-hidden hidden sm:block">
-                    <div
-                        className="h-full bg-gradient-to-r from-sej-primary to-sej-accent rounded-full transition-all duration-500"
-                        style={{ width: `${(visibleEnd / total) * 100}%` }}
-                    />
-                </div>
-
-                {/* Controles móviles + Pausa/Reproducir */}
-                <div className="flex items-center gap-2">
-                    <button
-                        type="button"
-                        onClick={() => setIsPaused((prev) => !prev)}
-                        aria-label={isPaused ? 'Reanudar carrusel automático' : 'Pausar carrusel automático'}
-                        title={isPaused ? 'Reanudar reproducción automática' : 'Pausar reproducción automática'}
-                        className="w-9 h-9 rounded-full border border-gray-200 bg-white text-gray-600 hover:text-sej-primary hover:border-sej-primary/40 flex items-center justify-center transition-colors"
-                    >
-                        {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-                    </button>
-
-                    <div className="flex md:hidden items-center gap-1.5">
-                        <button
-                            type="button"
-                            onClick={goPrev}
-                            aria-label="Paso anterior"
-                            className="w-9 h-9 rounded-full border border-gray-200 bg-white text-sej-primary hover:bg-sej-primary hover:text-white flex items-center justify-center transition-colors"
-                        >
-                            <ChevronLeft className="w-4 h-4" />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={goNext}
-                            aria-label="Siguiente paso"
-                            className="w-9 h-9 rounded-full border border-gray-200 bg-white text-sej-primary hover:bg-sej-primary hover:text-white flex items-center justify-center transition-colors"
-                        >
-                            <ChevronRight className="w-4 h-4" />
-                        </button>
-                    </div>
-                </div>
             </div>
         </div>
     );

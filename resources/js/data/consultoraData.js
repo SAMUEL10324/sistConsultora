@@ -21,6 +21,22 @@ export const consultoraInfo = {
         "Compromiso inquebrantable con resultados medibles"
     ],
 
+    // Herramientas para un futuro seguro
+    herramientasFuturo: [
+        {
+            icono: "documento",
+            texto: "Proveer herramientas necesarias e información referente a la situación tributaria, patrimonial y comunicar de manera periódica sobre los movimientos financieros y tributarios para la toma de decisiones."
+        },
+        {
+            icono: "usuarios",
+            texto: "Brindar los conocimientos necesarios para que el contribuyente pueda desenvolverse de manera autónoma y evitar errores futuros."
+        },
+        {
+            icono: "idea",
+            texto: "Adaptación constante a las nuevas tecnologías y nuevas doctrinas globales acerca de los conocimientos financieros, tributarios, patrimoniales y jurídicos."
+        }
+    ],
+
     // Principios funcionales / Valores
     valores: [
         {
@@ -38,6 +54,16 @@ export const consultoraInfo = {
             descripcion: "Nuestra prioridad es la protección del cliente. Diseñamos estructuras jurídicas y financieras blindadas contra contingencias e imprevistos.",
             icono: "lock"
         }
+    ],
+
+    // Beneficios para nuestros clientes
+    beneficiosClientes: [
+        "Asesoramiento profesional y especializado",
+        "Metodología clara y transparente",
+        "Procesos estandarizados en todo el país",
+        "Información confiable y oportuna",
+        "Acompañamiento en todas las etapas",
+        "Soluciones adaptadas a cada necesidad"
     ],
 
     // Métricas clave
@@ -229,6 +255,40 @@ export const guiaDeAtencion = [
         icono: "seguimiento",
         badgeColor: "primary",
         iconStyle: "navy-white",
+    },
+];
+
+// Metodología de trabajo por área y Manual de Procedimientos
+export const metodologiaDeTrabajo = [
+    {
+        id: "como-trabajamos",
+        titulo: "¿Cómo trabajamos en cada área?",
+        descripcion:
+            "Cada área cuenta con una estructura de funcionamiento claramente definida, que incluye:",
+        icono: "settings",
+        ilustracion: "clipboard",
+        items: [
+            "Servicios ofrecidos",
+            "Actividades necesarias para su prestación",
+            "Profesionales responsables",
+            "Documentación requerida",
+            "Controles aplicables",
+            "Resultados o informes a entregar al cliente",
+        ],
+    },
+    {
+        id: "manual-procedimientos",
+        titulo: "Manual de Procedimientos",
+        descripcion:
+            "Cada servicio está respaldado por un Manual de Procedimientos, en el cual se establece, de manera clara y sistemática, el paso a paso para su ejecución.",
+        icono: "file",
+        ilustracion: "manual",
+        items: [
+            "Estandariza la prestación de servicios",
+            "Define responsabilidades",
+            "Establece controles",
+            "Garantiza criterios y metodologías comunes en todas las provincias",
+        ],
     },
 ];
 

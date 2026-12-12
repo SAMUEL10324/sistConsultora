@@ -693,10 +693,25 @@ class SolicitudController extends Controller
         ]);
 
         // Capturar profesional destinatario si viene desde Servicios y Profesionales (null en contacto general)
+        // Solo se permite vincular a un profesional activo, con área técnica activa asignada y perfil público habilitado.
         $profesionalIdInput = $validated['profesional_asignado_id'] ?? $validated['profesional_id'] ?? null;
-        $profesionalDestino = $profesionalIdInput
-            ? User::where('id', $profesionalIdInput)->where('estado', true)->first()
-            : null;
+        $profesionalDestino = null;
+        if ($profesionalIdInput) {
+            $profesionalQuery = User::where('id', $profesionalIdInput)
+                ->where('estado', true)
+                ->whereNotNull('area_id')
+                ->whereHas('area', function ($q) {
+                    $q->where('estado', true);
+                });
+
+            if (Schema::hasTable('perfil_profesional') && Schema::hasColumn('perfil_profesional', 'activo')) {
+                $profesionalQuery->whereHas('perfilProfesional', function ($q) {
+                    $q->where('activo', true);
+                });
+            }
+
+            $profesionalDestino = $profesionalQuery->first();
+        }
 
         $cuit = !empty($validated['cuit']) ? $validated['cuit'] : (!empty($validated['cuit_cuil']) ? $validated['cuit_cuil'] : 'S/D');
         $areaModel = Area::whereRaw('LOWER(TRIM(nombre)) = ?', [mb_strtolower(trim($validated['area']))])->first();
