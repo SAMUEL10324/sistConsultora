@@ -211,38 +211,44 @@ Route::get('/dashboard', function () {
     if ($user instanceof \App\Models\User) {
         // 1. Si es Administrador / tiene permiso de ver usuarios
         if ($user->tienePermiso('usuarios.usuarios.ver')) {
+            session()->reflash();
             return redirect()->route('admin.usuarios.ver');
         }
 
         // 2. Si tiene permiso para ver la Bandeja General o Mi Bandeja Asignada (Admisión)
         if ($user->tienePermiso('admision.solicitudes.ver') || $user->tienePermiso('admision.bandeja_profesional.ver')) {
+            session()->reflash();
             return redirect()->route('admision.ver');
         }
 
         // 3. Otros módulos operativos
         if ($user->tienePermiso('sedes.sedes.ver')) {
+            session()->reflash();
             return redirect()->route('dashboard.sedes.ver');
         }
 
         if ($user->tienePermiso('areas.areas.ver')) {
+            session()->reflash();
             return redirect()->route('dashboard.areas.ver');
         }
 
         if ($user->tienePermiso('perfiles.perfiles.ver')) {
+            session()->reflash();
             return redirect()->route('admin.perfiles.ver');
         }
 
         if ($user->tienePermiso('profesionales.perfil.ver')) {
+            session()->reflash();
             return redirect()->route('dashboard.profesionales.perfil.inicio');
         }
     }
 
     // 4. Vista general del Dashboard
     return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware(['auth', 'verified', 'forzar.cambio.contrasena'])->name('dashboard');
 
 // Bandeja de Solicitud (RF-5 / Admisión)
-Route::middleware(['auth', 'verified'])->prefix('dashboard/admision')->name('admision.')->group(function () {
+Route::middleware(['auth', 'verified', 'forzar.cambio.contrasena'])->prefix('dashboard/admision')->name('admision.')->group(function () {
     Route::get('/', [SolicitudController::class, 'ver'])
         ->middleware('permission:admision.solicitudes.ver|admision.bandeja_profesional.ver')
         ->name('ver');
@@ -270,14 +276,14 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard/admision')->name('adm
 
 
 // Rutas de Perfil (Breeze)
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'forzar.cambio.contrasena'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
 // Grupo de Rutas Administrativas
-Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'verified', 'forzar.cambio.contrasena'])->prefix('admin')->name('admin.')->group(function () {
 
     // --------------------------------------------------------
     // Seguridad: Perfiles, Módulos y Permisos
@@ -354,7 +360,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
 });
 
 // Grupo de Rutas del Dashboard (Módulos Operativos)
-Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')->group(function () {
+Route::middleware(['auth', 'verified', 'forzar.cambio.contrasena'])->prefix('dashboard')->name('dashboard.')->group(function () {
     // --------------------------------------------------------
     // Gestión de Sedes Provinciales
     // --------------------------------------------------------

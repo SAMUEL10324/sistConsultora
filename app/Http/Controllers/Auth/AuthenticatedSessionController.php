@@ -33,6 +33,10 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        if ($request->user()?->require_password_change) {
+            return redirect()->route('password.force.show');
+        }
+
         return redirect()->intended(route('dashboard', absolute: false));
     }
 

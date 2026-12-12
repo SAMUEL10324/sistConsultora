@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\CambioContrasenaObligatorioController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
@@ -47,12 +48,22 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:6,1')
         ->name('verification.send');
 
+    Route::get('cambiar-contrasena-obligatorio', [CambioContrasenaObligatorioController::class, 'mostrar'])
+        ->name('password.force.show');
+
+    Route::put('cambiar-contrasena-obligatorio', [CambioContrasenaObligatorioController::class, 'actualizar'])
+        ->name('password.force.update');
+
     Route::get('confirm-password', [ConfirmablePasswordController::class, 'show'])
+        ->middleware('forzar.cambio.contrasena')
         ->name('password.confirm');
 
-    Route::post('confirm-password', [ConfirmablePasswordController::class, 'store']);
+    Route::post('confirm-password', [ConfirmablePasswordController::class, 'store'])
+        ->middleware('forzar.cambio.contrasena');
 
-    Route::put('password', [PasswordController::class, 'update'])->name('password.update');
+    Route::put('password', [PasswordController::class, 'update'])
+        ->middleware('forzar.cambio.contrasena')
+        ->name('password.update');
 
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
