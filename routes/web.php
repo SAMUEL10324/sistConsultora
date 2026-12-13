@@ -163,6 +163,15 @@ Route::get('/', function () use ($obtenerProfesionalesPublicosActivos) {
 Route::get('/about', function () {
     return Inertia::render('About');
 })->name('about');
+Route::get('/politica-de-privacidad', function () {
+    return Inertia::render('PoliticaPrivacidad');
+})->name('politica.privacidad');
+Route::get('/terminos-legales', function () {
+    return Inertia::render('TerminosLegales');
+})->name('terminos.legales');
+Route::get('/codigo-etico', function () {
+    return Inertia::render('CodigoEtico');
+})->name('codigo.etico');
 $obtenerProfesionalContacto = function (Request $request): ?array {
     $profesionalId = $request->query('profesional_id');
     if (! $profesionalId || ! is_numeric($profesionalId)) {

@@ -742,12 +742,14 @@ class SolicitudController extends Controller
             'mensaje' => 'required|string|max:1500',
             'profesional_asignado_id' => 'nullable|integer|exists:users,id',
             'profesional_id' => 'nullable|integer|exists:users,id',
+            'acepta_privacidad' => ['accepted'],
         ], [
             'area.required_without_all' => 'Debe seleccionar el área de destino correspondiente a su consulta.',
             'cuit.required_without' => 'El campo CUIT o CUIL es obligatorio.',
             'cuit_cuil.required_without' => 'El campo CUIT o CUIL es obligatorio.',
             'profesional_asignado_id.exists' => 'El profesional seleccionado no es válido.',
             'profesional_id.exists' => 'El profesional seleccionado no es válido.',
+            'acepta_privacidad.accepted' => 'Debe leer y aceptar la Política de Privacidad para enviar su consulta.',
         ]);
 
         // Capturar profesional destinatario si viene desde Servicios y Profesionales (null en contacto general)

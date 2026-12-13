@@ -141,16 +141,18 @@ export default function AuthSplitLayout({
                 <div className="w-full max-w-md mx-auto pt-6 text-center text-xs text-gray-400 animate-fade-in-up-stagger animation-delay-300">
                     Al continuar, aceptás nuestros{' '}
                     <a
-                        href="#"
-                        onClick={(e) => e.preventDefault()}
+                        href={route('terminos.legales')}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="font-medium text-gray-500 hover:text-[#0A2342] underline transition-colors"
                     >
                         Términos
                     </a>{' '}
                     y{' '}
                     <a
-                        href="#"
-                        onClick={(e) => e.preventDefault()}
+                        href={route('politica.privacidad')}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="font-medium text-gray-500 hover:text-[#0A2342] underline transition-colors"
                     >
                         Política de privacidad

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import ScrollReveal from '@/Components/ScrollReveal';
 import SelectorPicker from '@/Components/SelectorPicker';
@@ -45,8 +45,17 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
         return '';
     };
 
-    // Estado del formulario
-    const [formData, setFormData] = useState({
+    // Estado del formulario con useForm de Inertia
+    const {
+        data: formData,
+        setData,
+        post,
+        processing: enviando,
+        errors,
+        setError,
+        clearErrors,
+        transform,
+    } = useForm({
         nombre: '',
         apellidos: '',
         email: '',
@@ -55,10 +64,9 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
         area: obtenerAreaInicial(),
         mensaje: '',
         profesional_asignado_id: profesionalSeleccionado?.id ?? null,
+        acepta_privacidad: false,
     });
-    const [errorArea, setErrorArea] = useState('');
     const [formSubmitted, setFormSubmitted] = useState(false);
-    const [enviando, setEnviando] = useState(false);
     const [alerta, setAlerta] = useState({
         visible: false,
         tipo: 'exito',
@@ -82,20 +90,33 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        const erroresLocales = {};
+
         if (!profesionalDestino && !formData.area) {
-            setErrorArea('Debe seleccionar el área técnica correspondiente a su consulta para continuar.');
+            erroresLocales.area = 'Debe seleccionar el área técnica correspondiente a su consulta para continuar.';
+        }
+
+        if (!formData.acepta_privacidad) {
+            erroresLocales.acepta_privacidad = 'Debe leer y aceptar la Política de Privacidad para enviar su consulta.';
+        }
+
+        if (Object.keys(erroresLocales).length > 0) {
+            setError(erroresLocales);
             return;
         }
-        setErrorArea('');
-        setEnviando(true);
-        const payload = profesionalDestino
-            ? { ...formData, area: profesionalDestino.area || '' }
-            : formData;
-        router.post(route('contacto.enviar'), payload, {
+
+        clearErrors();
+
+        transform((data) => (
+            profesionalDestino
+                ? { ...data, area: profesionalDestino.area || '' }
+                : data
+        ));
+
+        post(route('contacto.enviar'), {
             preserveScroll: true,
             onSuccess: () => {
                 setFormSubmitted(true);
-                setEnviando(false);
                 setAlerta({
                     visible: true,
                     tipo: 'exito',
@@ -105,12 +126,8 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                         : `Su consulta fue enviada correctamente al área de ${formData.area}.`,
                 });
             },
-            onError: (errors) => {
-                setEnviando(false);
-                if (errors.area) {
-                    setErrorArea(errors.area);
-                }
-                const primerError = Object.values(errors)[0];
+            onError: (validationErrors) => {
+                const primerError = Object.values(validationErrors)[0];
                 if (primerError) {
                     setAlerta({
                         visible: true,
@@ -119,17 +136,17 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                         mensaje: primerError,
                     });
                 }
-            }
+            },
         });
     };
 
     const handleQuitarProfesional = () => {
         setProfesionalDestino(null);
-        setFormData((prev) => ({ ...prev, profesional_asignado_id: null }));
+        setData('profesional_asignado_id', null);
     };
 
     const handleNuevaConsulta = () => {
-        setFormData({
+        setData({
             nombre: '',
             apellidos: '',
             email: '',
@@ -138,8 +155,9 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
             area: profesionalDestino?.area || '',
             mensaje: '',
             profesional_asignado_id: profesionalDestino?.id ?? null,
+            acepta_privacidad: false,
         });
-        setErrorArea('');
+        clearErrors();
         setFormSubmitted(false);
     };
 
@@ -312,7 +330,7 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                                                     type="text"
                                                     required
                                                     value={formData.nombre}
-                                                    onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
+                                                    onChange={(e) => setData('nombre', e.target.value)}
                                                     className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
                                                 />
                                             </div>
@@ -324,7 +342,7 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                                                     type="text"
                                                     required
                                                     value={formData.apellidos}
-                                                    onChange={(e) => setFormData({ ...formData, apellidos: e.target.value })}
+                                                    onChange={(e) => setData('apellidos', e.target.value)}
                                                     className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
                                                 />
                                             </div>
@@ -339,7 +357,7 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                                                     type="email"
                                                     required
                                                     value={formData.email}
-                                                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                                                    onChange={(e) => setData('email', e.target.value)}
                                                     className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
                                                 />
                                             </div>
@@ -351,7 +369,7 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                                                     type="tel"
                                                     required
                                                     value={formData.telefono}
-                                                    onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
+                                                    onChange={(e) => setData('telefono', e.target.value)}
                                                     className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
                                                 />
                                             </div>
@@ -366,7 +384,7 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                                                 type="text"
                                                 required
                                                 value={formData.cuit}
-                                                onChange={(e) => setFormData({ ...formData, cuit: e.target.value })}
+                                                onChange={(e) => setData('cuit', e.target.value)}
                                                 placeholder="Ej. 20-30123456-7"
                                                 className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
                                             />
@@ -382,23 +400,23 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                                                     width="100%"
                                                     value={formData.area}
                                                     onChange={(val) => {
-                                                        setFormData({ ...formData, area: val });
-                                                        if (val) setErrorArea('');
+                                                        setData('area', val);
+                                                        if (val) clearErrors('area');
                                                     }}
                                                     placeholder="Seleccione el área a la que desea mandar el correo..."
-                                                    options={listaAreas.map((item, idx) => {
+                                                    options={listaAreas.map((item) => {
                                                         const nombreArea = typeof item === 'string' ? item : item.nombre;
                                                         return { value: nombreArea, label: nombreArea };
                                                     })}
-                                                    triggerClassName={`py-3 px-4 text-sm rounded-xl ${errorArea ? 'border-red-500 ring-1 ring-red-400 bg-red-50/20' : 'border-gray-200'
+                                                    triggerClassName={`py-3 px-4 text-sm rounded-xl ${errors.area ? 'border-red-500 ring-1 ring-red-400 bg-red-50/20' : 'border-gray-200'
                                                         }`}
                                                 />
-                                                {errorArea && (
+                                                {errors.area && (
                                                     <p className="mt-1.5 text-xs text-red-600 font-medium flex items-center gap-1">
                                                         <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                                             <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                                                         </svg>
-                                                        {errorArea}
+                                                        {errors.area}
                                                     </p>
                                                 )}
                                             </div>
@@ -412,7 +430,7 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                                                 rows="4"
                                                 required
                                                 value={formData.mensaje}
-                                                onChange={(e) => setFormData({ ...formData, mensaje: e.target.value })}
+                                                onChange={(e) => setData('mensaje', e.target.value)}
                                                 placeholder={
                                                     profesionalDestino
                                                         ? `Describa brevemente su consulta para ${profesionalDestino.nombre}...`
@@ -420,6 +438,65 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                                                 }
                                                 className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
                                             ></textarea>
+                                        </div>
+
+                                        {/* Aceptación obligatoria de Política de Privacidad y Términos Legales */}
+                                        <div className="pt-1">
+                                            <label
+                                                htmlFor="acepta_privacidad"
+                                                className={`flex items-start gap-3 p-3.5 rounded-xl border transition-colors cursor-pointer ${
+                                                    errors.acepta_privacidad
+                                                        ? 'border-red-300 bg-red-50/40'
+                                                        : 'border-gray-200 bg-gray-50/60 hover:border-sej-primary/30'
+                                                }`}
+                                            >
+                                                <input
+                                                    id="acepta_privacidad"
+                                                    name="acepta_privacidad"
+                                                    type="checkbox"
+                                                    checked={formData.acepta_privacidad}
+                                                    onChange={(e) => {
+                                                        const checked = e.target.checked;
+                                                        setData('acepta_privacidad', checked);
+                                                        if (checked) clearErrors('acepta_privacidad');
+                                                    }}
+                                                    aria-required="true"
+                                                    aria-invalid={Boolean(errors.acepta_privacidad)}
+                                                    className="mt-0.5 h-4 w-4 rounded border-gray-300 text-sej-primary focus:ring-sej-primary shrink-0 cursor-pointer"
+                                                />
+                                                <span className="text-xs sm:text-[13px] text-gray-600 leading-relaxed select-none">
+                                                    He leído y acepto la{' '}
+                                                    <a
+                                                        href={route('politica.privacidad')}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        onClick={(e) => e.stopPropagation()}
+                                                        className="text-sej-primary font-semibold underline decoration-sej-accent decoration-2 underline-offset-2 hover:text-sej-accent transition-colors"
+                                                    >
+                                                        Política de Privacidad
+                                                    </a>{' '}
+                                                    y los{' '}
+                                                    <a
+                                                        href={route('terminos.legales')}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        onClick={(e) => e.stopPropagation()}
+                                                        className="text-sej-primary font-semibold underline decoration-sej-accent decoration-2 underline-offset-2 hover:text-sej-accent transition-colors"
+                                                    >
+                                                        Términos Legales
+                                                    </a>
+                                                    .{' '}
+                                                    <span className="text-red-500 font-bold">*</span>
+                                                </span>
+                                            </label>
+                                            {errors.acepta_privacidad && (
+                                                <p className="mt-1.5 text-xs text-red-600 font-medium flex items-center gap-1">
+                                                    <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                                        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                                                    </svg>
+                                                    {errors.acepta_privacidad}
+                                                </p>
+                                            )}
                                         </div>
 
                                         <button
@@ -432,10 +509,6 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                                             </svg>
                                             {enviando ? 'Enviando...' : 'Enviar Consulta'}
                                         </button>
-
-                                        <p className="text-[11px] text-gray-400 text-center leading-normal">
-                                            Al hacer clic en "Enviar Consulta", acepta nuestra Política de Privacidad y el tratamiento de sus datos para fines profesionales.
-                                        </p>
                                     </form>
                                 )}
                             </div>

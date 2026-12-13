@@ -331,9 +331,9 @@ export default function PublicLayout({ children, auth }) {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center text-xs text-gray-300 gap-4">
                     <p>&copy; {new Date().getFullYear()} SEJ Consultora. Todos los derechos reservados. Seguridad Económica y Jurídica.</p>
                     <div className="flex gap-6">
-                        <Link href="/contacto" className="hover:text-white transition">Privacidad</Link>
-                        <Link href="/contacto" className="hover:text-white transition">Términos Legales</Link>
-                        <Link href="/nosotros" className="hover:text-white transition">Código Ético</Link>
+                        <Link href={route('politica.privacidad')} className="hover:text-white transition">Política de Privacidad</Link>
+                        <Link href={route('terminos.legales')} className="hover:text-white transition">Términos Legales</Link>
+                        <Link href={route('codigo.etico')} className="hover:text-white transition">Código Ético</Link>
                     </div>
                 </div>
             </footer>
