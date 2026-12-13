@@ -10,7 +10,6 @@ import {
     Phone,
     MoreHorizontal,
     Building2,
-    MapPin,
     UserCheck,
     Trash2,
     Tag,
@@ -25,6 +24,7 @@ export default function TablaSolicitudes({
     bandejaActiva = 'general',
     hayFiltrosActivos = false,
     onMarcarRevisada = () => { },
+    onEnviarCorreo = () => { },
     onDerivar = () => { },
     onConvertir = () => { },
     onVerDetalle = () => { },
@@ -34,7 +34,8 @@ export default function TablaSolicitudes({
     const puedeEditar = Boolean(permisos?.editar);
     const puedeDeshabilitar = Boolean(permisos?.deshabilitar);
     const puedeConvertir = Boolean(permisos?.convertir);
-    const esPersonalVacia = bandejaActiva === 'personal' && !hayFiltrosActivos;
+    const esBandejaPersonal = bandejaActiva === 'personal';
+    const esPersonalVacia = esBandejaPersonal && !hayFiltrosActivos;
 
     const getPrioridadBadge = (prioridad) => {
         const p = (prioridad || '').toUpperCase();
@@ -122,11 +123,10 @@ export default function TablaSolicitudes({
                         <tr className="bg-slate-50/90 border-b border-gray-200 text-[11px] font-extrabold text-gray-500 uppercase tracking-wider">
                             <th className="py-3.5 px-4 pl-6">Fecha</th>
                             <th className="py-3.5 px-4 min-w-[200px]">Cliente / Razón Social</th>
-                            <th className="py-3.5 px-4 min-w-[160px]">Servicio de Interés</th>
-                            <th className="py-3.5 px-3">Área</th>
+                            {!esBandejaPersonal && <th className="py-3.5 px-3">Área</th>}
                             <th className="py-3.5 px-3 text-center">Prioridad</th>
                             <th className="py-3.5 px-3 text-center">Estado</th>
-                            <th className="py-3.5 px-4 pr-5 text-right min-w-[220px]">Acciones</th>
+                            <th className="py-3.5 px-4 text-center min-w-[220px]">Acciones</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100 text-xs">
@@ -166,20 +166,12 @@ export default function TablaSolicitudes({
                                         </div>
                                     </td>
 
-                                    {/* Servicio de Interés */}
-                                    <td className="py-3.5 px-4 font-semibold text-gray-800">
-                                        <div className="flex items-center gap-1.5">
-                                            <Briefcase className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                                            <span className="truncate max-w-[180px]" title={item.servicio}>
-                                                {item.servicio}
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    {/* 6. Área */}
-                                    <td className="py-3.5 px-3">
-                                        {getAreaBadge(item.area)}
-                                    </td>
+                                    {/* 6. Área (solo en Bandeja General) */}
+                                    {!esBandejaPersonal && (
+                                        <td className="py-3.5 px-3">
+                                            {getAreaBadge(item.area)}
+                                        </td>
+                                    )}
 
                                     {/* 7. Prioridad */}
                                     <td className="py-3.5 px-3 text-center whitespace-nowrap">
@@ -192,10 +184,10 @@ export default function TablaSolicitudes({
                                     </td>
 
                                     {/* 10. Acciones en Línea */}
-                                    <td className="py-3.5 px-4 pr-5 text-right whitespace-nowrap">
-                                        <div className="flex items-center justify-end gap-1.5">
+                                    <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                                        <div className="flex items-center justify-center gap-1.5">
 
-                                            {/* Acción: Marcar como Revisada (si está en 'nuevas' y tiene permiso editar) */}
+                                            {/* Acción: Marcar como Revisada (si es 'nuevas') o Redactar Correo (una vez revisada) */}
                                             {puedeEditar && item.estado === 'nuevas' && (
                                                 <button
                                                     type="button"
@@ -205,6 +197,18 @@ export default function TablaSolicitudes({
                                                 >
                                                     <Check className="w-3.5 h-3.5" />
                                                     <span className="hidden xl:inline">Revisada</span>
+                                                </button>
+                                            )}
+
+                                            {puedeEditar && item.estado !== 'nuevas' && item.email && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => onEnviarCorreo(item)}
+                                                    className="px-2 py-1.5 rounded-lg bg-[#0B192C]/5 hover:bg-[#0B192C] text-[#0B192C] hover:text-white text-[11px] font-bold flex items-center gap-1 border border-[#0B192C]/20 transition-all shadow-2xs cursor-pointer"
+                                                    title={`Redactar y enviar correo a ${item.email}`}
+                                                >
+                                                    <Mail className="w-3.5 h-3.5" />
+                                                    <span className="hidden xl:inline">Correo</span>
                                                 </button>
                                             )}
 
@@ -276,7 +280,7 @@ export default function TablaSolicitudes({
                             ))
                         ) : (
                             <tr>
-                                <td colSpan="7" className="py-16 text-center">
+                                <td colSpan={esBandejaPersonal ? 5 : 6} className="py-16 text-center">
                                     <div className="flex flex-col items-center justify-center max-w-md mx-auto px-4">
                                         <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-3.5 border ${
                                             esPersonalVacia

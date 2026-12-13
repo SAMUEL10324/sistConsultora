@@ -82,13 +82,16 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        if (!formData.area) {
+        if (!profesionalDestino && !formData.area) {
             setErrorArea('Debe seleccionar el área técnica correspondiente a su consulta para continuar.');
             return;
         }
         setErrorArea('');
         setEnviando(true);
-        router.post(route('contacto.enviar'), formData, {
+        const payload = profesionalDestino
+            ? { ...formData, area: profesionalDestino.area || '' }
+            : formData;
+        router.post(route('contacto.enviar'), payload, {
             preserveScroll: true,
             onSuccess: () => {
                 setFormSubmitted(true);
@@ -98,7 +101,7 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                     tipo: 'exito',
                     titulo: '¡Consulta enviada!',
                     mensaje: profesionalDestino
-                        ? `Su consulta fue enviada directamente a ${profesionalDestino.nombre} (${formData.area}).`
+                        ? `Su consulta fue enviada directamente a ${profesionalDestino.nombre}.`
                         : `Su consulta fue enviada correctamente al área de ${formData.area}.`,
                 });
             },
@@ -282,7 +285,7 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                                         <p className="text-sm text-emerald-700 max-w-md mx-auto">
                                             {profesionalDestino ? (
                                                 <>
-                                                    Gracias por comunicarse con SEJ Consultora. Su consulta fue dirigida directamente a <strong>{profesionalDestino.nombre}</strong> ({formData.area || 'atención seleccionada'}). El profesional revisará su caso a la brevedad.
+                                                    Gracias por comunicarse con SEJ Consultora. Su consulta fue dirigida directamente a <strong>{profesionalDestino.nombre}</strong>. El profesional revisará su caso a la brevedad.
                                                 </>
                                             ) : (
                                                 <>
@@ -346,6 +349,7 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                                                 </label>
                                                 <input
                                                     type="tel"
+                                                    required
                                                     value={formData.telefono}
                                                     onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
                                                     className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
@@ -368,35 +372,37 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                                             />
                                         </div>
 
-                                        {/* Área a mandar el correo */}
-                                        <div>
-                                            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                                                Área a mandar el correo <span className="text-red-500">*</span>
-                                            </label>
-                                            <SelectorPicker
-                                                width="100%"
-                                                value={formData.area}
-                                                onChange={(val) => {
-                                                    setFormData({ ...formData, area: val });
-                                                    if (val) setErrorArea('');
-                                                }}
-                                                placeholder="Seleccione el área a la que desea mandar el correo..."
-                                                options={listaAreas.map((item, idx) => {
-                                                    const nombreArea = typeof item === 'string' ? item : item.nombre;
-                                                    return { value: nombreArea, label: nombreArea };
-                                                })}
-                                                triggerClassName={`py-3 px-4 text-sm rounded-xl ${errorArea ? 'border-red-500 ring-1 ring-red-400 bg-red-50/20' : 'border-gray-200'
-                                                    }`}
-                                            />
-                                            {errorArea && (
-                                                <p className="mt-1.5 text-xs text-red-600 font-medium flex items-center gap-1">
-                                                    <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                                        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                                                    </svg>
-                                                    {errorArea}
-                                                </p>
-                                            )}
-                                        </div>
+                                        {/* Área a mandar el correo (solo para consultas generales, oculto al contactar a un profesional específico) */}
+                                        {!profesionalDestino && (
+                                            <div>
+                                                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                                                    Área a mandar el correo <span className="text-red-500">*</span>
+                                                </label>
+                                                <SelectorPicker
+                                                    width="100%"
+                                                    value={formData.area}
+                                                    onChange={(val) => {
+                                                        setFormData({ ...formData, area: val });
+                                                        if (val) setErrorArea('');
+                                                    }}
+                                                    placeholder="Seleccione el área a la que desea mandar el correo..."
+                                                    options={listaAreas.map((item, idx) => {
+                                                        const nombreArea = typeof item === 'string' ? item : item.nombre;
+                                                        return { value: nombreArea, label: nombreArea };
+                                                    })}
+                                                    triggerClassName={`py-3 px-4 text-sm rounded-xl ${errorArea ? 'border-red-500 ring-1 ring-red-400 bg-red-50/20' : 'border-gray-200'
+                                                        }`}
+                                                />
+                                                {errorArea && (
+                                                    <p className="mt-1.5 text-xs text-red-600 font-medium flex items-center gap-1">
+                                                        <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                                            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                                                        </svg>
+                                                        {errorArea}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        )}
 
                                         <div>
                                             <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
@@ -407,7 +413,11 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                                                 required
                                                 value={formData.mensaje}
                                                 onChange={(e) => setFormData({ ...formData, mensaje: e.target.value })}
-                                                placeholder="Describa brevemente su situación para dirigir su consulta al área correspondiente..."
+                                                placeholder={
+                                                    profesionalDestino
+                                                        ? `Describa brevemente su consulta para ${profesionalDestino.nombre}...`
+                                                        : 'Describa brevemente su situación para dirigir su consulta al área correspondiente...'
+                                                }
                                                 className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
                                             ></textarea>
                                         </div>
@@ -465,17 +475,25 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                                     {sedesFiltradas.map((sede) => (
                                         <div key={sede.id} className="space-y-4 pb-6 border-b border-gray-100 last:border-0 last:pb-0">
                                             {/* Nombre de la Sede */}
-                                            <div className="flex items-start gap-3">
-                                                <div className="w-8 h-8 rounded-lg bg-blue-50 text-sej-highlight flex items-center justify-center flex-shrink-0 mt-0.5">
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-8 h-8 rounded-lg bg-blue-50 text-sej-highlight flex items-center justify-center flex-shrink-0">
                                                     <Building className="w-4 h-4" />
                                                 </div>
-                                                <div>
-                                                    <div className="flex items-center gap-2">
-                                                        <h4 className="font-bold text-sej-primary text-base">
-                                                            {sede.nombre}
-                                                        </h4>
-                                                    </div>
-                                                    <p className="text-xs text-gray-600 mt-0.5">Sede operativa de operaciones jurídicas y coordinación.</p>
+                                                <h4 className="font-bold text-sej-primary text-base">
+                                                    {sede.nombre}
+                                                </h4>
+                                            </div>
+
+                                            {/* Director de Sede */}
+                                            <div className="flex items-start gap-3 pt-3 border-t border-gray-100">
+                                                <div className="w-8 h-8 rounded-lg bg-blue-50 text-sej-highlight flex items-center justify-center flex-shrink-0">
+                                                    <UserCheck className="w-4 h-4" />
+                                                </div>
+                                                <div className="text-xs">
+                                                    <span className="font-bold text-gray-500 block uppercase tracking-wider text-[10px]">Director de Sede</span>
+                                                    <span className="text-gray-800 font-semibold">
+                                                        {sede.director_nombre || (typeof sede.director === 'string' ? sede.director : null) || 'No asignado'}
+                                                    </span>
                                                 </div>
                                             </div>
 

@@ -8,7 +8,6 @@ import {
     Mail,
     Briefcase,
     Building2,
-    MapPin,
     UserCheck,
     Check,
     Sparkles,
@@ -25,6 +24,7 @@ export default function ModalDetalleSolicitud({
     permisos = { editar: false, deshabilitar: false, convertir: false },
     onClose,
     onMarcarRevisada,
+    onAbrirEnviarCorreo = () => {},
     onAbrirDerivar,
     onConvertir
 }) {
@@ -212,17 +212,6 @@ export default function ModalDetalleSolicitud({
                             </span>
                         </div>
 
-                        {/* Sede */}
-                        <div className="flex items-center justify-between py-1 border-b border-gray-100">
-                            <span className="font-semibold text-gray-500 flex items-center gap-2">
-                                <MapPin className="w-3.5 h-3.5 text-gray-400" />
-                                Sede Asignada:
-                            </span>
-                            <span className="font-semibold text-gray-700">
-                                {solicitud.sede || 'Sede Central (Posadas)'}
-                            </span>
-                        </div>
-
                         {/* Profesional Responsable */}
                         <div className="flex items-center justify-between py-1 border-b border-gray-100">
                             <span className="font-semibold text-gray-500 flex items-center gap-2">
@@ -287,7 +276,7 @@ export default function ModalDetalleSolicitud({
                     </button>
 
                     <div className="flex items-center gap-2">
-                        {/* Botón Marcar Revisada */}
+                        {/* Botón Marcar Revisada (si es 'nuevas') o Enviar Correo (una vez revisada) */}
                         {puedeEditar && solicitud.estado === 'nuevas' && (
                             <button
                                 type="button"
@@ -300,6 +289,21 @@ export default function ModalDetalleSolicitud({
                             >
                                 <Check className="w-3.5 h-3.5" />
                                 <span>Marcar Revisada</span>
+                            </button>
+                        )}
+
+                        {puedeEditar && solicitud.estado !== 'nuevas' && solicitud.email && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    onClose();
+                                    onAbrirEnviarCorreo(solicitud);
+                                }}
+                                className="px-3 py-2 text-xs font-semibold text-white bg-[#0B192C] hover:bg-slate-800 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
+                                title={`Redactar y enviar correo a ${solicitud.email}`}
+                            >
+                                <Mail className="w-3.5 h-3.5 text-amber-300" />
+                                <span>Enviar Correo</span>
                             </button>
                         )}
 

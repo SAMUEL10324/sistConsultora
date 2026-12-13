@@ -5,6 +5,7 @@ import MapaSedes from '@/Components/MapaSedes';
 import ScrollReveal from '@/Components/ScrollReveal';
 import ProcesoSejCarousel from '@/Components/ProcesoSejCarousel';
 import MetodologiaTrabajoSection from '@/Components/MetodologiaTrabajoSection';
+import AreasCoverflowCarousel from '@/Components/AreasCoverflowCarousel';
 import {
     consultoraInfo,
     areasDeServicio,
@@ -12,7 +13,8 @@ import {
     metodologiaDeTrabajo
 } from '@/data/consultoraData';
 
-export default function Welcome({ auth, sedes = [] }) {
+export default function Welcome({ auth, sedes = [], areas = [] }) {
+    const areasParaCarrusel = Array.isArray(areas) && areas.length > 0 ? areas : areasDeServicio;
     const [heroLoaded, setHeroLoaded] = useState(false);
 
     useEffect(() => {
@@ -134,65 +136,20 @@ export default function Welcome({ auth, sedes = [] }) {
                 </ScrollReveal>
             </section>
 
-            {/* RF-4.5: Pilares de Seguridad Integral (3 Áreas Madre) */}
-            <section className="py-24 bg-sej-surface">
+            {/* RF-4.5: Nuestras Áreas — Carrusel Interactivo Coverflow 3D */}
+            <section className="py-24 bg-sej-surface overflow-hidden">
                 <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center max-w-3xl mx-auto mb-16">
+                    <div className="text-center max-w-3xl mx-auto mb-12">
                         <span className="badge-gold mb-3">Nuestras Áreas</span>
                         <h2 className="text-3xl sm:text-4xl font-extrabold text-sej-primary mt-2">
-                            Pilares de Seguridad Integral
+                            Especialidades que Respaldan su Organización
                         </h2>
                         <p className="mt-4 text-base text-gray-600">
-                            Ofrecemos una cobertura completa dividida en tres ejes fundamentales para asegurar la continuidad y el crecimiento de su organización.
+                            Explore nuestras áreas de práctica profesional diseñadas para brindar seguridad jurídica, solidez económica y acompañamiento estratégico integral.
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        {areasDeServicio.map((area) => (
-                            <div
-                                key={area.id}
-                                className="card-sej group flex flex-col justify-between transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:border-amber-400/40"
-                            >
-                                <div>
-                                    <div className="w-14 h-14 rounded-2xl bg-blue-50 text-sej-highlight flex items-center justify-center mb-6 group-hover:bg-sej-primary group-hover:text-sej-accent transition-colors duration-300">
-                                        {area.id === 'juridica' && (
-                                            <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M3 6l9-4 9 4v6c0 5.523-4.477 10-9 10S3 17.523 3 12V6z" />
-                                            </svg>
-                                        )}
-                                        {area.id === 'economica' && (
-                                            <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                                            </svg>
-                                        )}
-                                        {area.id === 'estrategica' && (
-                                            <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                                            </svg>
-                                        )}
-                                    </div>
-
-                                    <h3 className="text-xl font-bold text-sej-primary mb-3">
-                                        {area.title}
-                                    </h3>
-
-                                    <p className="text-sm text-gray-600 leading-relaxed mb-6">
-                                        {area.shortDesc}
-                                    </p>
-                                </div>
-
-                                <Link
-                                    href="/servicios"
-                                    className="text-sm font-semibold text-sej-highlight hover:text-blue-800 transition-colors inline-flex items-center gap-1.5 pt-4 border-t border-gray-100"
-                                >
-                                    Explorar área
-                                    <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-                                    </svg>
-                                </Link>
-                            </div>
-                        ))}
-                    </div>
+                    <AreasCoverflowCarousel areas={areasParaCarrusel} />
                 </ScrollReveal>
             </section>
 

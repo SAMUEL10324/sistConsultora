@@ -565,6 +565,8 @@ class SolicitudController extends Controller
             abort(403, 'Acceso denegado: No posee permisos para convertir solicitudes en clientes.');
         }
 
+        $estadoAnterior = $solicitud->estado;
+
         DB::transaction(function () use ($solicitud, $validated) {
             $solicitud->update(['estado' => $validated['estado']]);
 
@@ -583,6 +585,16 @@ class SolicitudController extends Controller
             }
         });
 
+        // Enviar correo de aviso al solicitante cuando se marca la solicitud como "En Revisión"
+        if ($validated['estado'] === 'en_revision' && $estadoAnterior !== 'en_revision' && ! empty($solicitud->correo)) {
+            try {
+                \Illuminate\Support\Facades\Mail::to($solicitud->correo)
+                    ->send(new \App\Mail\SolicitudEnRevisionMail($solicitud, $request->user()));
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::info('Aviso: No se pudo enviar el correo de solicitud en revisión: ' . $e->getMessage());
+            }
+        }
+
         $etiquetaEstado = match ($validated['estado']) {
             'nuevas' => 'Nueva',
             'en_revision' => 'En Revisión',
@@ -591,6 +603,52 @@ class SolicitudController extends Controller
         };
 
         return redirect()->back()->with('success', "Solicitud {$solicitud->codigo} actualizada al estado: {$etiquetaEstado}.");
+    }
+
+    /**
+     * Redacta y envía un correo personalizado al solicitante desde la bandeja de entrada
+     */
+    public function enviarCorreo(Request $request, SolicitudContacto $solicitud)
+    {
+        $this->verificarAccesoSolicitud($request->user(), $solicitud, 'editar');
+
+        if (empty($solicitud->correo)) {
+            return redirect()->back()->withErrors([
+                'correo' => 'Esta solicitud no posee un correo electrónico registrado.',
+            ]);
+        }
+
+        $validated = $request->validate([
+            'asunto' => 'required|string|max:180',
+            'mensaje' => 'required|string|max:4000',
+        ], [
+            'asunto.required' => 'Debe indicar el asunto del correo.',
+            'asunto.max' => 'El asunto no puede superar los 180 caracteres.',
+            'mensaje.required' => 'Debe escribir un mensaje antes de enviar el correo.',
+            'mensaje.max' => 'El mensaje no puede superar los 4000 caracteres.',
+        ]);
+
+        $remitente = $request->user();
+        $remitente?->loadMissing('area');
+
+        try {
+            \Illuminate\Support\Facades\Mail::to($solicitud->correo)->send(
+                new \App\Mail\RespuestaSolicitudMail(
+                    $solicitud,
+                    trim($validated['asunto']),
+                    trim($validated['mensaje']),
+                    $remitente
+                )
+            );
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error("Error al enviar respuesta de solicitud {$solicitud->codigo}: " . $e->getMessage());
+
+            return redirect()->back()->withErrors([
+                'correo' => 'No se pudo enviar el correo en este momento. Verificá la configuración SMTP e intentá nuevamente.',
+            ]);
+        }
+
+        return redirect()->back()->with('success', "Correo enviado correctamente a {$solicitud->nombre_completo} ({$solicitud->correo}).");
     }
 
     /**
@@ -679,13 +737,13 @@ class SolicitudController extends Controller
             'cuit_cuil' => 'required_without:cuit|string|max:30',
             'email' => 'required|email|max:150',
             'telefono' => 'required|string|max:50',
-            'area' => 'required|string|max:150',
+            'area' => 'required_without_all:profesional_asignado_id,profesional_id|nullable|string|max:150',
             'servicio' => 'nullable|string|max:150',
             'mensaje' => 'required|string|max:1500',
             'profesional_asignado_id' => 'nullable|integer|exists:users,id',
             'profesional_id' => 'nullable|integer|exists:users,id',
         ], [
-            'area.required' => 'Debe seleccionar el área de destino correspondiente a su consulta.',
+            'area.required_without_all' => 'Debe seleccionar el área de destino correspondiente a su consulta.',
             'cuit.required_without' => 'El campo CUIT o CUIL es obligatorio.',
             'cuit_cuil.required_without' => 'El campo CUIT o CUIL es obligatorio.',
             'profesional_asignado_id.exists' => 'El profesional seleccionado no es válido.',
@@ -697,7 +755,8 @@ class SolicitudController extends Controller
         $profesionalIdInput = $validated['profesional_asignado_id'] ?? $validated['profesional_id'] ?? null;
         $profesionalDestino = null;
         if ($profesionalIdInput) {
-            $profesionalQuery = User::where('id', $profesionalIdInput)
+            $profesionalQuery = User::with('area')
+                ->where('id', $profesionalIdInput)
                 ->where('estado', true)
                 ->whereNotNull('area_id')
                 ->whereHas('area', function ($q) {
@@ -714,10 +773,22 @@ class SolicitudController extends Controller
         }
 
         $cuit = !empty($validated['cuit']) ? $validated['cuit'] : (!empty($validated['cuit_cuil']) ? $validated['cuit_cuil'] : 'S/D');
-        $areaModel = Area::whereRaw('LOWER(TRIM(nombre)) = ?', [mb_strtolower(trim($validated['area']))])->first();
-        $areaFinal = $areaModel ? $areaModel->nombre : trim($validated['area']);
-        $areaId = $areaModel?->id;
-        $servicioFinal = $validated['servicio'] ?? "Atención Área: {$areaFinal}";
+        $areaTexto = trim((string) ($validated['area'] ?? ''));
+
+        if ($profesionalDestino) {
+            $areaModel = $profesionalDestino->area;
+            $areaFinal = $areaModel?->nombre ?: ($areaTexto !== '' ? $areaTexto : 'Consulta Directa');
+            $areaId = $areaModel?->id;
+            $nombreProfesional = trim($profesionalDestino->name . ' ' . ($profesionalDestino->apellido ?? ''));
+            $servicioFinal = $validated['servicio'] ?? "Consulta Directa: {$nombreProfesional}";
+        } else {
+            $areaModel = $areaTexto !== ''
+                ? Area::whereRaw('LOWER(TRIM(nombre)) = ?', [mb_strtolower($areaTexto)])->first()
+                : null;
+            $areaFinal = $areaModel ? $areaModel->nombre : ($areaTexto !== '' ? $areaTexto : 'Área General');
+            $areaId = $areaModel?->id;
+            $servicioFinal = $validated['servicio'] ?? "Atención Área: {$areaFinal}";
+        }
 
         $solicitudData = [
             'nombre' => $validated['nombre'],

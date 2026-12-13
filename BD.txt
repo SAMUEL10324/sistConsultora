@@ -12,6 +12,7 @@ CREATE TABLE sedes (
     nombre VARCHAR(100) NOT NULL,
     provincia VARCHAR(100) NOT NULL,
     telefono_contacto VARCHAR(50),
+    director_id INT,
     estado BOOLEAN DEFAULT TRUE
 );
 

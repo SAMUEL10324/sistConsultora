@@ -4,12 +4,10 @@ import { Head, usePage, router } from '@inertiajs/react';
 import BarraFiltros from './Components/BarraFiltros';
 import TablaUsuarios from './Components/TablaUsuarios';
 import ModalFormularioUsuario from './Components/ModalFormularioUsuario';
-import SlideDetalleUsuario from './Components/SlideDetalleUsuario';
 
 export default function Index({ auth }) {
     const { usuarios, filters, sedes, areas, perfiles } = usePage().props;
     const [isFormModalOpen, setIsFormModalOpen] = useState(false);
-    const [isSlideOpen, setIsSlideOpen] = useState(false);
     const [selectedUser, setSelectedUser] = useState(null);
 
     const handleCreate = () => {
@@ -20,11 +18,6 @@ export default function Index({ auth }) {
     const handleEdit = (usuario) => {
         setSelectedUser(usuario);
         setIsFormModalOpen(true);
-    };
-
-    const handleViewDetails = (usuario) => {
-        setSelectedUser(usuario);
-        setIsSlideOpen(true);
     };
 
     const handleToggleStatus = (usuario) => {
@@ -63,7 +56,6 @@ export default function Index({ auth }) {
 
                     <TablaUsuarios
                         usuarios={usuarios}
-                        onViewDetails={handleViewDetails}
                         onEdit={handleEdit}
                         onToggleStatus={handleToggleStatus}
                     />
@@ -77,12 +69,6 @@ export default function Index({ auth }) {
                 sedes={sedes}
                 areas={areas}
                 perfiles={perfiles}
-            />
-
-            <SlideDetalleUsuario
-                isOpen={isSlideOpen}
-                onClose={() => setIsSlideOpen(false)}
-                usuario={selectedUser}
             />
         </>
     );

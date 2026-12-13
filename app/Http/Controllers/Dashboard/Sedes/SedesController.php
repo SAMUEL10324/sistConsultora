@@ -18,15 +18,18 @@ class SedesController extends Controller
      */
     public function ver(Request $request)
     {
-        // Obtener sedes con conteo de profesionales (usuarios con estado true asociados a la sede)
-        $sedes = Sede::withCount([
-            'usuarios as profesionales' => function($query) {
-                $query->where('estado', true);
-            },
-            'usuarios as especialistas' => function($query) {
-                $query->where('estado', true);
-            }
-        ])->orderBy('id', 'asc')->get();
+        // Obtener sedes con su director y conteo de profesionales activos asociados
+        $sedes = Sede::with(['director:id,name,apellido,email,estado'])
+            ->withCount([
+                'usuarios as profesionales' => function ($query) {
+                    $query->where('estado', true);
+                },
+                'usuarios as especialistas' => function ($query) {
+                    $query->where('estado', true);
+                },
+            ])
+            ->orderBy('id', 'asc')
+            ->get();
 
         $metrics = [
             'totalSedes' => $sedes->count(),
@@ -37,7 +40,12 @@ class SedesController extends Controller
         ];
 
         // Format para el front
-        $sedesData = $sedes->map(function($sede) {
+        $sedesData = $sedes->map(function ($sede) {
+            $directorActivo = $sede->director && $sede->director->estado ? $sede->director : null;
+            $directorNombre = $directorActivo
+                ? (trim($directorActivo->name . ' ' . ($directorActivo->apellido ?? '')) ?: $directorActivo->email)
+                : null;
+
             return [
                 'id' => $sede->id,
                 'nombre' => $sede->nombre,
@@ -50,23 +58,50 @@ class SedesController extends Controller
                 'email' => $sede->email,
                 'estado' => $sede->estado,
                 'usuarios_count' => $sede->profesionales ?? $sede->especialistas,
-                'director' => 'Sin asignar',
+                'director_id' => $directorActivo ? $directorActivo->id : null,
+                'director' => $directorNombre,
                 'imagen_url' => $sede->imagen_url
             ];
         });
 
-        // Obtener todos los profesionales (usuarios activos) para el modal de vinculación
-        $profesionales = User::where('estado', true)->get()->map(function($user) {
-            return [
-                'id' => $user->id,
-                'name' => $user->name . ' ' . $user->apellido,
-                'role' => 'Profesional', // Rol institucional
-                'location' => 'N/A', 
-                'avatar' => 'https://ui-avatars.com/api/?name='.urlencode($user->name).'&background=random',
-                'status' => 'online',
-                'sede_id' => $user->sede_id
-            ];
-        });
+        // Obtener todos los profesionales (usuarios activos) para el modal de vinculación y designación de director
+        $profesionales = User::with(['perfiles', 'area', 'sede', 'perfilProfesional'])
+            ->where('estado', true)
+            ->orderBy('name')
+            ->orderBy('apellido')
+            ->get()
+            ->map(function ($user) {
+                $nombreCompleto = trim($user->name . ' ' . ($user->apellido ?? '')) ?: $user->email;
+                $perfilNombre = $user->perfiles->where('estado', true)->pluck('nombre')->first()
+                    ?? $user->perfiles->pluck('nombre')->first()
+                    ?? 'Profesional';
+
+                $fotoUrl = $user->perfilProfesional?->foto_url;
+                if ($fotoUrl && !str_starts_with($fotoUrl, 'http://') && !str_starts_with($fotoUrl, 'https://') && !str_starts_with($fotoUrl, '/')) {
+                    $fotoUrl = '/storage/' . $fotoUrl;
+                }
+                if (!$fotoUrl) {
+                    $fotoUrl = $user->foto_perfil_url
+                        ?: 'https://ui-avatars.com/api/?name=' . urlencode($nombreCompleto) . '&background=0A2342&color=ffffff';
+                }
+
+                return [
+                    'id' => $user->id,
+                    'name' => $nombreCompleto,
+                    'nombre' => $nombreCompleto,
+                    'email' => $user->email,
+                    'matricula' => $user->matricula,
+                    'role' => $perfilNombre,
+                    'rol' => $perfilNombre,
+                    'area_id' => $user->area_id,
+                    'area_nombre' => $user->area?->nombre,
+                    'sede_id' => $user->sede_id,
+                    'sede_nombre' => $user->sede?->nombre,
+                    'location' => $user->sede?->provincia ?: ($user->sede?->nombre ?: 'Sin sede asignada'),
+                    'avatar' => $fotoUrl,
+                    'status' => 'online',
+                ];
+            });
 
         return Inertia::render('Dashboard/Sedes/Index', [
             'sedes' => $sedesData,
@@ -176,31 +211,53 @@ class SedesController extends Controller
     /**
      * Funcionalidad: sedes.vincular
      * Permiso: asociar
-     * Descripción: Asociar profesionales a las sedes provinciales.
+     * Descripción: Asociar profesionales y designar al director de la sede provincial.
      */
-     public function asociar(Request $request, $idSede)
-     {
-         $sede = Sede::findOrFail($idSede);
-         
-         $validated = $request->validate([
-             'profesionales_ids' => 'sometimes|array',
-             'profesionales_ids.*' => 'exists:users,id',
-             'especialistas_ids' => 'sometimes|array',
-             'especialistas_ids.*' => 'exists:users,id'
-         ]);
+    public function asociar(Request $request, $idSede)
+    {
+        $sede = Sede::findOrFail($idSede);
 
-         $ids = $validated['profesionales_ids'] ?? $validated['especialistas_ids'] ?? [];
+        $validated = $request->validate([
+            'profesionales_ids' => 'sometimes|array',
+            'profesionales_ids.*' => 'integer|exists:users,id',
+            'especialistas_ids' => 'sometimes|array',
+            'especialistas_ids.*' => 'integer|exists:users,id',
+            'director_id' => 'nullable|integer|exists:users,id',
+        ]);
 
-         DB::transaction(function () use ($sede, $ids) {
-             // 1. Quitar de esta sede a los que ya estaban y no vienen en la nueva selección
-             User::where('sede_id', $sede->id)->update(['sede_id' => null]);
-             
-             // 2. Asignar los nuevos profesionales a la sede
-             if (!empty($ids)) {
-                 User::whereIn('id', $ids)->update(['sede_id' => $sede->id]);
-             }
-         });
+        $ids = collect($validated['profesionales_ids'] ?? $validated['especialistas_ids'] ?? [])
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
 
-         return redirect()->back()->with('success', 'Profesionales vinculados correctamente a la sede.');
-     }
+        $directorId = isset($validated['director_id']) && $validated['director_id'] !== null
+            ? (int) $validated['director_id']
+            : null;
+
+        // Si se designó un director, asegurar que también quede vinculado a esta sede
+        if ($directorId !== null && !in_array($directorId, $ids, true)) {
+            $ids[] = $directorId;
+        }
+
+        DB::transaction(function () use ($sede, $ids, $directorId) {
+            // 1. Quitar de esta sede a los usuarios previamente vinculados
+            User::where('sede_id', $sede->id)->update(['sede_id' => null]);
+
+            // 2. Asignar los nuevos profesionales a esta sede
+            if (!empty($ids)) {
+                User::whereIn('id', $ids)->update(['sede_id' => $sede->id]);
+
+                // Si alguno de estos profesionales era director de otra sede, limpiar esa asignación previa
+                Sede::where('id', '!=', $sede->id)
+                    ->whereIn('director_id', $ids)
+                    ->update(['director_id' => null]);
+            }
+
+            // 3. Actualizar el director de la sede actual
+            $sede->update(['director_id' => $directorId]);
+        });
+
+        return redirect()->back()->with('success', 'Jurisdicción y director de la sede actualizados correctamente.');
+    }
 }

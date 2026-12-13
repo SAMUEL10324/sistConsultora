@@ -211,20 +211,4 @@ class UserController extends Controller
 
         return redirect()->back()->with('success', 'Perfiles asignados correctamente.');
     }
-
-    /**
-     * Muestra el detalle de un usuario
-     */
-    public function detalle(User $usuario)
-    {
-        $usuario->load(['perfiles', 'sede', 'area']);
-
-        // Aquí podríamos cargar el historial de auditorías, etc.
-        // $auditorias = Auditoria::where('user_id', $usuario->id)->get();
-
-        return Inertia::render('Dashboard/Usuarios/Detalle', [
-            'usuario' => $usuario,
-            // 'auditorias' => $auditorias
-        ]);
-    }
 }

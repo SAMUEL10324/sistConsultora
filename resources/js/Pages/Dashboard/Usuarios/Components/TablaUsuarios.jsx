@@ -1,8 +1,8 @@
 import React from 'react';
-import { MapPin, Mail, Phone, ChevronLeft, ChevronRight, Eye, Edit, Ban, CheckCircle } from 'lucide-react';
+import { MapPin, Mail, Phone, ChevronLeft, ChevronRight, Edit, Ban, CheckCircle } from 'lucide-react';
 import { Link } from '@inertiajs/react';
 
-export default function TablaUsuarios({ usuarios, onViewDetails, onEdit, onToggleStatus }) {
+export default function TablaUsuarios({ usuarios, onEdit, onToggleStatus }) {
     return (
         <div className="border border-gray-200 rounded-xl bg-white shadow-sm overflow-hidden flex flex-col">
             <div className="table-wrap flex-1">
@@ -68,13 +68,6 @@ export default function TablaUsuarios({ usuarios, onViewDetails, onEdit, onToggl
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap text-center">
                                     <div className="flex items-center justify-center gap-2">
-                                        <button
-                                            onClick={() => onViewDetails(usuario)}
-                                            className="p-1.5 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-50 transition-colors focus:outline-none"
-                                            title="Ver detalle"
-                                        >
-                                            <Eye className="w-4 h-4" />
-                                        </button>
                                         <button
                                             onClick={() => onEdit(usuario)}
                                             className="p-1.5 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-50 transition-colors focus:outline-none"

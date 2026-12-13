@@ -11,7 +11,6 @@ import {
     Mail,
     Copy, 
     Building2, 
-    MapPin, 
     UserCheck, 
     Trash2, 
     Briefcase,
@@ -24,6 +23,7 @@ export default function TarjetasSolicitudes({
     bandejaActiva = 'general',
     hayFiltrosActivos = false,
     onMarcarRevisada = () => {},
+    onEnviarCorreo = () => {},
     onDerivar = () => {},
     onConvertir = () => {},
     onVerDetalle = () => {},
@@ -33,7 +33,8 @@ export default function TarjetasSolicitudes({
     const puedeEditar = Boolean(permisos?.editar);
     const puedeDeshabilitar = Boolean(permisos?.deshabilitar);
     const puedeConvertir = Boolean(permisos?.convertir);
-    const esPersonalVacia = bandejaActiva === 'personal' && !hayFiltrosActivos;
+    const esBandejaPersonal = bandejaActiva === 'personal';
+    const esPersonalVacia = esBandejaPersonal && !hayFiltrosActivos;
 
     const copiarAlPortapapeles = (texto, id) => {
         if (!texto || texto === 'S/D') return;
@@ -185,7 +186,7 @@ export default function TarjetasSolicitudes({
                                 </div>
                             </div>
 
-                            {/* Datos Clave: CUIT, Servicio, Área y Sede */}
+                            {/* Datos Clave: CUIT, Servicio y Área */}
                             <div className="mt-4 space-y-2 bg-slate-50/70 p-3 rounded-xl border border-slate-100 text-xs">
                                 {/* CUIT */}
                                 <div className="flex items-center justify-between">
@@ -215,14 +216,13 @@ export default function TarjetasSolicitudes({
                                     </span>
                                 </div>
 
-                                {/* Área y Sede */}
-                                <div className="flex items-center justify-between pt-1 border-t border-gray-200/50">
-                                    <div>{getAreaBadge(item.area)}</div>
-                                    <div className="flex items-center gap-1 text-[11px] text-gray-500">
-                                        <MapPin className="w-3 h-3 text-gray-400" />
-                                        <span>{item.sede ? item.sede.replace('Sede ', '') : 'Central'}</span>
+                                {/* Área (solo en Bandeja General) */}
+                                {!esBandejaPersonal && (
+                                    <div className="flex items-center justify-between pt-1 border-t border-gray-200/50">
+                                        <span className="text-gray-500 font-medium">Área:</span>
+                                        <div>{getAreaBadge(item.area)}</div>
                                     </div>
-                                </div>
+                                )}
 
                                 {/* Profesional asignado si existe */}
                                 <div className="flex items-center justify-between pt-1 border-t border-gray-200/50">
@@ -256,7 +256,7 @@ export default function TarjetasSolicitudes({
                         {/* Footer de Acciones Rápidas */}
                         <div className="pt-3.5 mt-3.5 border-t border-gray-100 flex items-center justify-between gap-1.5">
                             <div className="flex items-center gap-1.5">
-                                {/* Botón: Marcar Revisada */}
+                                {/* Botón: Marcar Revisada (si es 'nuevas') o Redactar Correo (una vez revisada) */}
                                 {puedeEditar && item.estado === 'nuevas' && (
                                     <button
                                         type="button"
@@ -266,6 +266,18 @@ export default function TarjetasSolicitudes({
                                     >
                                         <Check className="w-3.5 h-3.5" />
                                         <span>Revisar</span>
+                                    </button>
+                                )}
+
+                                {puedeEditar && item.estado !== 'nuevas' && item.email && (
+                                    <button
+                                        type="button"
+                                        onClick={() => onEnviarCorreo(item)}
+                                        className="px-2 py-1.5 rounded-lg bg-[#0B192C]/5 hover:bg-[#0B192C] text-[#0B192C] hover:text-white text-xs font-bold flex items-center gap-1 border border-[#0B192C]/20 transition-all shadow-2xs cursor-pointer"
+                                        title={`Redactar y enviar correo a ${item.email}`}
+                                    >
+                                        <Mail className="w-3.5 h-3.5" />
+                                        <span>Correo</span>
                                     </button>
                                 )}
 

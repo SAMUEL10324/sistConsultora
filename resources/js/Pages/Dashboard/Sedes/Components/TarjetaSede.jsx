@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapPin, Phone, Mail, Users, MoreVertical, ChevronRight, CheckCircle2, Clock, Building2 } from 'lucide-react';
+import { MapPin, Phone, Mail, Users, MoreVertical, ChevronRight, CheckCircle2, Clock, Building2, Crown } from 'lucide-react';
 
 export default function TarjetaSede({ sede, onEdit, onManage }) {
     const isActive = !!sede.estado;
@@ -71,9 +71,16 @@ export default function TarjetaSede({ sede, onEdit, onManage }) {
                             {sede.usuarios_count || 0}
                         </div>
                     </div>
-                    <div className="text-right">
+                    <div className="text-right min-w-0">
                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Director</p>
-                        <p className="font-bold text-slate-800 text-sm">No definido</p>
+                        {sede.director ? (
+                            <p className="font-bold text-slate-800 text-sm inline-flex items-center justify-end gap-1.5 max-w-[180px]" title={sede.director}>
+                                <Crown className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                                <span className="truncate">{sede.director}</span>
+                            </p>
+                        ) : (
+                            <p className="font-medium text-slate-400 italic text-sm">Sin asignar</p>
+                        )}
                     </div>
                 </div>
 

@@ -68,6 +68,7 @@ export default function SedesIndex() {
                 isOpen={isModalVincularOpen} 
                 onClose={handleCloseModalVincular} 
                 sede={selectedSede} 
+                profesionales={profesionales || especialistas || []}
             />
 
         </DashboardLayout>

@@ -27,6 +27,7 @@ import TablaSolicitudes from './Components/TablaSolicitudes';
 import TarjetasSolicitudes from './Components/TarjetasSolicitudes';
 import ModalDetalleSolicitud from './Components/ModalDetalleSolicitud';
 import ModalDerivarProfesional from './Components/ModalDerivarProfesional';
+import ModalEnviarCorreo from './Components/ModalEnviarCorreo';
 import SelectorPicker from '@/Components/SelectorPicker';
 import CalendarioPicker from '@/Components/CalendarioPicker';
 
@@ -68,8 +69,8 @@ export default function Index({
         return acc;
     }, {});
 
-    // Modo de vista: 'tabla' o 'tarjetas'
-    const [modoVista, setModoVista] = useState('tabla');
+    // Modo de vista: 'tarjetas' o 'tabla'
+    const [modoVista, setModoVista] = useState('tarjetas');
 
     // Estados de filtros superiores
     const [busqueda, setBusqueda] = useState(filtros.search || '');
@@ -89,6 +90,7 @@ export default function Index({
     // Modales
     const [isModalDetalleOpen, setIsModalDetalleOpen] = useState(false);
     const [isModalDerivarOpen, setIsModalDerivarOpen] = useState(false);
+    const [isModalCorreoOpen, setIsModalCorreoOpen] = useState(false);
     const [solicitudSeleccionada, setSolicitudSeleccionada] = useState(null);
 
     // Cambio de pestaña entre Bandeja General y Mis Consultas
@@ -191,11 +193,36 @@ export default function Index({
         router.patch(route('admision.cambiar_estado', id), { estado: 'en_revision' }, {
             preserveScroll: true,
             onSuccess: () => {
-                toastExito('Solicitud actualizada a "En Revisión"', 'Bandeja de Solicitudes');
+                toastExito('Solicitud actualizada a "En Revisión" y notificación enviada al solicitante', 'Bandeja de Solicitudes');
             },
             onError: () => {
                 toastError('No se pudo actualizar el estado de la solicitud', 'Error');
             }
+        });
+    };
+
+    // 1b. Redactar y enviar correo personalizado al solicitante
+    const handleAbrirEnviarCorreo = (solicitud) => {
+        if (!solicitud?.email) {
+            toastError('Esta solicitud no tiene un correo electrónico registrado.', 'Enviar Correo');
+            return;
+        }
+        setSolicitudSeleccionada(solicitud);
+        setIsModalCorreoOpen(true);
+    };
+
+    const handleConfirmarEnviarCorreo = (id, datosCorreo, callbackFinalizar) => {
+        router.post(route('admision.enviar_correo', id), datosCorreo, {
+            preserveScroll: true,
+            onSuccess: () => {
+                toastExito('Correo enviado correctamente al solicitante', 'Bandeja de Solicitudes');
+                if (callbackFinalizar) callbackFinalizar(true);
+            },
+            onError: (errors) => {
+                const primerError = Object.values(errors || {})[0] || 'No se pudo enviar el correo al solicitante.';
+                toastError(primerError, 'Error al Enviar Correo');
+                if (callbackFinalizar) callbackFinalizar(false, primerError);
+            },
         });
     };
 
@@ -659,6 +686,7 @@ export default function Index({
                         bandejaActiva={bandejaActiva}
                         hayFiltrosActivos={hayFiltrosActivos}
                         onMarcarRevisada={handleMarcarRevisada}
+                        onEnviarCorreo={handleAbrirEnviarCorreo}
                         onDerivar={handleAbrirDerivar}
                         onConvertir={handleConvertir}
                         onVerDetalle={handleVerDetalle}
@@ -671,6 +699,7 @@ export default function Index({
                         bandejaActiva={bandejaActiva}
                         hayFiltrosActivos={hayFiltrosActivos}
                         onMarcarRevisada={handleMarcarRevisada}
+                        onEnviarCorreo={handleAbrirEnviarCorreo}
                         onDerivar={handleAbrirDerivar}
                         onConvertir={handleConvertir}
                         onVerDetalle={handleVerDetalle}
@@ -690,6 +719,7 @@ export default function Index({
                     setSolicitudSeleccionada(null);
                 }}
                 onMarcarRevisada={handleMarcarRevisada}
+                onAbrirEnviarCorreo={handleAbrirEnviarCorreo}
                 onAbrirDerivar={handleAbrirDerivar}
                 onConvertir={handleConvertir}
             />
@@ -705,6 +735,19 @@ export default function Index({
                         setSolicitudSeleccionada(null);
                     }}
                     onDerivar={handleConfirmarDerivar}
+                />
+            )}
+
+            {/* Modal: Redactar y Enviar Correo al Solicitante */}
+            {permisosAccion.editar && (
+                <ModalEnviarCorreo
+                    solicitud={solicitudSeleccionada}
+                    isOpen={isModalCorreoOpen}
+                    onClose={() => {
+                        setIsModalCorreoOpen(false);
+                        setSolicitudSeleccionada(null);
+                    }}
+                    onEnviar={handleConfirmarEnviarCorreo}
                 />
             )}
         </>

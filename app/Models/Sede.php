@@ -22,12 +22,19 @@ class Sede extends Model
         'telefono_contacto',
         'estado',
         'imagen_url',
-        'email'
+        'email',
+        'director_id'
     ];
 
     // Relación: Una sede tiene muchos profesionales asignados
     public function usuarios()
     {
         return $this->hasMany(User::class, 'sede_id');
+    }
+
+    // Relación: Director asignado a la sede
+    public function director()
+    {
+        return $this->belongsTo(User::class, 'director_id');
     }
 }

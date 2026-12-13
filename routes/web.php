@@ -110,12 +110,51 @@ $obtenerCategoriasAreasPublicas = function (): array {
 // --- RUTAS PÚBLICAS (LANDING PAGE) ---
 Route::get('/', function () use ($obtenerProfesionalesPublicosActivos) {
     $profesionales = $obtenerProfesionalesPublicosActivos();
+    $areasPublicas = [];
+
+    try {
+        $areasPublicas = Area::where('estado', true)
+            ->orderBy('id')
+            ->get()
+            ->map(function (Area $area) {
+                return [
+                    'id'          => $area->id,
+                    'nombre'      => $area->nombre,
+                    'descripcion' => $area->descripcion,
+                    'icono'       => $area->icono ?? null,
+                ];
+            })
+            ->values()
+            ->all();
+    } catch (\Throwable $e) {
+        $areasPublicas = [];
+    }
+
+    $obtenerSedesPublicas = function () {
+        return Sede::with(['director:id,name,apellido,estado'])
+            ->where('estado', true)
+            ->orderBy('id', 'asc')
+            ->get()
+            ->map(function (Sede $sede) {
+                $directorActivo = $sede->director && $sede->director->estado ? $sede->director : null;
+                $directorNombre = $directorActivo
+                    ? (trim($directorActivo->name . ' ' . ($directorActivo->apellido ?? '')) ?: null)
+                    : null;
+
+                $datos = $sede->toArray();
+                $datos['director'] = $directorNombre;
+                $datos['director_nombre'] = $directorNombre;
+                return $datos;
+            });
+    };
+
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
         'laravelVersion' => Application::VERSION,
         'phpVersion' => PHP_VERSION,
-        'sedes' => Sede::where('estado', true)->get(),
+        'sedes' => $obtenerSedesPublicas(),
+        'areas' => $areasPublicas,
         'profesionales' => $profesionales,
         'profesionalesPublicos' => $profesionales,
     ]);
@@ -162,8 +201,26 @@ $obtenerProfesionalContacto = function (Request $request): ?array {
     }
 };
 
-Route::get('/contact', function (Request $request) use ($obtenerProfesionalContacto) {
-    $sedes = Sede::where('estado', true)->get();
+$obtenerSedesPublicasContacto = function () {
+    return Sede::with(['director:id,name,apellido,estado'])
+        ->where('estado', true)
+        ->orderBy('id', 'asc')
+        ->get()
+        ->map(function (Sede $sede) {
+            $directorActivo = $sede->director && $sede->director->estado ? $sede->director : null;
+            $directorNombre = $directorActivo
+                ? (trim($directorActivo->name . ' ' . ($directorActivo->apellido ?? '')) ?: null)
+                : null;
+
+            $datos = $sede->toArray();
+            $datos['director'] = $directorNombre;
+            $datos['director_nombre'] = $directorNombre;
+            return $datos;
+        });
+};
+
+Route::get('/contact', function (Request $request) use ($obtenerProfesionalContacto, $obtenerSedesPublicasContacto) {
+    $sedes = $obtenerSedesPublicasContacto();
     $areas = Area::where('estado', true)->orderBy('nombre')->get();
     return Inertia::render('Contact', [
         'sedes' => $sedes,
@@ -191,8 +248,8 @@ Route::get('/servicios', function () use ($obtenerProfesionalesPublicosActivos, 
     ]);
 });
 
-Route::get('/contacto', function (Request $request) use ($obtenerProfesionalContacto) {
-    $sedes = Sede::where('estado', true)->get();
+Route::get('/contacto', function (Request $request) use ($obtenerProfesionalContacto, $obtenerSedesPublicasContacto) {
+    $sedes = $obtenerSedesPublicasContacto();
     $areas = Area::where('estado', true)->orderBy('nombre')->get();
     return Inertia::render('Contact', [
         'sedes' => $sedes,
@@ -260,6 +317,10 @@ Route::middleware(['auth', 'verified', 'forzar.cambio.contrasena'])->prefix('das
     Route::patch('/{solicitud}/estado', [SolicitudController::class, 'cambiarEstado'])
         ->middleware('permission:admision.solicitudes.editar|admision.bandeja_profesional.editar')
         ->name('cambiar_estado');
+
+    Route::post('/{solicitud}/correo', [SolicitudController::class, 'enviarCorreo'])
+        ->middleware('permission:admision.solicitudes.editar|admision.bandeja_profesional.editar')
+        ->name('enviar_correo');
 
     Route::post('/{solicitud}/derivar', [SolicitudController::class, 'derivar'])
         ->middleware('permission:admision.solicitudes.editar|admision.bandeja_profesional.editar')
@@ -351,11 +412,6 @@ Route::middleware(['auth', 'verified', 'forzar.cambio.contrasena'])->prefix('adm
         Route::put('/{usuario}/perfiles', [UserController::class, 'asignarPerfiles'])
             ->middleware('permission:perfiles.asignar_usuarios.editar')
             ->name('usuarios.perfiles.actualizar');
-
-        // --- Detalle ---
-        Route::get('/{usuario}/detalle', [UserController::class, 'detalle'])
-            ->middleware('permission:usuarios.usuarios.ver')
-            ->name('usuarios.detalle');
     });
 });
 
