@@ -195,8 +195,8 @@ export default function PoliticaPrivacidad({ auth }) {
                                                 type="button"
                                                 onClick={() => scrollToSection(sec.id)}
                                                 className={`w-full text-left flex items-start gap-2.5 px-3 py-2 rounded-lg text-xs sm:text-[13px] transition-all duration-200 cursor-pointer ${isActive
-                                                        ? 'bg-sej-primary text-white font-semibold shadow-sm'
-                                                        : 'text-gray-600 hover:bg-gray-50 hover:text-sej-primary font-medium'
+                                                    ? 'bg-sej-primary text-white font-semibold shadow-sm'
+                                                    : 'text-gray-600 hover:bg-gray-50 hover:text-sej-primary font-medium'
                                                     }`}
                                             >
                                                 <span
@@ -254,10 +254,10 @@ export default function PoliticaPrivacidad({ auth }) {
                                                 Ejercicio de derechos (Ley 25.326)
                                             </span>
                                             <a
-                                                href="mailto:direccion@sejconsultora.com"
+                                                href="mailto:consultorasej@gmail.com"
                                                 className="text-white font-semibold hover:text-sej-accent transition-colors"
                                             >
-                                                direccion@sejconsultora.com
+                                                consultorasej@gmail.com
                                             </a>
                                         </div>
                                     </div>
@@ -555,10 +555,10 @@ export default function PoliticaPrivacidad({ auth }) {
                                             </strong>{' '}
                                             de la información que obre en nuestras bases de datos. Para ejercer cualquiera de estos derechos de forma sencilla y gratuita, deberá remitir una solicitud acreditando su identidad al correo electrónico{' '}
                                             <a
-                                                href="mailto:direccion@sejconsultora.com"
+                                                href="mailto:consultorasej@gmail.com"
                                                 className="text-sej-primary font-semibold underline decoration-sej-accent decoration-2 underline-offset-2 hover:text-sej-accent transition-colors"
                                             >
-                                                direccion@sejconsultora.com
+                                                consultorasej@gmail.com
                                             </a>
                                             , indicando el detalle de su pedido. Su solicitud será atendida dentro de los plazos legales previstos por la Ley N° 25.326.
                                         </p>

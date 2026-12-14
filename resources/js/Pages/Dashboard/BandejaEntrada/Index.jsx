@@ -45,6 +45,7 @@ export default function Index({
     permisos = {},
     contadoresBandejas = { general: 0, personal: 0 },
     profesionales = [],
+    areasDerivacion = [],
     areasDisponibles = [],
     areasInfo = [],
     conteosPorArea = {},
@@ -234,19 +235,20 @@ export default function Index({
         setIsModalDerivarOpen(true);
     };
 
-    const handleConfirmarDerivar = (id, profesionalId, observacion, callbackFinalizar) => {
-        router.post(route('admision.derivar', id), {
-            profesional_id: profesionalId,
-            observacion: observacion
-        }, {
+    const handleConfirmarDerivar = (id, datosDerivacion, callbackFinalizar) => {
+        router.post(route('admision.derivar', id), datosDerivacion, {
             preserveScroll: true,
             onSuccess: () => {
-                toastExito('Solicitud derivada al profesional exitosamente', 'Bandeja de Solicitudes');
-                if (callbackFinalizar) callbackFinalizar();
+                const mensajeExito = datosDerivacion.tipo_destino === 'area'
+                    ? 'Solicitud derivada a la Bandeja General del área seleccionada'
+                    : 'Solicitud derivada a la bandeja personal del profesional';
+                toastExito(mensajeExito, 'Bandeja de Solicitudes');
+                if (callbackFinalizar) callbackFinalizar(true);
             },
-            onError: () => {
-                toastError('Ocurrió un error al derivar la solicitud', 'Error');
-                if (callbackFinalizar) callbackFinalizar();
+            onError: (errors) => {
+                const primerError = Object.values(errors || {})[0] || 'Ocurrió un error al derivar la solicitud';
+                toastError(primerError, 'Error');
+                if (callbackFinalizar) callbackFinalizar(false, primerError);
             }
         });
     };
@@ -761,11 +763,12 @@ export default function Index({
                 onConvertir={handleConvertir}
             />
 
-            {/* Modal: Derivar a Profesional */}
+            {/* Modal: Derivar a Profesional o Área */}
             {permisosAccion.derivar && (
                 <ModalDerivarProfesional
                     solicitud={solicitudSeleccionada}
                     profesionales={profesionales}
+                    areas={areasDerivacion}
                     isOpen={isModalDerivarOpen}
                     onClose={() => {
                         setIsModalDerivarOpen(false);

@@ -298,7 +298,7 @@ class SolicitudController extends Controller
             ->select('id', 'name', 'apellido', 'email', 'matricula', 'area_id')
             ->orderBy('name');
 
-        if (! $esAdmin) {
+        if (! $esAdmin && ! $puedeDerivar) {
             if ($areaUsuario) {
                 $profesionalesQuery->where('area_id', $areaUsuario->id);
             } else {
@@ -388,6 +388,15 @@ class SolicitudController extends Controller
             }
         }
 
+        // Catálogo de áreas activas para derivar hacia la Bandeja General de un área
+        $areasDerivacion = $areasDB->map(function ($areaItem) {
+            return [
+                'id' => $areaItem->id,
+                'nombre' => $areaItem->nombre,
+                'profesionales_count' => (int) ($areaItem->profesionales_count ?? 0),
+            ];
+        })->values()->all();
+
         $datosTransformados = $solicitudes->map(fn($s) => $s->toTablaArray())->values()->all();
 
         return Inertia::render('Dashboard/BandejaEntrada/Index', [
@@ -415,6 +424,7 @@ class SolicitudController extends Controller
                 'personal' => $pendientesPersonal,
             ],
             'profesionales' => $profesionales,
+            'areasDerivacion' => $areasDerivacion,
             'areasDisponibles' => $areasDisponibles,
             'areasInfo' => $areasInfo,
             'conteosPorArea' => $conteosPorArea,
@@ -668,21 +678,52 @@ class SolicitudController extends Controller
     }
 
     /**
-     * Deriva la solicitud a un profesional del equipo
+     * Deriva la solicitud a la bandeja personal de un profesional o a la bandeja general de un área técnica
      */
     public function derivar(Request $request, SolicitudContacto $solicitud)
     {
         $this->verificarAccesoSolicitud($request->user(), $solicitud, 'derivar');
 
+        $tipoDestino = $request->input('tipo_destino', 'profesional');
+
         $validated = $request->validate([
-            'profesional_id' => 'required|exists:users,id',
+            'tipo_destino' => 'nullable|string|in:profesional,area',
+            'profesional_id' => $tipoDestino === 'profesional' ? 'required|exists:users,id' : 'nullable|exists:users,id',
+            'area_id' => $tipoDestino === 'area' ? 'required|exists:areas,id' : 'nullable|exists:areas,id',
             'observacion' => 'nullable|string|max:500',
+        ], [
+            'profesional_id.required' => 'Debe seleccionar un profesional destinatario.',
+            'area_id.required' => 'Debe seleccionar el área técnica de destino.',
         ]);
 
-        $profesional = User::findOrFail($validated['profesional_id']);
+        if ($tipoDestino === 'area') {
+            $areaDestino = Area::where('id', $validated['area_id'])->where('estado', true)->firstOrFail();
+
+            DB::transaction(function () use ($solicitud, $areaDestino) {
+                $solicitud->profesional_asignado_id = null;
+                $solicitud->area = $areaDestino->nombre;
+
+                if (Schema::hasTable('solicitudes_contacto') && Schema::hasColumn('solicitudes_contacto', 'area_id')) {
+                    $solicitud->area_id = $areaDestino->id;
+                }
+
+                $solicitud->save();
+            });
+
+            return redirect()->back()->with('success', "Solicitud derivada con éxito a la Bandeja General del área {$areaDestino->nombre}.");
+        }
+
+        $profesional = User::with('area')->where('id', $validated['profesional_id'])->where('estado', true)->firstOrFail();
 
         DB::transaction(function () use ($solicitud, $profesional) {
             $solicitud->profesional_asignado_id = $profesional->id;
+
+            if ($profesional->area) {
+                $solicitud->area = $profesional->area->nombre;
+                if (Schema::hasTable('solicitudes_contacto') && Schema::hasColumn('solicitudes_contacto', 'area_id')) {
+                    $solicitud->area_id = $profesional->area->id;
+                }
+            }
 
             // Si la solicitud estaba en 'nuevas', pasa automáticamente a 'en_revision'
             if ($solicitud->estado === 'nuevas') {
@@ -694,7 +735,7 @@ class SolicitudController extends Controller
 
         $nombreCompletoProf = trim($profesional->name . ' ' . ($profesional->apellido ?? ''));
 
-        return redirect()->back()->with('success', "Solicitud {$solicitud->codigo} derivada con éxito al profesional {$nombreCompletoProf}.");
+        return redirect()->back()->with('success', "Solicitud derivada con éxito a la bandeja personal de {$nombreCompletoProf}.");
     }
 
     /**
