@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { Filter, X, Check } from 'lucide-react';
 import SelectorPicker from '@/Components/SelectorPicker';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 
 export default function FiltrosPopover({ 
     isOpen, 
@@ -52,20 +53,25 @@ export default function FiltrosPopover({
                     <Filter className="w-3.5 h-3.5 text-blue-600" />
                     Filtros Avanzados
                 </span>
-                <button
-                    type="button"
-                    onClick={onClose}
-                    className="p-1 text-gray-400 hover:text-gray-600 rounded-md"
-                >
-                    <X className="w-4 h-4" />
-                </button>
+                <Tooltip text="Cerrar panel de filtros." position="left">
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="p-1 text-gray-400 hover:text-gray-600 rounded-md"
+                    >
+                        <X className="w-4 h-4" />
+                    </button>
+                </Tooltip>
             </div>
 
             {/* Prioridad */}
             <div className="mb-4">
-                <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">
-                    Prioridad
-                </label>
+                <div className="flex items-center gap-1.5 mb-2">
+                    <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+                        Prioridad
+                    </label>
+                    <IconoAyuda text="Filtre las solicitudes según su nivel de urgencia asignado." />
+                </div>
                 <div className="space-y-1">
                     {prioridades.map((p) => (
                         <button
@@ -87,9 +93,12 @@ export default function FiltrosPopover({
 
             {/* Servicio */}
             <div className="mb-4">
-                <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">
-                    Servicio
-                </label>
+                <div className="flex items-center gap-1.5 mb-1.5">
+                    <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+                        Servicio
+                    </label>
+                    <IconoAyuda text="Filtre solicitudes por tipo de servicio profesional requerido." />
+                </div>
                 <SelectorPicker
                     width="100%"
                     value={filtroServicio}
@@ -101,20 +110,24 @@ export default function FiltrosPopover({
 
             {/* Acciones */}
             <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
-                <button
-                    type="button"
-                    onClick={onLimpiar}
-                    className="text-xs text-gray-500 hover:text-gray-800 underline"
-                >
-                    Restablecer
-                </button>
-                <button
-                    type="button"
-                    onClick={onClose}
-                    className="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs"
-                >
-                    Aplicar
-                </button>
+                <Tooltip text="Quitar los filtros avanzados aplicados." position="top">
+                    <button
+                        type="button"
+                        onClick={onLimpiar}
+                        className="text-xs text-gray-500 hover:text-gray-800 underline"
+                    >
+                        Restablecer
+                    </button>
+                </Tooltip>
+                <Tooltip text="Aplicar filtros y cerrar este panel." position="top">
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs"
+                    >
+                        Aplicar
+                    </button>
+                </Tooltip>
             </div>
         </div>
     );

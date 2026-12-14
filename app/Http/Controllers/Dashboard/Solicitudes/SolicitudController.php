@@ -138,6 +138,7 @@ class SolicitudController extends Controller
         $puedeEditarPersonal = $usuarioAutenticado->tienePermiso('admision.bandeja_profesional.editar');
         $puedeDeshabilitarGeneral = $usuarioAutenticado->tienePermiso('admision.solicitudes.deshabilitar');
         $puedeDeshabilitarPersonal = $usuarioAutenticado->tienePermiso('admision.bandeja_profesional.deshabilitar');
+        $puedeDerivar = $usuarioAutenticado->tienePermiso('admision.derivar.derivar');
         $puedeConvertir = $usuarioAutenticado->tienePermiso('admision.transformar.convertir');
 
         $puedeEditarActiva = $bandejaActiva === 'personal'
@@ -260,12 +261,14 @@ class SolicitudController extends Controller
         $totalSolicitudes = (clone $baseMetricasQuery)->count();
         $totalNuevas = (clone $baseMetricasQuery)->where('estado', 'nuevas')->count();
         $totalEnRevision = (clone $baseMetricasQuery)->where('estado', 'en_revision')->count();
+        $totalRespondidas = (clone $baseMetricasQuery)->where('estado', 'respondidas')->count();
         $totalConvertidas = (clone $baseMetricasQuery)->where('estado', 'convertidas')->count();
 
         $metricas = [
             'consultasTotales' => $totalSolicitudes,
             'nuevas' => $totalNuevas,
             'enRevision' => $totalEnRevision,
+            'respondidas' => $totalRespondidas,
             'convertidas' => $totalConvertidas,
         ];
 
@@ -400,6 +403,7 @@ class SolicitudController extends Controller
                 'puedeVerPersonal' => $puedeVerPersonal,
                 'editar' => $puedeEditarActiva,
                 'deshabilitar' => $puedeDeshabilitarActiva,
+                'derivar' => $puedeDerivar,
                 'convertir' => $puedeConvertir,
                 'editarGeneral' => $puedeEditarGeneral,
                 'editarPersonal' => $puedeEditarPersonal,
@@ -449,7 +453,7 @@ class SolicitudController extends Controller
             'sede' => 'nullable|string|max:100',
             'motivo_consulta' => 'required|string|max:1000',
             'prioridad' => 'nullable|string|in:ALTA,MEDIA,BAJA,alta,media,baja',
-            'estado' => 'nullable|string|in:nuevas,en_revision,convertidas',
+            'estado' => 'nullable|string|in:nuevas,en_revision,respondidas,convertidas',
         ]);
 
         $usuario = $request->user();
@@ -496,6 +500,12 @@ class SolicitudController extends Controller
         if ($accion === 'convertir') {
             if (! $user->tienePermiso('admision.transformar.convertir')) {
                 abort(403, 'Acceso denegado: No posee permisos para convertir solicitudes en clientes.');
+            }
+            $tienePermisoGeneral = $user->tienePermiso('admision.solicitudes.ver');
+            $tienePermisoPersonal = $user->tienePermiso('admision.bandeja_profesional.ver');
+        } elseif ($accion === 'derivar') {
+            if (! $user->tienePermiso('admision.derivar.derivar')) {
+                abort(403, 'Acceso denegado: No posee permisos para derivar solicitudes a otros profesionales.');
             }
             $tienePermisoGeneral = $user->tienePermiso('admision.solicitudes.ver');
             $tienePermisoPersonal = $user->tienePermiso('admision.bandeja_profesional.ver');
@@ -558,7 +568,7 @@ class SolicitudController extends Controller
         $this->verificarAccesoSolicitud($request->user(), $solicitud, 'editar');
 
         $validated = $request->validate([
-            'estado' => 'required|string|in:nuevas,en_revision,convertidas',
+            'estado' => 'required|string|in:nuevas,en_revision,respondidas,convertidas',
         ]);
 
         if ($validated['estado'] === 'convertidas' && ! $request->user()->tienePermiso('admision.transformar.convertir')) {
@@ -598,6 +608,7 @@ class SolicitudController extends Controller
         $etiquetaEstado = match ($validated['estado']) {
             'nuevas' => 'Nueva',
             'en_revision' => 'En Revisión',
+            'respondidas' => 'Respondida',
             'convertidas' => 'Convertida',
             default => $validated['estado']
         };
@@ -648,6 +659,11 @@ class SolicitudController extends Controller
             ]);
         }
 
+        // Actualizar el estado de la consulta a "respondidas" (sin degradar si ya fue convertida a cliente)
+        if ($solicitud->estado !== 'convertidas') {
+            $solicitud->update(['estado' => 'respondidas']);
+        }
+
         return redirect()->back()->with('success', "Correo enviado correctamente a {$solicitud->nombre_completo} ({$solicitud->correo}).");
     }
 
@@ -656,7 +672,7 @@ class SolicitudController extends Controller
      */
     public function derivar(Request $request, SolicitudContacto $solicitud)
     {
-        $this->verificarAccesoSolicitud($request->user(), $solicitud, 'editar');
+        $this->verificarAccesoSolicitud($request->user(), $solicitud, 'derivar');
 
         $validated = $request->validate([
             'profesional_id' => 'required|exists:users,id',
@@ -744,6 +760,9 @@ class SolicitudController extends Controller
             'profesional_id' => 'nullable|integer|exists:users,id',
             'acepta_privacidad' => ['accepted'],
         ], [
+            'email.required' => 'El campo Correo Electrónico es obligatorio.',
+            'email.email' => 'Debe ingresar un correo electrónico válido.',
+            'telefono.required' => 'El campo Teléfono de Contacto es obligatorio.',
             'area.required_without_all' => 'Debe seleccionar el área de destino correspondiente a su consulta.',
             'cuit.required_without' => 'El campo CUIT o CUIL es obligatorio.',
             'cuit_cuil.required_without' => 'El campo CUIT o CUIL es obligatorio.',

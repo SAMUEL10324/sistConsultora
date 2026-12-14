@@ -1,6 +1,7 @@
 import React from 'react';
 import { Settings, Trash2, RotateCcw } from 'lucide-react';
 import { router } from '@inertiajs/react';
+import Tooltip from '@/Components/Tooltip';
 
 export default function TablaPerfiles({ profiles = [], onNew, onEdit, onConfig }) {
     const handleToggleState = (item) => {
@@ -110,28 +111,39 @@ export default function TablaPerfiles({ profiles = [], onNew, onEdit, onConfig }
                                         {/* Acciones */}
                                         <td className="px-6 py-4 whitespace-nowrap text-center">
                                             <div className="flex items-center justify-center gap-2.5">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => (onConfig ? onConfig(item) : onEdit(item))}
-                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs transition cursor-pointer"
-                                                    title="Configurar permisos y módulos"
-                                                >
-                                                    <Settings className="w-3.5 h-3.5 text-slate-500" />
-                                                    <span>Configurar</span>
-                                                </button>
+                                                <Tooltip text="Editar datos del perfil y configurar permisos por módulo." position="top">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => (onConfig ? onConfig(item) : onEdit(item))}
+                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs transition cursor-pointer"
+                                                    >
+                                                        <Settings className="w-3.5 h-3.5 text-slate-500" />
+                                                        <span>Configurar</span>
+                                                    </button>
+                                                </Tooltip>
 
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleToggleState(item)}
-                                                    className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition cursor-pointer"
-                                                    title={activo ? 'Deshabilitar perfil' : 'Reactivar perfil'}
+                                                <Tooltip
+                                                    text={
+                                                        activo
+                                                            ? cantUsuarios > 0
+                                                                ? `Deshabilitar perfil (actualmente tiene ${cantUsuarios} usuario${cantUsuarios === 1 ? '' : 's'} asignado${cantUsuarios === 1 ? '' : 's'}).`
+                                                                : 'Deshabilitar perfil sin eliminar su registro.'
+                                                            : 'Reactivar perfil para volver a asignarlo a usuarios.'
+                                                    }
+                                                    position="top"
                                                 >
-                                                    {activo ? (
-                                                        <Trash2 className="w-4 h-4" />
-                                                    ) : (
-                                                        <RotateCcw className="w-4 h-4 text-emerald-600" />
-                                                    )}
-                                                </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleToggleState(item)}
+                                                        className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition cursor-pointer"
+                                                    >
+                                                        {activo ? (
+                                                            <Trash2 className="w-4 h-4" />
+                                                        ) : (
+                                                            <RotateCcw className="w-4 h-4 text-emerald-600" />
+                                                        )}
+                                                    </button>
+                                                </Tooltip>
                                             </div>
                                         </td>
                                     </tr>

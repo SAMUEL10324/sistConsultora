@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { router, usePage } from '@inertiajs/react';
 import ModalPortal from '@/Components/ModalPortal';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { toastExito, toastError } from '@/composables/useToast';
 import {
     X,
@@ -187,14 +188,16 @@ export default function ModalVincularProfesionales({
                                 </p>
                             </div>
                         </div>
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            disabled={isSubmitting}
-                            className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors disabled:opacity-50"
-                        >
-                            <X className="w-5 h-5" />
-                        </button>
+                        <Tooltip text="Cerrar ventana sin guardar cambios." position="left">
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                disabled={isSubmitting}
+                                className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors disabled:opacity-50"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </Tooltip>
                     </div>
 
                     {/* Body */}
@@ -234,20 +237,22 @@ export default function ModalVincularProfesionales({
                             </div>
 
                             {directorSeleccionado && (
-                                <button
-                                    type="button"
-                                    onClick={() => setDirectorId(null)}
-                                    disabled={isSubmitting}
-                                    className="text-[11px] font-bold text-amber-800 hover:text-amber-950 bg-white/80 hover:bg-white border border-amber-200 px-2.5 py-1 rounded-lg transition-colors shrink-0 disabled:opacity-50"
-                                >
-                                    Quitar
-                                </button>
+                                <Tooltip text="Quitar la designación de director de esta sede." position="left">
+                                    <button
+                                        type="button"
+                                        onClick={() => setDirectorId(null)}
+                                        disabled={isSubmitting}
+                                        className="text-[11px] font-bold text-amber-800 hover:text-amber-950 bg-white/80 hover:bg-white border border-amber-200 px-2.5 py-1 rounded-lg transition-colors shrink-0 disabled:opacity-50"
+                                    >
+                                        Quitar
+                                    </button>
+                                </Tooltip>
                             )}
                         </div>
 
                         {/* Search & Filter */}
                         <div className="space-y-2.5">
-                            <div className="flex gap-2.5">
+                            <div className="flex items-center gap-2.5">
                                 <div className="relative flex-1">
                                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                         <Search className="h-4 w-4 text-slate-400" />
@@ -257,30 +262,37 @@ export default function ModalVincularProfesionales({
                                         value={searchTerm}
                                         onChange={(e) => setSearchTerm(e.target.value)}
                                         className="block w-full pl-9 pr-8 py-2.5 bg-white border border-slate-200 rounded-lg text-[14px] text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-colors shadow-sm"
-                                        placeholder="Buscar por nombre, área, correo o rol..."
+                                        placeholder="Buscar..."
                                     />
                                     {searchTerm && (
-                                        <button
-                                            type="button"
-                                            onClick={() => setSearchTerm('')}
-                                            className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
-                                        >
-                                            <X className="w-4 h-4" />
-                                        </button>
+                                        <Tooltip text="Limpiar texto de búsqueda." position="top">
+                                            <button
+                                                type="button"
+                                                onClick={() => setSearchTerm('')}
+                                                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+                                            >
+                                                <X className="w-4 h-4" />
+                                            </button>
+                                        </Tooltip>
                                     )}
                                 </div>
-                                <button
-                                    type="button"
-                                    onClick={() => setShowFiltros(prev => !prev)}
-                                    className={`px-3 py-2.5 border rounded-lg transition-colors shadow-sm shrink-0 flex items-center justify-center ${
-                                        showFiltros || filtroEstado !== 'todos'
-                                            ? 'bg-slate-900 border-slate-900 text-white'
-                                            : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                                    }`}
-                                    title="Filtrar profesionales"
-                                >
-                                    <Filter className="w-4 h-4" />
-                                </button>
+                                <IconoAyuda
+                                    text="Busque profesionales por nombre, área, correo, rol, sede actual o matrícula."
+                                    position="top"
+                                />
+                                <Tooltip text="Mostrar u ocultar filtros rápidos por estado de asignación." position="top">
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowFiltros(prev => !prev)}
+                                        className={`px-3 py-2.5 border rounded-lg transition-colors shadow-sm shrink-0 flex items-center justify-center ${
+                                            showFiltros || filtroEstado !== 'todos'
+                                                ? 'bg-slate-900 border-slate-900 text-white'
+                                                : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                                        }`}
+                                    >
+                                        <Filter className="w-4 h-4" />
+                                    </button>
+                                </Tooltip>
                             </div>
 
                             {showFiltros && (
@@ -319,14 +331,16 @@ export default function ModalVincularProfesionales({
                                 </span>
                             </div>
                             {selectedIds.length > 0 && (
-                                <button
-                                    type="button"
-                                    onClick={desmarcarTodos}
-                                    disabled={isSubmitting}
-                                    className="text-[11px] font-bold text-slate-400 hover:text-slate-600 uppercase tracking-wider transition-colors disabled:opacity-50"
-                                >
-                                    DESMARCAR TODOS
-                                </button>
+                                <Tooltip text="Quitar la selección de todos los profesionales y del director." position="top">
+                                    <button
+                                        type="button"
+                                        onClick={desmarcarTodos}
+                                        disabled={isSubmitting}
+                                        className="text-[11px] font-bold text-slate-400 hover:text-slate-600 uppercase tracking-wider transition-colors disabled:opacity-50"
+                                    >
+                                        DESMARCAR TODOS
+                                    </button>
+                                </Tooltip>
                             )}
                         </div>
 
@@ -406,20 +420,28 @@ export default function ModalVincularProfesionales({
 
                                             <div className="flex items-center gap-2.5 shrink-0 pl-1">
                                                 {/* Botón Designar / Quitar Director */}
-                                                <button
-                                                    type="button"
-                                                    disabled={isSubmitting}
-                                                    onClick={(e) => toggleDirector(e, profId)}
-                                                    title={isDirector ? 'Quitar como director de la sede' : 'Designar como director de la sede'}
-                                                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border inline-flex items-center gap-1.5 transition-all disabled:opacity-50 ${
+                                                <Tooltip
+                                                    text={
                                                         isDirector
-                                                            ? 'bg-amber-500 border-amber-500 text-white shadow-xs hover:bg-amber-600'
-                                                            : 'bg-white border-slate-200 text-slate-500 hover:text-amber-700 hover:border-amber-300 hover:bg-amber-50/70'
-                                                    }`}
+                                                            ? 'Quitar como director asignado de esta sede.'
+                                                            : 'Designar como director responsable de esta sede.'
+                                                    }
+                                                    position="top"
                                                 >
-                                                    <Crown className="w-3.5 h-3.5" />
-                                                    <span className="hidden sm:inline">Director</span>
-                                                </button>
+                                                    <button
+                                                        type="button"
+                                                        disabled={isSubmitting}
+                                                        onClick={(e) => toggleDirector(e, profId)}
+                                                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border inline-flex items-center gap-1.5 transition-all disabled:opacity-50 ${
+                                                            isDirector
+                                                                ? 'bg-amber-500 border-amber-500 text-white shadow-xs hover:bg-amber-600'
+                                                                : 'bg-white border-slate-200 text-slate-500 hover:text-amber-700 hover:border-amber-300 hover:bg-amber-50/70'
+                                                        }`}
+                                                    >
+                                                        <Crown className="w-3.5 h-3.5" />
+                                                        <span className="hidden sm:inline">Director</span>
+                                                    </button>
+                                                </Tooltip>
 
                                                 {/* Checkbox de vinculación */}
                                                 <div
@@ -461,32 +483,43 @@ export default function ModalVincularProfesionales({
 
                     {/* Footer */}
                     <div className="px-6 py-4 bg-slate-50 border-t border-slate-200/60 flex items-center justify-between rounded-b-xl shrink-0">
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            disabled={isSubmitting}
-                            className="text-[14px] font-semibold text-slate-500 hover:text-slate-700 transition-colors disabled:opacity-50"
+                        <Tooltip text="Cerrar sin guardar las modificaciones de vinculación." position="top">
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                disabled={isSubmitting}
+                                className="text-[14px] font-semibold text-slate-500 hover:text-slate-700 transition-colors disabled:opacity-50"
+                            >
+                                Cancelar
+                            </button>
+                        </Tooltip>
+                        <Tooltip
+                            text={
+                                isSubmitting
+                                    ? 'Guardando vinculaciones...'
+                                    : 'Aplicar los profesionales vinculados y el director seleccionado para esta sede.'
+                            }
+                            position="top"
                         >
-                            Cancelar
-                        </button>
-                        <button
-                            type="button"
-                            onClick={handleConfirmar}
-                            disabled={isSubmitting}
-                            className="px-5 py-2.5 bg-[#1e293b] text-white text-[14px] font-semibold rounded-lg hover:bg-[#0f172a] transition-all active:scale-95 shadow-sm inline-flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
-                        >
-                            {isSubmitting ? (
-                                <>
-                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                    Guardando...
-                                </>
-                            ) : (
-                                <>
-                                    <Check className="w-4 h-4" />
-                                    Confirmar Vinculación
-                                </>
-                            )}
-                        </button>
+                            <button
+                                type="button"
+                                onClick={handleConfirmar}
+                                disabled={isSubmitting}
+                                className="px-5 py-2.5 bg-[#1e293b] text-white text-[14px] font-semibold rounded-lg hover:bg-[#0f172a] transition-all active:scale-95 shadow-sm inline-flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                            >
+                                {isSubmitting ? (
+                                    <>
+                                        <Loader2 className="w-4 h-4 animate-spin" />
+                                        Guardando...
+                                    </>
+                                ) : (
+                                    <>
+                                        <Check className="w-4 h-4" />
+                                        Confirmar Vinculación
+                                    </>
+                                )}
+                            </button>
+                        </Tooltip>
                     </div>
                 </div>
             </div>

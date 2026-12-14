@@ -4,6 +4,7 @@ import { Head, usePage, router } from '@inertiajs/react';
 import BarraFiltros from './Components/BarraFiltros';
 import TablaUsuarios from './Components/TablaUsuarios';
 import ModalFormularioUsuario from './Components/ModalFormularioUsuario';
+import Tooltip from '@/Components/Tooltip';
 
 export default function Index({ auth }) {
     const { usuarios, filters, sedes, areas, perfiles } = usePage().props;
@@ -42,12 +43,17 @@ export default function Index({ auth }) {
                             Administre el personal interno, asigne perfiles técnicos y controle el acceso por sedes.
                         </p>
                     </div>
-                    <button
-                        onClick={handleCreate}
-                        className="mt-5 md:mt-0 flex items-center justify-center rounded-lg bg-[#0056b3] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 transition-all hover:-translate-y-0.5"
+                    <Tooltip
+                        text="Abrir formulario para dar de alta a un nuevo usuario interno de la consultora."
+                        position="bottom"
                     >
-                        + Nuevo usuario
-                    </button>
+                        <button
+                            onClick={handleCreate}
+                            className="mt-5 md:mt-0 flex items-center justify-center rounded-lg bg-[#0056b3] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 transition-all hover:-translate-y-0.5"
+                        >
+                            + Nuevo usuario
+                        </button>
+                    </Tooltip>
                 </div>
 
                 {/* Contenido Principal */}

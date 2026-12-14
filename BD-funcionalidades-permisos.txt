@@ -14,7 +14,8 @@ INSERT INTO permiso (nombre, codigo, estado) VALUES
 ('Deshabilitar', 'deshabilitar', 'activo'),
 ('Activar',      'activar',      'activo'),
 ('Asociar',      'asociar',      'activo'),
-('Convertir',    'convertir',    'activo')
+('Convertir',    'convertir',    'activo'),
+('Derivar',      'derivar',      'activo')
 ON CONFLICT (codigo) DO NOTHING;
 
 -- ============================================================
@@ -39,6 +40,7 @@ ON CONFLICT (codigo) DO NOTHING;
 INSERT INTO funcionalidad (nombre, codigo, descripcion, estado) VALUES
 ('Bandeja de solicitudes', 'admision.solicitudes',         'Consultar y gestionar todas las solicitudes de contacto recibidas', 'activo'),
 ('Mi bandeja asignada',    'admision.bandeja_profesional', 'Consultar y gestionar las solicitudes derivadas exclusivamente al profesional', 'activo'),
+('Derivar solicitud',      'admision.derivar',             'Derivar o reasignar una solicitud de contacto a un profesional del equipo', 'activo'),
 ('Transformar solicitud',  'admision.transformar',         'Convertir los datos de una solicitud en un registro de cliente', 'activo')
 ON CONFLICT (codigo) DO NOTHING;
 
@@ -97,6 +99,10 @@ FROM permiso WHERE codigo IN ('ver', 'editar', 'deshabilitar') ON CONFLICT DO NO
 INSERT INTO funcionalidad_permiso (id_funcionalidad, id_permiso)
 SELECT (SELECT id_funcionalidad FROM funcionalidad WHERE codigo = 'admision.bandeja_profesional'), id_permiso 
 FROM permiso WHERE codigo IN ('ver', 'editar', 'deshabilitar') ON CONFLICT DO NOTHING;
+
+INSERT INTO funcionalidad_permiso (id_funcionalidad, id_permiso)
+SELECT (SELECT id_funcionalidad FROM funcionalidad WHERE codigo = 'admision.derivar'), id_permiso 
+FROM permiso WHERE codigo IN ('derivar') ON CONFLICT DO NOTHING;
 
 INSERT INTO funcionalidad_permiso (id_funcionalidad, id_permiso)
 SELECT (SELECT id_funcionalidad FROM funcionalidad WHERE codigo = 'admision.transformar'), id_permiso 

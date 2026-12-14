@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import ModalPortal from '@/Components/ModalPortal';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { X, Mail, Send, AlertCircle, User, FileText } from 'lucide-react';
 
 export default function ModalEnviarCorreo({
@@ -15,8 +16,8 @@ export default function ModalEnviarCorreo({
 
     useEffect(() => {
         if (isOpen && solicitud) {
-            const codigo = solicitud.codigo || `SOL-${solicitud.id}`;
-            setAsunto(`Respuesta a su consulta [${codigo}] - Consultora SEJ`);
+            const nombreSolicitante = solicitud.nombre || 'Solicitante';
+            setAsunto(`Respuesta a la consulta de ${nombreSolicitante} - Consultora SEJ`);
             setMensaje('');
             setError('');
             setEnviando(false);
@@ -87,19 +88,21 @@ export default function ModalEnviarCorreo({
                                     Redactar Correo al Solicitante
                                 </h3>
                                 <p className="text-xs text-slate-300 mt-0.5">
-                                    Respuesta directa para el expediente {solicitud.codigo || `SOL-${solicitud.id}`}
+                                    Respuesta directa para {solicitud.nombre || 'el solicitante'}
                                 </p>
                             </div>
                         </div>
-                        <button
-                            type="button"
-                            disabled={enviando}
-                            onClick={onClose}
-                            className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-40"
-                            aria-label="Cerrar modal"
-                        >
-                            <X className="w-5 h-5" />
-                        </button>
+                        <Tooltip text="Cerrar ventana sin enviar el correo." position="left">
+                            <button
+                                type="button"
+                                disabled={enviando}
+                                onClick={onClose}
+                                className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-40"
+                                aria-label="Cerrar modal"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </Tooltip>
                     </div>
 
                     {/* Resumen del Destinatario */}
@@ -138,12 +141,15 @@ export default function ModalEnviarCorreo({
 
                         {/* Asunto */}
                         <div>
-                            <label
-                                htmlFor="correo-asunto"
-                                className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
-                            >
-                                Asunto <span className="text-red-500">*</span>
-                            </label>
+                            <div className="flex items-center gap-1.5 mb-1.5">
+                                <label
+                                    htmlFor="correo-asunto"
+                                    className="block text-xs font-bold text-slate-700 uppercase tracking-wider"
+                                >
+                                    Asunto <span className="text-red-500">*</span>
+                                </label>
+                                <IconoAyuda text="Título del correo electrónico que verá el solicitante en su bandeja de entrada (máximo 180 caracteres)." />
+                            </div>
                             <input
                                 id="correo-asunto"
                                 type="text"
@@ -151,7 +157,7 @@ export default function ModalEnviarCorreo({
                                 maxLength={180}
                                 value={asunto}
                                 onChange={(e) => setAsunto(e.target.value)}
-                                placeholder="Asunto del correo..."
+                                placeholder=""
                                 className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-gray-200 rounded-xl text-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-[#0B192C] focus:outline-none transition-all"
                             />
                         </div>
@@ -159,12 +165,15 @@ export default function ModalEnviarCorreo({
                         {/* Cuerpo del Mensaje */}
                         <div>
                             <div className="flex items-center justify-between mb-1.5">
-                                <label
-                                    htmlFor="correo-mensaje"
-                                    className="block text-xs font-bold text-slate-700 uppercase tracking-wider"
-                                >
-                                    Mensaje <span className="text-red-500">*</span>
-                                </label>
+                                <div className="flex items-center gap-1.5">
+                                    <label
+                                        htmlFor="correo-mensaje"
+                                        className="block text-xs font-bold text-slate-700 uppercase tracking-wider"
+                                    >
+                                        Mensaje <span className="text-red-500">*</span>
+                                    </label>
+                                    <IconoAyuda text="Redacte la respuesta formal, documentación solicitada o próximos pasos para coordinar con el solicitante." />
+                                </div>
                                 <span className="text-[11px] text-slate-400 font-medium">
                                     {mensaje.length} / 4000
                                 </span>
@@ -176,7 +185,7 @@ export default function ModalEnviarCorreo({
                                 maxLength={4000}
                                 value={mensaje}
                                 onChange={(e) => setMensaje(e.target.value)}
-                                placeholder="Escriba aquí la respuesta o los próximos pasos para coordinar con el solicitante..."
+                                placeholder=""
                                 className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-gray-200 rounded-xl text-slate-900 placeholder-gray-400 leading-relaxed focus:ring-2 focus:ring-blue-500/20 focus:border-[#0B192C] focus:outline-none transition-all"
                             />
                             <p className="text-[11px] text-slate-400 mt-1">
@@ -186,22 +195,35 @@ export default function ModalEnviarCorreo({
 
                         {/* Footer */}
                         <div className="pt-3 border-t border-gray-100 flex items-center justify-end gap-2.5">
-                            <button
-                                type="button"
-                                disabled={enviando}
-                                onClick={onClose}
-                                className="px-4 py-2 text-xs font-semibold text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-colors cursor-pointer disabled:opacity-40"
+                            <Tooltip text="Descartar el borrador y cerrar esta ventana." position="top">
+                                <button
+                                    type="button"
+                                    disabled={enviando}
+                                    onClick={onClose}
+                                    className="px-4 py-2 text-xs font-semibold text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-colors cursor-pointer disabled:opacity-40"
+                                >
+                                    Cancelar
+                                </button>
+                            </Tooltip>
+                            <Tooltip
+                                text={
+                                    !solicitud.email
+                                        ? 'No es posible enviar: esta solicitud no posee dirección de correo registrada.'
+                                        : enviando
+                                        ? 'Enviando correo electrónico...'
+                                        : `Enviar respuesta formal al correo ${solicitud.email}.`
+                                }
+                                position="top"
                             >
-                                Cancelar
-                            </button>
-                            <button
-                                type="submit"
-                                disabled={enviando || !solicitud.email}
-                                className="px-4 py-2.5 text-xs font-bold text-white bg-[#0B192C] hover:bg-slate-800 disabled:opacity-50 rounded-xl shadow-sm border border-amber-400/30 transition-all flex items-center gap-2 cursor-pointer"
-                            >
-                                <Send className="w-3.5 h-3.5 text-amber-300" />
-                                <span>{enviando ? 'Enviando correo...' : 'Enviar Correo'}</span>
-                            </button>
+                                <button
+                                    type="submit"
+                                    disabled={enviando || !solicitud.email}
+                                    className="px-4 py-2.5 text-xs font-bold text-white bg-[#0B192C] hover:bg-slate-800 disabled:opacity-50 rounded-xl shadow-sm border border-amber-400/30 transition-all flex items-center gap-2 cursor-pointer"
+                                >
+                                    <Send className="w-3.5 h-3.5 text-amber-300" />
+                                    <span>{enviando ? 'Enviando correo...' : 'Enviar Correo'}</span>
+                                </button>
+                            </Tooltip>
                         </div>
                     </form>
                 </div>

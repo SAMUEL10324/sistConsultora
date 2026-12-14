@@ -29,8 +29,9 @@ class SolicitudContactoMail extends Mailable
     public function envelope(): Envelope
     {
         $area = $this->solicitud->area ?: 'Área General';
+        $nombre = $this->solicitud->nombre_completo ?: 'Solicitante';
         return new Envelope(
-            subject: "Nueva Consulta de Contacto - Área {$area} [{$this->solicitud->codigo}]",
+            subject: "Nueva Consulta de Contacto - {$nombre} ({$area})",
         );
     }
 

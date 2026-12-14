@@ -1,5 +1,6 @@
 import React from 'react';
 import { Plus, Building2, Users } from 'lucide-react';
+import Tooltip from '@/Components/Tooltip';
 
 export default function HeaderAreas({ onOpenModal, totalAreas = 0, totalStaff = 0 }) {
     return (
@@ -12,13 +13,18 @@ export default function HeaderAreas({ onOpenModal, totalAreas = 0, totalStaff = 
                         Administración de departamentos y asignación de profesionales.
                     </p>
                 </div>
-                <button
-                    onClick={onOpenModal}
-                    className="flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 px-5 rounded-xl shadow-sm transition-colors text-sm shrink-0"
+                <Tooltip
+                    text="Abrir formulario para registrar un nuevo departamento técnico en la consultora."
+                    position="bottom"
                 >
-                    <Plus className="w-4 h-4" />
-                    Registrar Nueva Área
-                </button>
+                    <button
+                        onClick={onOpenModal}
+                        className="flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 px-5 rounded-xl shadow-sm transition-colors text-sm shrink-0"
+                    >
+                        <Plus className="w-4 h-4" />
+                        Registrar Nueva Área
+                    </button>
+                </Tooltip>
             </div>
 
             {/* Tarjetas de Métricas */}

@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import ModalPortal from '@/Components/ModalPortal';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { useForm } from '@inertiajs/react';
 
 export default function ModalAsignarPerfiles({ isOpen, onClose, usuario, perfiles = [] }) {
@@ -50,15 +51,20 @@ export default function ModalAsignarPerfiles({ isOpen, onClose, usuario, perfile
                         <h3 className="text-xl font-semibold">
                             Asignar Perfiles
                         </h3>
-                        <button className="p-1 ml-auto bg-transparent border-0 text-black opacity-50 float-right text-3xl leading-none outline-none focus:outline-none" onClick={onClose}>
-                            <span className="bg-transparent text-black opacity-50 h-6 w-6 text-2xl block outline-none">×</span>
-                        </button>
+                        <Tooltip text="Cerrar ventana sin guardar cambios." position="left">
+                            <button className="p-1 ml-auto bg-transparent border-0 text-black opacity-50 float-right text-3xl leading-none outline-none focus:outline-none" onClick={onClose}>
+                                <span className="bg-transparent text-black opacity-50 h-6 w-6 text-2xl block outline-none">×</span>
+                            </button>
+                        </Tooltip>
                     </div>
-                    
+
                     <div className="relative p-6 flex-auto">
                         <div className="mb-4 text-gray-700 text-sm">
                             Usuario: <strong>{usuario.name} {usuario.apellido}</strong><br/>
-                            Selecciona los perfiles que deseas asignar a este usuario.
+                            <span className="inline-flex items-center gap-1.5">
+                                Selecciona los perfiles que deseas asignar a este usuario.
+                                <IconoAyuda text="Puede asignar uno o más perfiles; los permisos otorgados se combinarán automáticamente." />
+                            </span>
                         </div>
 
                         <form onSubmit={handleSubmit}>
@@ -78,10 +84,17 @@ export default function ModalAsignarPerfiles({ isOpen, onClose, usuario, perfile
                             {errors.perfiles_id && <p className="text-red-500 text-xs italic mt-2">{errors.perfiles_id}</p>}
 
                             <div className="flex items-center justify-end pt-6">
-                                <button className="text-gray-500 bg-transparent font-bold uppercase px-6 py-2 text-sm outline-none mr-1 mb-1" type="button" onClick={onClose}>Cancelar</button>
-                                <button className="bg-purple-600 text-white active:bg-purple-700 font-bold uppercase text-sm px-6 py-3 rounded shadow hover:shadow-lg outline-none mr-1 mb-1" type="submit" disabled={processing}>
-                                    {processing ? 'Guardando...' : 'Actualizar Perfiles'}
-                                </button>
+                                <Tooltip text="Cancelar y cerrar sin modificar los perfiles asignados." position="top">
+                                    <button className="text-gray-500 bg-transparent font-bold uppercase px-6 py-2 text-sm outline-none mr-1 mb-1" type="button" onClick={onClose}>Cancelar</button>
+                                </Tooltip>
+                                <Tooltip
+                                    text={processing ? 'Guardando perfiles asignados...' : 'Aplicar los perfiles seleccionados a este usuario.'}
+                                    position="top"
+                                >
+                                    <button className="bg-purple-600 text-white active:bg-purple-700 font-bold uppercase text-sm px-6 py-3 rounded shadow hover:shadow-lg outline-none mr-1 mb-1" type="submit" disabled={processing}>
+                                        {processing ? 'Guardando...' : 'Actualizar Perfiles'}
+                                    </button>
+                                </Tooltip>
                             </div>
                         </form>
                     </div>

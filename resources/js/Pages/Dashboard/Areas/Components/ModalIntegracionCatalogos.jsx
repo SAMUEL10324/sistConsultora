@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { router, usePage } from '@inertiajs/react';
 import ModalPortal from '@/Components/ModalPortal';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { X, Search, Users, Briefcase, Info, ArrowRight, Check, Loader2 } from 'lucide-react';
 
 export default function ModalIntegracionCatalogos({ isOpen, onClose, area, profesionales: propProfesionales = [] }) {
@@ -112,13 +113,15 @@ export default function ModalIntegracionCatalogos({ isOpen, onClose, area, profe
                                     </p>
                                 </div>
                             </div>
-                            <button
-                                onClick={onClose}
-                                disabled={isSubmitting}
-                                className="text-slate-400 hover:text-slate-700 bg-slate-50 hover:bg-slate-100 transition-colors p-2 rounded-xl disabled:opacity-50"
-                            >
-                                <X className="w-5 h-5" />
-                            </button>
+                            <Tooltip text="Cerrar ventana sin aplicar cambios." position="left">
+                                <button
+                                    onClick={onClose}
+                                    disabled={isSubmitting}
+                                    className="text-slate-400 hover:text-slate-700 bg-slate-50 hover:bg-slate-100 transition-colors p-2 rounded-xl disabled:opacity-50"
+                                >
+                                    <X className="w-5 h-5" />
+                                </button>
+                            </Tooltip>
                         </div>
                         <p className="text-sm text-slate-500 font-medium mt-4">
                             Administración de profesionales vinculados a este departamento.
@@ -127,14 +130,20 @@ export default function ModalIntegracionCatalogos({ isOpen, onClose, area, profe
 
                     {/* Search */}
                     <div className="p-6 border-b border-slate-100 bg-slate-50/50 shrink-0">
-                        <div className="relative">
-                            <Search className="w-5 h-5 absolute left-3.5 top-3 text-slate-400" />
-                            <input
-                                type="text"
-                                placeholder="Buscar por nombre, rol o especialidad..."
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                className="w-full pl-11 pr-4 py-2.5 border-slate-200 rounded-xl text-sm font-medium focus:border-amber-500 focus:ring focus:ring-amber-200/50 transition-colors bg-white shadow-sm placeholder:text-slate-400 text-slate-800"
+                        <div className="flex items-center gap-2">
+                            <div className="relative flex-1">
+                                <Search className="w-5 h-5 absolute left-3.5 top-3 text-slate-400" />
+                                <input
+                                    type="text"
+                                    placeholder="Buscar..."
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    className="w-full pl-11 pr-4 py-2.5 border-slate-200 rounded-xl text-sm font-medium focus:border-amber-500 focus:ring focus:ring-amber-200/50 transition-colors bg-white shadow-sm placeholder:text-slate-400 text-slate-800"
+                                />
+                            </div>
+                            <IconoAyuda
+                                text="Busque profesionales por nombre, rol, especialidad, correo electrónico o área actual."
+                                position="left"
                             />
                         </div>
                     </div>
@@ -151,24 +160,31 @@ export default function ModalIntegracionCatalogos({ isOpen, onClose, area, profe
                                     </div>
                                     <div className="flex items-center gap-3">
                                         {filteredProfesionales.length > 0 && (
-                                            <button
-                                                type="button"
-                                                onClick={handleSelectAllFiltered}
-                                                className="text-[10px] font-bold text-blue-600 hover:text-blue-700 uppercase tracking-wider transition-colors"
+                                            <Tooltip
+                                                text="Marcar o desmarcar en bloque todos los profesionales visibles en el filtro actual."
+                                                position="top"
                                             >
-                                                {filteredProfesionales.every(p => selectedIds.some(id => Number(id) === Number(p.id)))
-                                                    ? 'Deseleccionar todos'
-                                                    : 'Seleccionar visibles'}
-                                            </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={handleSelectAllFiltered}
+                                                    className="text-[10px] font-bold text-blue-600 hover:text-blue-700 uppercase tracking-wider transition-colors"
+                                                >
+                                                    {filteredProfesionales.every(p => selectedIds.some(id => Number(id) === Number(p.id)))
+                                                        ? 'Deseleccionar todos'
+                                                        : 'Seleccionar visibles'}
+                                                </button>
+                                            </Tooltip>
                                         )}
                                         {selectedIds.length > 0 && (
-                                            <button
-                                                type="button"
-                                                onClick={handleClearSelection}
-                                                className="text-[10px] font-bold text-slate-400 hover:text-slate-600 uppercase tracking-wider transition-colors"
-                                            >
-                                                Limpiar
-                                            </button>
+                                            <Tooltip text="Quitar toda la selección actual de profesionales." position="top">
+                                                <button
+                                                    type="button"
+                                                    onClick={handleClearSelection}
+                                                    className="text-[10px] font-bold text-slate-400 hover:text-slate-600 uppercase tracking-wider transition-colors"
+                                                >
+                                                    Limpiar
+                                                </button>
+                                            </Tooltip>
                                         )}
                                     </div>
                                 </div>
@@ -266,30 +282,42 @@ export default function ModalIntegracionCatalogos({ isOpen, onClose, area, profe
                             </p>
                         </div>
                         <div className="flex gap-3">
-                            <button
-                                type="button"
-                                onClick={onClose}
-                                disabled={isSubmitting}
-                                className="px-5 py-3.5 text-sm font-bold text-slate-600 hover:text-slate-800 hover:bg-slate-100 bg-white border border-slate-200 rounded-xl transition-colors text-center disabled:opacity-50"
+                            <Tooltip text="Cerrar sin modificar las vinculaciones actuales." position="top">
+                                <button
+                                    type="button"
+                                    onClick={onClose}
+                                    disabled={isSubmitting}
+                                    className="px-5 py-3.5 text-sm font-bold text-slate-600 hover:text-slate-800 hover:bg-slate-100 bg-white border border-slate-200 rounded-xl transition-colors text-center disabled:opacity-50"
+                                >
+                                    Cancelar
+                                </button>
+                            </Tooltip>
+                            <Tooltip
+                                text={
+                                    isSubmitting
+                                        ? 'Guardando vinculaciones...'
+                                        : 'Guardar la lista de profesionales asignados a este departamento.'
+                                }
+                                position="top"
+                                className="flex-1"
                             >
-                                Cancelar
-                            </button>
-                            <button
-                                type="button"
-                                onClick={handleSave}
-                                disabled={isSubmitting}
-                                className="flex-1 px-5 py-3.5 text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white rounded-xl shadow-md transition-colors flex justify-center items-center gap-2 disabled:opacity-75"
-                            >
-                                {isSubmitting ? (
-                                    <>
-                                        <Loader2 className="w-4 h-4 animate-spin" /> Guardando...
-                                    </>
-                                ) : (
-                                    <>
-                                        Aplicar Cambios <ArrowRight className="w-4 h-4" />
-                                    </>
-                                )}
-                            </button>
+                                <button
+                                    type="button"
+                                    onClick={handleSave}
+                                    disabled={isSubmitting}
+                                    className="w-full px-5 py-3.5 text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white rounded-xl shadow-md transition-colors flex justify-center items-center gap-2 disabled:opacity-75"
+                                >
+                                    {isSubmitting ? (
+                                        <>
+                                            <Loader2 className="w-4 h-4 animate-spin" /> Guardando...
+                                        </>
+                                    ) : (
+                                        <>
+                                            Aplicar Cambios <ArrowRight className="w-4 h-4" />
+                                        </>
+                                    )}
+                                </button>
+                            </Tooltip>
                         </div>
                     </div>
                 </div>

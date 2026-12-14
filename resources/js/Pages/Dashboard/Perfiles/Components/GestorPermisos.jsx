@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, ChevronDown, ChevronRight } from 'lucide-react';
 import { router } from '@inertiajs/react';
 import axios from 'axios';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 
 export default function GestorPermisos({ isOpen, onClose, perfil = null }) {
     const [expandedModules, setExpandedModules] = useState({});
@@ -124,9 +125,11 @@ export default function GestorPermisos({ isOpen, onClose, perfil = null }) {
                         <h3 className="text-lg font-bold text-sej-primary">
                             Configurar Permisos
                         </h3>
-                        <button type="button" disabled={saving} onClick={onClose} className="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-1.5 rounded-lg transition-colors">
-                            <X className="w-5 h-5" />
-                        </button>
+                        <Tooltip text="Cerrar ventana sin guardar cambios." position="left">
+                            <button type="button" disabled={saving} onClick={onClose} className="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-1.5 rounded-lg transition-colors">
+                                <X className="w-5 h-5" />
+                            </button>
+                        </Tooltip>
                     </div>
                     <p className="text-sm text-gray-500 mt-1">
                         Modificando accesos para el perfil: <span className="font-semibold text-sej-primary">{perfil?.nombre || ''}</span>
@@ -135,9 +138,12 @@ export default function GestorPermisos({ isOpen, onClose, perfil = null }) {
 
                 {/* Body */}
                 <div className="p-6 overflow-y-auto custom-scrollbar flex-1 bg-gray-50/30">
-                    <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">
-                        Módulos y Funcionalidades Disponibles
-                    </h4>
+                    <div className="flex items-center gap-1.5 mb-4">
+                        <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+                            Módulos y Funcionalidades Disponibles
+                        </h4>
+                        <IconoAyuda text="Expanda cada sección para elegir permisos individuales o utilice el interruptor para activar/desactivar todos en bloque." />
+                    </div>
 
                     {loading ? (
                         <div className="flex items-center justify-center py-10">
@@ -164,10 +170,15 @@ export default function GestorPermisos({ isOpen, onClose, perfil = null }) {
                                                 <span className="text-sm font-semibold text-gray-800">{mod.nombre}</span>
                                             </div>
                                             <div className="flex items-center gap-3">
-                                                <label className="relative inline-flex items-center cursor-pointer" onClick={(e) => handleMasterToggle(mod, e)}>
-                                                    <input type="checkbox" className="sr-only peer" checked={allSelected || false} readOnly />
-                                                    <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-sej-highlight"></div>
-                                                </label>
+                                                <Tooltip
+                                                    text={allSelected ? 'Quitar todos los permisos de esta funcionalidad.' : 'Habilitar todos los permisos de esta funcionalidad.'}
+                                                    position="left"
+                                                >
+                                                    <label className="relative inline-flex items-center cursor-pointer" onClick={(e) => handleMasterToggle(mod, e)}>
+                                                        <input type="checkbox" className="sr-only peer" checked={allSelected || false} readOnly />
+                                                        <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-sej-highlight"></div>
+                                                    </label>
+                                                </Tooltip>
                                             </div>
                                         </div>
 
@@ -202,17 +213,30 @@ export default function GestorPermisos({ isOpen, onClose, perfil = null }) {
 
                 {/* Footer */}
                 <div className="px-6 py-4 bg-white border-t border-gray-100 flex justify-end gap-3 rounded-b-2xl">
-                    <button type="button" disabled={saving} onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-                        Cancelar
-                    </button>
-                    <button 
-                        type="button"
-                        onClick={handleSave}
-                        disabled={saving || loading}
-                        className={`px-4 py-2 text-sm font-medium text-white bg-sej-accent rounded-lg hover:bg-sej-accentHover shadow-sm transition-colors ${saving || loading ? 'opacity-70 cursor-not-allowed' : ''}`}
+                    <Tooltip text="Descartar cambios y cerrar esta ventana." position="top">
+                        <button type="button" disabled={saving} onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            Cancelar
+                        </button>
+                    </Tooltip>
+                    <Tooltip
+                        text={
+                            saving
+                                ? 'Guardando permisos...'
+                                : loading
+                                ? 'Cargando listado de permisos...'
+                                : 'Aplicar los permisos seleccionados para este perfil.'
+                        }
+                        position="top"
                     >
-                        {saving ? 'Guardando...' : 'Guardar Permisos'}
-                    </button>
+                        <button
+                            type="button"
+                            onClick={handleSave}
+                            disabled={saving || loading}
+                            className={`px-4 py-2 text-sm font-medium text-white bg-sej-accent rounded-lg hover:bg-sej-accentHover shadow-sm transition-colors ${saving || loading ? 'opacity-70 cursor-not-allowed' : ''}`}
+                        >
+                            {saving ? 'Guardando...' : 'Guardar Permisos'}
+                        </button>
+                    </Tooltip>
                 </div>
             </div>
         </div>

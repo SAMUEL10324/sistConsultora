@@ -6,6 +6,7 @@ import TablaAsignaciones from './Components/TablaAsignaciones';
 import ModalDinamico from './Components/ModalDinamico';
 import ModalFormularioPerfil from './Components/ModalFormularioPerfil';
 import DashboardLayout from '@/Layouts/DashboardLayout';
+import Tooltip from '@/Components/Tooltip';
 import { Head, usePage } from '@inertiajs/react';
 
 export default function PerfilesIndex({ auth }) {
@@ -76,30 +77,40 @@ export default function PerfilesIndex({ auth }) {
 
                     <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
                         {tab === 'profiles' && (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setSelectedItem(null);
-                                    setModal('profile');
-                                }}
-                                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#0052cc] hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-sm shadow-sm transition cursor-pointer w-full sm:w-auto"
+                            <Tooltip
+                                text="Crear un nuevo perfil de rol con permisos específicos por módulo."
+                                position="bottom"
                             >
-                                <Plus className="w-4 h-4 stroke-[2.5]" />
-                                <span>Nuevo Perfil</span>
-                            </button>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setSelectedItem(null);
+                                        setModal('profile');
+                                    }}
+                                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#0052cc] hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-sm shadow-sm transition cursor-pointer w-full sm:w-auto"
+                                >
+                                    <Plus className="w-4 h-4 stroke-[2.5]" />
+                                    <span>Nuevo Perfil</span>
+                                </button>
+                            </Tooltip>
                         )}
                         {tab === 'modules' && (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setSelectedItem(null);
-                                    setModal('module');
-                                }}
-                                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#0052cc] hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-sm shadow-sm transition cursor-pointer w-full sm:w-auto"
+                            <Tooltip
+                                text="Registrar un nuevo módulo del sistema y asociarle funcionalidades."
+                                position="bottom"
                             >
-                                <Plus className="w-4 h-4 stroke-[2.5]" />
-                                <span>Nuevo Módulo</span>
-                            </button>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setSelectedItem(null);
+                                        setModal('module');
+                                    }}
+                                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#0052cc] hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-sm shadow-sm transition cursor-pointer w-full sm:w-auto"
+                                >
+                                    <Plus className="w-4 h-4 stroke-[2.5]" />
+                                    <span>Nuevo Módulo</span>
+                                </button>
+                            </Tooltip>
                         )}
                     </div>
                 </div>

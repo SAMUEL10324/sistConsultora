@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ModalPortal from '@/Components/ModalPortal';
+import Tooltip from '@/Components/Tooltip';
 import {
     X,
     User,
@@ -21,7 +22,7 @@ import {
 export default function ModalDetalleSolicitud({
     solicitud,
     isOpen,
-    permisos = { editar: false, deshabilitar: false, convertir: false },
+    permisos = { editar: false, deshabilitar: false, derivar: false, convertir: false },
     onClose,
     onMarcarRevisada,
     onAbrirEnviarCorreo = () => {},
@@ -33,6 +34,7 @@ export default function ModalDetalleSolicitud({
     if (!isOpen || !solicitud) return null;
 
     const puedeEditar = Boolean(permisos?.editar);
+    const puedeDerivar = Boolean(permisos?.derivar);
     const puedeConvertir = Boolean(permisos?.convertir);
 
     const copiarAlPortapapeles = (texto) => {
@@ -84,6 +86,13 @@ export default function ModalDetalleSolicitud({
                         En Revisión
                     </span>
                 );
+            case 'respondidas':
+                return (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
+                        <Mail className="w-3.5 h-3.5 text-teal-600" />
+                        Respondida
+                    </span>
+                );
             case 'convertidas':
                 return (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -125,13 +134,15 @@ export default function ModalDetalleSolicitud({
                                 </div>
                             </div>
                         </div>
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
-                        >
-                            <X className="w-5 h-5" />
-                        </button>
+                        <Tooltip text="Cerrar detalle del expediente." position="left">
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </Tooltip>
                     </div>
 
                     {/* Contenido */}
@@ -172,20 +183,21 @@ export default function ModalDetalleSolicitud({
                                     {solicitud.cuit || 'S/D'}
                                 </span>
                                 {solicitud.cuit && solicitud.cuit !== 'S/D' && (
-                                    <button
-                                        type="button"
-                                        onClick={() => copiarAlPortapapeles(solicitud.cuit)}
-                                        className="p-1 text-gray-400 hover:text-blue-600 rounded transition-colors flex items-center gap-1"
-                                        title={cuitCopiado ? '¡Copiado!' : 'Copiar CUIT'}
-                                    >
-                                        {cuitCopiado ? (
-                                            <span className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
-                                                <Check className="w-3.5 h-3.5 text-emerald-600" /> Copiado
-                                            </span>
-                                        ) : (
-                                            <Copy className="w-3.5 h-3.5" />
-                                        )}
-                                    </button>
+                                    <Tooltip text={cuitCopiado ? 'CUIT/CUIL copiado al portapapeles.' : 'Copiar CUIT/CUIL al portapapeles.'} position="top">
+                                        <button
+                                            type="button"
+                                            onClick={() => copiarAlPortapapeles(solicitud.cuit)}
+                                            className="p-1 text-gray-400 hover:text-blue-600 rounded transition-colors flex items-center gap-1"
+                                        >
+                                            {cuitCopiado ? (
+                                                <span className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
+                                                    <Check className="w-3.5 h-3.5 text-emerald-600" /> Copiado
+                                                </span>
+                                            ) : (
+                                                <Copy className="w-3.5 h-3.5" />
+                                            )}
+                                        </button>
+                                    </Tooltip>
                                 )}
                             </div>
                         </div>
@@ -267,76 +279,82 @@ export default function ModalDetalleSolicitud({
 
                 {/* Footer de Acciones Rápidas */}
                 <div className="px-6 py-4 bg-gray-50/80 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="px-4 py-2 text-xs font-semibold text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-colors"
-                    >
-                        Cerrar
-                    </button>
+                    <Tooltip text="Cerrar esta ventana." position="top">
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="px-4 py-2 text-xs font-semibold text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-colors"
+                        >
+                            Cerrar
+                        </button>
+                    </Tooltip>
 
                     <div className="flex items-center gap-2">
                         {/* Botón Marcar Revisada (si es 'nuevas') o Enviar Correo (una vez revisada) */}
                         {puedeEditar && solicitud.estado === 'nuevas' && (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    onMarcarRevisada(solicitud.id);
-                                    onClose();
-                                }}
-                                className="px-3 py-2 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors flex items-center gap-1.5"
-                                title="Marcar como Revisada"
-                            >
-                                <Check className="w-3.5 h-3.5" />
-                                <span>Marcar Revisada</span>
-                            </button>
+                            <Tooltip text="Cambiar estado a 'En Revisión' para iniciar la atención." position="top">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        onMarcarRevisada(solicitud.id);
+                                        onClose();
+                                    }}
+                                    className="px-3 py-2 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors flex items-center gap-1.5"
+                                >
+                                    <Check className="w-3.5 h-3.5" />
+                                    <span>Marcar Revisada</span>
+                                </button>
+                            </Tooltip>
                         )}
 
                         {puedeEditar && solicitud.estado !== 'nuevas' && solicitud.email && (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    onClose();
-                                    onAbrirEnviarCorreo(solicitud);
-                                }}
-                                className="px-3 py-2 text-xs font-semibold text-white bg-[#0B192C] hover:bg-slate-800 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
-                                title={`Redactar y enviar correo a ${solicitud.email}`}
-                            >
-                                <Mail className="w-3.5 h-3.5 text-amber-300" />
-                                <span>Enviar Correo</span>
-                            </button>
+                            <Tooltip text={`Redactar y enviar respuesta por correo a ${solicitud.email}.`} position="top">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        onClose();
+                                        onAbrirEnviarCorreo(solicitud);
+                                    }}
+                                    className="px-3 py-2 text-xs font-semibold text-white bg-[#0B192C] hover:bg-slate-800 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
+                                >
+                                    <Mail className="w-3.5 h-3.5 text-amber-300" />
+                                    <span>Enviar Correo</span>
+                                </button>
+                            </Tooltip>
                         )}
 
-                        {/* Botón Derivar a Profesional */}
-                        {puedeEditar && (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    onClose();
-                                    onAbrirDerivar(solicitud);
-                                }}
-                                className="px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition-colors flex items-center gap-1.5"
-                                title="Derivar a Profesional del Staff"
-                            >
-                                <UserCheck className="w-3.5 h-3.5" />
-                                <span>Derivar</span>
-                            </button>
+                        {/* Botón Derivar a Profesional (solo con permiso admision.derivar.derivar) */}
+                        {puedeDerivar && (
+                            <Tooltip text="Asignar o reasignar este expediente a un profesional del staff." position="top">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        onClose();
+                                        onAbrirDerivar(solicitud);
+                                    }}
+                                    className="px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition-colors flex items-center gap-1.5"
+                                >
+                                    <UserCheck className="w-3.5 h-3.5" />
+                                    <span>Derivar</span>
+                                </button>
+                            </Tooltip>
                         )}
 
                         {/* Botón Convertir a Cliente */}
                         {puedeConvertir && solicitud.estado !== 'convertidas' && (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    onConvertir(solicitud);
-                                    onClose();
-                                }}
-                                className="px-3.5 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-xs transition-all flex items-center gap-1.5"
-                                title="Convertir a Cliente"
-                            >
-                                <Sparkles className="w-3.5 h-3.5" />
-                                <span>Convertir a Cliente</span>
-                            </button>
+                            <Tooltip text="Dar de alta formalmente al solicitante como cliente de la consultora." position="top">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        onConvertir(solicitud);
+                                        onClose();
+                                    }}
+                                    className="px-3.5 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-xs transition-all flex items-center gap-1.5"
+                                >
+                                    <Sparkles className="w-3.5 h-3.5" />
+                                    <span>Convertir a Cliente</span>
+                                </button>
+                            </Tooltip>
                         )}
                     </div>
                 </div>

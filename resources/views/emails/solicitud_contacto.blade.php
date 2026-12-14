@@ -99,14 +99,6 @@
                                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; border-collapse: collapse;">
                                             <tr>
                                                 <td class="data-key" style="padding: 12px 12px 12px 0; font-size: 13px; font-weight: 500; color: #64748b; width: 40%; vertical-align: middle; text-align: left; border-bottom: 1px solid #e2e8f0;">
-                                                    Código
-                                                </td>
-                                                <td class="data-val" style="padding: 12px 0; font-size: 14px; font-weight: 500; color: #1e293b; vertical-align: middle; text-align: right; border-bottom: 1px solid #e2e8f0;">
-                                                    <span style="font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace; font-size: 13.5px; font-weight: 700; color: #102f56; letter-spacing: 0.04em;">{{ $solicitud->codigo }}</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="data-key" style="padding: 12px 12px 12px 0; font-size: 13px; font-weight: 500; color: #64748b; width: 40%; vertical-align: middle; text-align: left; border-bottom: 1px solid #e2e8f0;">
                                                     Área de Destino
                                                 </td>
                                                 <td class="data-val" style="padding: 12px 0; font-size: 14px; font-weight: 500; color: #1e293b; vertical-align: middle; text-align: right; border-bottom: 1px solid #e2e8f0;">

@@ -59,7 +59,7 @@
                     <tr>
                         <td class="email-body" style="padding: 36px 36px 38px 36px; text-align: left;">
                             <span style="display: inline-block; padding: 5px 12px; border-radius: 999px; background-color: #f8fafc; border: 1px solid #cbd5e1; color: #102f56; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 16px;">
-                                Consulta {{ $solicitud->codigo }}
+                                Consulta de {{ $solicitud->nombre_completo }}
                             </span>
 
                             <h2 style="margin: 0 0 18px 0; font-size: 18px; font-weight: 600; color: #102f56; line-height: 1.4;">

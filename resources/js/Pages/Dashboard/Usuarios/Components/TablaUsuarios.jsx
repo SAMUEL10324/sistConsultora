@@ -1,6 +1,7 @@
 import React from 'react';
 import { MapPin, Mail, Phone, ChevronLeft, ChevronRight, Edit, Ban, CheckCircle } from 'lucide-react';
 import { Link } from '@inertiajs/react';
+import Tooltip from '@/Components/Tooltip';
 
 export default function TablaUsuarios({ usuarios, onEdit, onToggleStatus }) {
     return (
@@ -68,20 +69,29 @@ export default function TablaUsuarios({ usuarios, onEdit, onToggleStatus }) {
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap text-center">
                                     <div className="flex items-center justify-center gap-2">
-                                        <button
-                                            onClick={() => onEdit(usuario)}
-                                            className="p-1.5 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-50 transition-colors focus:outline-none"
-                                            title="Editar usuario"
+                                        <Tooltip text="Editar datos personales, área y sede del usuario." position="top">
+                                            <button
+                                                onClick={() => onEdit(usuario)}
+                                                className="p-1.5 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-50 transition-colors focus:outline-none"
+                                            >
+                                                <Edit className="w-4 h-4" />
+                                            </button>
+                                        </Tooltip>
+                                        <Tooltip
+                                            text={
+                                                usuario.estado
+                                                    ? 'Deshabilitar acceso del usuario sin eliminar su registro.'
+                                                    : 'Reactivar acceso del usuario al sistema.'
+                                            }
+                                            position="top"
                                         >
-                                            <Edit className="w-4 h-4" />
-                                        </button>
-                                        <button
-                                            onClick={() => onToggleStatus(usuario)}
-                                            className={`p-1.5 border border-gray-200 rounded-lg transition-colors focus:outline-none ${usuario.estado ? 'text-red-500 hover:bg-red-50' : 'text-green-500 hover:bg-green-50'}`}
-                                            title={usuario.estado ? "Deshabilitar usuario" : "Activar usuario"}
-                                        >
-                                            {usuario.estado ? <Ban className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
-                                        </button>
+                                            <button
+                                                onClick={() => onToggleStatus(usuario)}
+                                                className={`p-1.5 border border-gray-200 rounded-lg transition-colors focus:outline-none ${usuario.estado ? 'text-red-500 hover:bg-red-50' : 'text-green-500 hover:bg-green-50'}`}
+                                            >
+                                                {usuario.estado ? <Ban className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
+                                            </button>
+                                        </Tooltip>
                                     </div>
                                 </td>
                             </tr>
@@ -106,27 +116,29 @@ export default function TablaUsuarios({ usuarios, onEdit, onToggleStatus }) {
                     {usuarios.links && usuarios.links.map((link, index) => {
                         if (index === 0) {
                             return (
-                                <Link 
-                                    key={index} 
-                                    href={link.url || '#'} 
-                                    preserveScroll 
-                                    className={`p-1 rounded-md transition-colors flex items-center justify-center ${link.url ? 'text-gray-500 hover:text-gray-700 hover:bg-gray-200' : 'text-gray-300 cursor-not-allowed pointer-events-none'}`}
-                                >
-                                    <ChevronLeft className="h-5 w-5" />
-                                </Link>
+                                <Tooltip key={index} text="Ir a la página anterior." position="top">
+                                    <Link
+                                        href={link.url || '#'}
+                                        preserveScroll
+                                        className={`p-1 rounded-md transition-colors flex items-center justify-center ${link.url ? 'text-gray-500 hover:text-gray-700 hover:bg-gray-200' : 'text-gray-300 cursor-not-allowed pointer-events-none'}`}
+                                    >
+                                        <ChevronLeft className="h-5 w-5" />
+                                    </Link>
+                                </Tooltip>
                             );
                         }
-                        
+
                         if (index === usuarios.links.length - 1) {
                             return (
-                                <Link 
-                                    key={index} 
-                                    href={link.url || '#'} 
-                                    preserveScroll 
-                                    className={`p-1 rounded-md transition-colors flex items-center justify-center ${link.url ? 'text-gray-500 hover:text-gray-700 hover:bg-gray-200' : 'text-gray-300 cursor-not-allowed pointer-events-none'}`}
-                                >
-                                    <ChevronRight className="h-5 w-5" />
-                                </Link>
+                                <Tooltip key={index} text="Ir a la página siguiente." position="top">
+                                    <Link
+                                        href={link.url || '#'}
+                                        preserveScroll
+                                        className={`p-1 rounded-md transition-colors flex items-center justify-center ${link.url ? 'text-gray-500 hover:text-gray-700 hover:bg-gray-200' : 'text-gray-300 cursor-not-allowed pointer-events-none'}`}
+                                    >
+                                        <ChevronRight className="h-5 w-5" />
+                                    </Link>
+                                </Tooltip>
                             );
                         }
                         

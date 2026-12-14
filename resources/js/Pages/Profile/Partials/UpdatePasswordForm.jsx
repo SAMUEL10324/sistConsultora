@@ -1,6 +1,7 @@
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { Transition } from '@headlessui/react';
 import { useForm } from '@inertiajs/react';
 import { useRef, useState } from 'react';
@@ -66,11 +67,14 @@ export default function UpdatePasswordForm({ className = '' }) {
 
             <form onSubmit={updatePassword} className="mt-8 space-y-6">
                 <div>
-                    <InputLabel
-                        htmlFor="current_password"
-                        value="CONTRASEÑA ACTUAL"
-                        className="text-xs font-semibold text-gray-600 uppercase mb-2"
-                    />
+                    <div className="flex items-center gap-1.5 mb-2">
+                        <InputLabel
+                            htmlFor="current_password"
+                            value="CONTRASEÑA ACTUAL"
+                            className="text-xs font-semibold text-gray-600 uppercase"
+                        />
+                        <IconoAyuda text="Ingrese la contraseña que utiliza actualmente para validar su identidad." />
+                    </div>
                     <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                             <Lock className="h-5 w-5 text-gray-400" />
@@ -95,7 +99,10 @@ export default function UpdatePasswordForm({ className = '' }) {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                        <InputLabel htmlFor="password" value="NUEVA CONTRASEÑA" className="text-xs font-semibold text-gray-600 uppercase mb-2" />
+                        <div className="flex items-center gap-1.5 mb-2">
+                            <InputLabel htmlFor="password" value="NUEVA CONTRASEÑA" className="text-xs font-semibold text-gray-600 uppercase" />
+                            <IconoAyuda text="Mínimo 8 caracteres; se recomienda incluir mayúsculas, números y símbolos especiales." />
+                        </div>
                         <div className="relative">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <Key className="h-5 w-5 text-gray-400" />
@@ -114,11 +121,14 @@ export default function UpdatePasswordForm({ className = '' }) {
                     </div>
 
                     <div>
-                        <InputLabel
-                            htmlFor="password_confirmation"
-                            value="CONFIRMAR NUEVA CONTRASEÑA"
-                            className="text-xs font-semibold text-gray-600 uppercase mb-2"
-                        />
+                        <div className="flex items-center gap-1.5 mb-2">
+                            <InputLabel
+                                htmlFor="password_confirmation"
+                                value="CONFIRMAR NUEVA CONTRASEÑA"
+                                className="text-xs font-semibold text-gray-600 uppercase"
+                            />
+                            <IconoAyuda text="Vuelva a escribir la nueva contraseña exactamente igual para evitar errores." />
+                        </div>
                         <div className="relative">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <Key className="h-5 w-5 text-gray-400" />
@@ -151,13 +161,15 @@ export default function UpdatePasswordForm({ className = '' }) {
 
                 <div className="flex items-center justify-between mt-8">
                     <label className="flex items-center cursor-pointer">
-                        <button
-                            type="button"
-                            onClick={() => setShowPasswords(!showPasswords)}
-                            className="mr-2 text-gray-400 hover:text-gray-600 focus:outline-none"
-                        >
-                            {showPasswords ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                        </button>
+                        <Tooltip text={showPasswords ? 'Ocultar contraseñas escritas.' : 'Mostrar temporalmente las contraseñas escritas.'} position="top">
+                            <button
+                                type="button"
+                                onClick={() => setShowPasswords(!showPasswords)}
+                                className="mr-2 text-gray-400 hover:text-gray-600 focus:outline-none"
+                            >
+                                {showPasswords ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                            </button>
+                        </Tooltip>
                         <span className="text-sm text-gray-600">Mostrar contraseñas</span>
                     </label>
 
@@ -173,13 +185,18 @@ export default function UpdatePasswordForm({ className = '' }) {
                                 Guardado.
                             </p>
                         </Transition>
-                        
-                        <button
-                            disabled={processing}
-                            className="inline-flex items-center px-4 py-2 bg-[#0B1B3D] border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-900 focus:bg-blue-900 active:bg-blue-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
+
+                        <Tooltip
+                            text={processing ? 'Actualizando contraseña...' : 'Guardar la nueva contraseña para esta cuenta.'}
+                            position="top"
                         >
-                            Actualizar contraseña
-                        </button>
+                            <button
+                                disabled={processing}
+                                className="inline-flex items-center px-4 py-2 bg-[#0B1B3D] border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-900 focus:bg-blue-900 active:bg-blue-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                            >
+                                Actualizar contraseña
+                            </button>
+                        </Tooltip>
                     </div>
                 </div>
             </form>

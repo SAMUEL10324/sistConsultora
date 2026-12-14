@@ -2,6 +2,7 @@ import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { Transition } from '@headlessui/react';
 import { Link, useForm, usePage } from '@inertiajs/react';
 import { User, Mail, Phone, IdCard, Save } from 'lucide-react';
@@ -47,7 +48,10 @@ export default function UpdateProfileInformation({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Nombre */}
                     <div>
-                        <InputLabel htmlFor="name" value="NOMBRE COMPLETO" className="text-xs font-semibold text-gray-600 uppercase mb-2" />
+                        <div className="flex items-center gap-1.5 mb-2">
+                            <InputLabel htmlFor="name" value="NOMBRE COMPLETO" className="text-xs font-semibold text-gray-600 uppercase" />
+                            <IconoAyuda text="Nombre oficial asociado a su cuenta institucional." />
+                        </div>
                         <div className="relative">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <User className="h-5 w-5 text-gray-400" />
@@ -66,7 +70,10 @@ export default function UpdateProfileInformation({
 
                     {/* Correo Electrónico */}
                     <div>
-                        <InputLabel htmlFor="email" value="CORREO ELECTRÓNICO" className="text-xs font-semibold text-gray-600 uppercase mb-2" />
+                        <div className="flex items-center gap-1.5 mb-2">
+                            <InputLabel htmlFor="email" value="CORREO ELECTRÓNICO" className="text-xs font-semibold text-gray-600 uppercase" />
+                            <IconoAyuda text="Dirección de correo electrónico corporativo utilizada para acceder y recibir notificaciones." />
+                        </div>
                         <div className="relative">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <Mail className="h-5 w-5 text-gray-400" />
@@ -86,7 +93,10 @@ export default function UpdateProfileInformation({
 
                     {/* Teléfono / Celular */}
                     <div>
-                        <InputLabel htmlFor="telefono" value="TELÉFONO / CELULAR" className="text-xs font-semibold text-gray-600 uppercase mb-2" />
+                        <div className="flex items-center gap-1.5 mb-2">
+                            <InputLabel htmlFor="telefono" value="TELÉFONO / CELULAR" className="text-xs font-semibold text-gray-600 uppercase" />
+                            <IconoAyuda text="Número telefónico de contacto con código de área (opcionalmente código de país)." />
+                        </div>
                         <div className="relative">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <Phone className="h-5 w-5 text-gray-400" />
@@ -96,7 +106,7 @@ export default function UpdateProfileInformation({
                                 className="pl-10 block w-full border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                                 value={data.telefono}
                                 onChange={(e) => setData('telefono', e.target.value)}
-                                placeholder="+54 11 4567-8901"
+                                placeholder=""
                             />
                         </div>
                         <InputError className="mt-2" message={errors.telefono} />
@@ -104,7 +114,10 @@ export default function UpdateProfileInformation({
 
                     {/* Matrícula Profesional */}
                     <div>
-                        <InputLabel htmlFor="matricula" value="MATRÍCULA PROFESIONAL" className="text-xs font-semibold text-gray-600 uppercase mb-2" />
+                        <div className="flex items-center gap-1.5 mb-2">
+                            <InputLabel htmlFor="matricula" value="MATRÍCULA PROFESIONAL" className="text-xs font-semibold text-gray-600 uppercase" />
+                            <IconoAyuda text="Código o número de matrícula profesional requerido para la firma de reportes técnicos." />
+                        </div>
                         <div className="relative">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <IdCard className="h-5 w-5 text-gray-400" />
@@ -114,10 +127,9 @@ export default function UpdateProfileInformation({
                                 className="pl-10 block w-full border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                                 value={data.matricula}
                                 onChange={(e) => setData('matricula', e.target.value)}
-                                placeholder="MP-99281-B"
+                                placeholder=""
                             />
                         </div>
-                        <p className="mt-1 text-[10px] text-gray-400 uppercase tracking-wider">Dato requerido para la firma de reportes técnicos</p>
                         <InputError className="mt-2" message={errors.matricula} />
                     </div>
                 </div>
@@ -158,13 +170,18 @@ export default function UpdateProfileInformation({
                         </p>
                     </Transition>
                     
-                    <button
-                        disabled={processing}
-                        className="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 focus:bg-blue-700 active:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                    <Tooltip
+                        text={processing ? 'Guardando cambios del perfil...' : 'Actualizar y guardar los datos de su cuenta.'}
+                        position="top"
                     >
-                        <Save className="h-4 w-4 mr-2" />
-                        Guardar cambios
-                    </button>
+                        <button
+                            disabled={processing}
+                            className="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 focus:bg-blue-700 active:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                        >
+                            <Save className="h-4 w-4 mr-2" />
+                            Guardar cambios
+                        </button>
+                    </Tooltip>
                 </div>
             </form>
         </section>

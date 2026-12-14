@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import ModalPortal from '@/Components/ModalPortal';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { X, Building, Phone, MapPin, Info, Image as ImageIcon, Upload, Search, Loader2, Navigation, Globe, Check } from 'lucide-react';
 import { useForm } from '@inertiajs/react';
 import L from 'leaflet';
@@ -205,7 +206,7 @@ export default function ModalSede({ isOpen, onClose, sede }) {
         nombre: '',
         direccion: '',
         provincia: '',
-        pais: 'Argentina',
+        pais: '',
         latitud: '',
         longitud: '',
         telefono_contacto: '',
@@ -241,7 +242,7 @@ export default function ModalSede({ isOpen, onClose, sede }) {
                 nombre: sede?.nombre || '',
                 direccion: sede?.direccion || '',
                 provincia: sede?.provincia || '',
-                pais: sede?.pais || 'Argentina',
+                pais: sede?.pais || '',
                 latitud: hasCoords ? parseFloat(sede.latitud) : '',
                 longitud: hasCoords ? parseFloat(sede.longitud) : '',
                 telefono_contacto: sede?.telefono_contacto || '',
@@ -409,13 +410,15 @@ export default function ModalSede({ isOpen, onClose, sede }) {
                                 </p>
                             </div>
                         </div>
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
-                        >
-                            <X className="w-5 h-5" />
-                        </button>
+                        <Tooltip text="Cerrar formulario sin guardar cambios." position="left">
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </Tooltip>
                     </div>
 
                     {/* Body */}
@@ -423,9 +426,12 @@ export default function ModalSede({ isOpen, onClose, sede }) {
                         <div className="p-6 space-y-5">
                             {/* Subida de Imagen */}
                             <div>
-                                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
-                                    IMAGEN DE LA SEDE
-                                </label>
+                                <div className="flex items-center gap-1.5 mb-2">
+                                    <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                        IMAGEN DE LA SEDE
+                                    </label>
+                                    <IconoAyuda text="Cargue una fotografía representativa de la fachada u oficina de la sede (formatos de imagen estándar)." />
+                                </div>
                                 <div className="relative group rounded-lg overflow-hidden border-2 border-dashed border-slate-200 hover:border-slate-300 transition-colors bg-slate-50 flex items-center justify-center h-32">
                                     {imagePreview ? (
                                         <>
@@ -455,17 +461,21 @@ export default function ModalSede({ isOpen, onClose, sede }) {
 
                             {/* Nombre de la Sede */}
                             <div>
-                                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
-                                    NOMBRE DE LA SEDE
-                                </label>
+                                <div className="flex items-center gap-1.5 mb-2">
+                                    <label htmlFor="sede_nombre" className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                        NOMBRE DE LA SEDE
+                                    </label>
+                                    <IconoAyuda text="Ingrese el nombre identificatorio oficial de la sede (por ejemplo, denominación regional o provincial)." />
+                                </div>
                                 <div className="relative">
                                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                         <Building className="h-4 w-4 text-slate-400" />
                                     </div>
                                     <input
+                                        id="sede_nombre"
                                         type="text"
                                         className="block w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-lg text-[14px] text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-colors shadow-sm"
-                                        placeholder="Ej: Sede Regional Norte"
+                                        placeholder=""
                                         value={data.nombre}
                                         onChange={e => setData('nombre', e.target.value)}
                                         required
@@ -477,9 +487,12 @@ export default function ModalSede({ isOpen, onClose, sede }) {
                             {/* Buscador Global y Mapa de Confirmación Visual */}
                             <div ref={autocompleteRef} className="space-y-2.5">
                                 <div className="flex items-center justify-between">
-                                    <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                                        UBICACIÓN / BUSCADOR GLOBAL
-                                    </label>
+                                    <div className="flex items-center gap-1.5">
+                                        <label htmlFor="sede_buscador" className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                            UBICACIÓN / BUSCADOR GLOBAL
+                                        </label>
+                                        <IconoAyuda text="Busque una dirección o ciudad, o haga clic en el mapa para fijar el pin y completar automáticamente provincia, país y coordenadas." />
+                                    </div>
                                     {hasValidCoords && (
                                         <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/70">
                                             <Check className="w-3 h-3 text-emerald-600" />
@@ -494,9 +507,10 @@ export default function ModalSede({ isOpen, onClose, sede }) {
                                         <Search className="h-4 w-4 text-slate-400" />
                                     </div>
                                     <input
+                                        id="sede_buscador"
                                         type="text"
                                         className="block w-full pl-9 pr-10 py-2.5 bg-white border border-slate-200 rounded-lg text-[14px] text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-colors shadow-sm"
-                                        placeholder="Buscar por dirección o ciudad (o haz clic en el mapa para clavar el pin)..."
+                                        placeholder="Buscar..."
                                         value={searchQuery}
                                         onChange={e => {
                                             setSearchQuery(e.target.value);
@@ -636,17 +650,21 @@ export default function ModalSede({ isOpen, onClose, sede }) {
 
                             {/* Dirección */}
                             <div>
-                                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
-                                    DIRECCIÓN ESPECÍFICA
-                                </label>
+                                <div className="flex items-center gap-1.5 mb-2">
+                                    <label htmlFor="sede_direccion" className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                        DIRECCIÓN ESPECÍFICA
+                                    </label>
+                                    <IconoAyuda text="Indique calle, altura, piso u oficina de la sede física." />
+                                </div>
                                 <div className="relative">
                                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                         <Navigation className="h-4 w-4 text-slate-400" />
                                     </div>
                                     <input
+                                        id="sede_direccion"
                                         type="text"
                                         className="block w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-lg text-[14px] text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-colors shadow-sm"
-                                        placeholder="Ej: Av. San Martín 1234, Piso 2"
+                                        placeholder=""
                                         value={data.direccion}
                                         onChange={e => setData('direccion', e.target.value)}
                                     />
@@ -657,17 +675,21 @@ export default function ModalSede({ isOpen, onClose, sede }) {
                             {/* Provincia y País en Grid de 2 columnas */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
-                                        PROVINCIA / JURISDICCIÓN
-                                    </label>
+                                    <div className="flex items-center gap-1.5 mb-2">
+                                        <label htmlFor="sede_provincia" className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                            PROVINCIA / JURISDICCIÓN
+                                        </label>
+                                        <IconoAyuda text="Se completa automáticamente al ubicar el pin en el mapa o puede ingresarla manualmente." />
+                                    </div>
                                     <div className="relative">
                                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                             <MapPin className="h-4 w-4 text-slate-400" />
                                         </div>
                                         <input
+                                            id="sede_provincia"
                                             type="text"
                                             className="block w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-lg text-[14px] text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-colors shadow-sm"
-                                            placeholder="Se detecta automáticamente al poner el pin"
+                                            placeholder=""
                                             value={data.provincia}
                                             onChange={e => setData('provincia', e.target.value)}
                                             required
@@ -677,17 +699,21 @@ export default function ModalSede({ isOpen, onClose, sede }) {
                                 </div>
 
                                 <div>
-                                    <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
-                                        PAÍS
-                                    </label>
+                                    <div className="flex items-center gap-1.5 mb-2">
+                                        <label htmlFor="sede_pais" className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                            PAÍS
+                                        </label>
+                                        <IconoAyuda text="Indique el país donde opera la sede; también se detecta al seleccionar la ubicación en el mapa." />
+                                    </div>
                                     <div className="relative">
                                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                             <Globe className="h-4 w-4 text-slate-400" />
                                         </div>
                                         <input
+                                            id="sede_pais"
                                             type="text"
                                             className="block w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-lg text-[14px] text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-colors shadow-sm"
-                                            placeholder="Ej: Argentina"
+                                            placeholder=""
                                             value={data.pais}
                                             onChange={e => setData('pais', e.target.value)}
                                         />
@@ -699,17 +725,21 @@ export default function ModalSede({ isOpen, onClose, sede }) {
                             {/* Contacto: Teléfono y Correo */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
-                                        TELÉFONO DE CONTACTO
-                                    </label>
+                                    <div className="flex items-center gap-1.5 mb-2">
+                                        <label htmlFor="sede_telefono" className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                            TELÉFONO DE CONTACTO
+                                        </label>
+                                        <IconoAyuda text="Número telefónico institucional de la sede con código de área (opcionalmente con código de país)." />
+                                    </div>
                                     <div className="relative">
                                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                             <Phone className="h-4 w-4 text-slate-400" />
                                         </div>
                                         <input
+                                            id="sede_telefono"
                                             type="text"
                                             className="block w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-lg text-[14px] text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-colors shadow-sm"
-                                            placeholder="+54 11 4567-8900"
+                                            placeholder=""
                                             value={data.telefono_contacto}
                                             onChange={e => setData('telefono_contacto', e.target.value)}
                                         />
@@ -718,9 +748,12 @@ export default function ModalSede({ isOpen, onClose, sede }) {
                                 </div>
 
                                 <div>
-                                    <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
-                                        CORREO ELECTRÓNICO
-                                    </label>
+                                    <div className="flex items-center gap-1.5 mb-2">
+                                        <label htmlFor="sede_email" className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                            CORREO ELECTRÓNICO
+                                        </label>
+                                        <IconoAyuda text="Casilla de correo electrónico oficial asignada a esta sede para consultas." />
+                                    </div>
                                     <div className="relative">
                                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                             <svg className="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -728,9 +761,10 @@ export default function ModalSede({ isOpen, onClose, sede }) {
                                             </svg>
                                         </div>
                                         <input
+                                            id="sede_email"
                                             type="email"
                                             className="block w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-lg text-[14px] text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-colors shadow-sm"
-                                            placeholder="correo@sejconsultora.com"
+                                            placeholder=""
                                             value={data.email}
                                             onChange={e => setData('email', e.target.value)}
                                         />
@@ -742,20 +776,25 @@ export default function ModalSede({ isOpen, onClose, sede }) {
                             {/* Estado de Operación */}
                             <div className="flex items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-lg">
                                 <div>
-                                    <p className="text-[13px] font-bold text-slate-800">ESTADO DE OPERACIÓN</p>
+                                    <div className="flex items-center gap-1.5">
+                                        <p className="text-[13px] font-bold text-slate-800">ESTADO DE OPERACIÓN</p>
+                                        <IconoAyuda text="Define si la sede se encuentra operativa y visible en el portal y en las asignaciones." />
+                                    </div>
                                     <p className="text-[12px] text-slate-500 font-medium">La sede está actualmente operativa</p>
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <span className="text-[11px] font-bold text-slate-900 tracking-wider">ACTIVA</span>
-                                    <label className="relative inline-flex items-center cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            className="sr-only peer"
-                                            checked={data.estado}
-                                            onChange={e => setData('estado', e.target.checked)}
-                                        />
-                                        <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-slate-900"></div>
-                                    </label>
+                                    <span className="text-[11px] font-bold text-slate-900 tracking-wider">{data.estado ? 'ACTIVA' : 'INACTIVA'}</span>
+                                    <Tooltip text={data.estado ? 'Marcar sede como inactiva' : 'Marcar sede como activa'} position="left">
+                                        <label className="relative inline-flex items-center cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                className="sr-only peer"
+                                                checked={data.estado}
+                                                onChange={e => setData('estado', e.target.checked)}
+                                            />
+                                            <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-slate-900"></div>
+                                        </label>
+                                    </Tooltip>
                                 </div>
                             </div>
 
@@ -770,21 +809,34 @@ export default function ModalSede({ isOpen, onClose, sede }) {
 
                         {/* Footer */}
                         <div className="px-6 py-4 bg-slate-50 border-t border-slate-200/60 flex items-center justify-end gap-3 shrink-0">
-                            <button
-                                type="button"
-                                onClick={onClose}
-                                className="px-4 py-2.5 bg-white border border-slate-200 text-slate-700 text-[14px] font-semibold rounded-lg hover:bg-slate-50 transition-colors shadow-sm"
-                                disabled={processing}
+                            <Tooltip text="Descartar cambios y cerrar este formulario." position="top">
+                                <button
+                                    type="button"
+                                    onClick={onClose}
+                                    className="px-4 py-2.5 bg-white border border-slate-200 text-slate-700 text-[14px] font-semibold rounded-lg hover:bg-slate-50 transition-colors shadow-sm"
+                                    disabled={processing}
+                                >
+                                    Cancelar
+                                </button>
+                            </Tooltip>
+                            <Tooltip
+                                text={
+                                    processing
+                                        ? 'Guardando los datos de la sede...'
+                                        : isEditing
+                                        ? 'Guardar las modificaciones de esta sede.'
+                                        : 'Registrar la nueva sede en el sistema.'
+                                }
+                                position="top"
                             >
-                                Cancelar
-                            </button>
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="px-5 py-2.5 bg-[#1e293b] text-white text-[14px] font-semibold rounded-lg hover:bg-[#0f172a] transition-all active:scale-95 shadow-sm inline-flex items-center gap-2 disabled:opacity-50"
-                            >
-                                {processing ? 'Guardando...' : 'Guardar Sede'}
-                            </button>
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="px-5 py-2.5 bg-[#1e293b] text-white text-[14px] font-semibold rounded-lg hover:bg-[#0f172a] transition-all active:scale-95 shadow-sm inline-flex items-center gap-2 disabled:opacity-50"
+                                >
+                                    {processing ? 'Guardando...' : 'Guardar Sede'}
+                                </button>
+                            </Tooltip>
                         </div>
                     </form>
                 </div>

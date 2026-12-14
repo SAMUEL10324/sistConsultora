@@ -1,5 +1,6 @@
 import React from 'react';
 import { Users, ChevronRight, Pencil, Power } from 'lucide-react';
+import Tooltip from '@/Components/Tooltip';
 
 export default function TarjetaArea({ area, onOpenCatalogos, onEditArea, onToggleStatus }) {
     const isActivo = area.estado === 'ACTIVO' || area.estado === true;
@@ -47,36 +48,47 @@ export default function TarjetaArea({ area, onOpenCatalogos, onEditArea, onToggl
 
                 {/* Footer de Acciones */}
                 <div className="flex items-center justify-between pt-3 border-t border-slate-100 mt-auto">
-                    <button
-                        type="button"
-                        onClick={() => onOpenCatalogos(area)}
-                        className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 font-semibold text-sm group/link transition-colors"
-                    >
-                        <span>Integrar Profesionales</span>
-                        <ChevronRight className="w-4 h-4 group-hover/link:translate-x-0.5 transition-transform" />
-                    </button>
+                    <Tooltip text="Gestionar y vincular profesionales asignados a esta área." position="top">
+                        <button
+                            type="button"
+                            onClick={() => onOpenCatalogos(area)}
+                            className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 font-semibold text-sm group/link transition-colors"
+                        >
+                            <span>Integrar Profesionales</span>
+                            <ChevronRight className="w-4 h-4 group-hover/link:translate-x-0.5 transition-transform" />
+                        </button>
+                    </Tooltip>
 
                     <div className="flex items-center gap-1 text-slate-400">
-                        <button
-                            type="button"
-                            onClick={() => onEditArea(area)}
-                            title="Editar Área"
-                            className="p-1.5 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
-                        >
-                            <Pencil className="w-4 h-4" />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => onToggleStatus(area)}
-                            title={isActivo ? 'Deshabilitar Área' : 'Activar Área'}
-                            className={`p-1.5 rounded-lg transition-colors ${
+                        <Tooltip text="Editar nombre, descripción, ícono o estado del área." position="top">
+                            <button
+                                type="button"
+                                onClick={() => onEditArea(area)}
+                                className="p-1.5 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
+                            >
+                                <Pencil className="w-4 h-4" />
+                            </button>
+                        </Tooltip>
+                        <Tooltip
+                            text={
                                 isActivo
-                                    ? 'hover:text-red-500 hover:bg-red-50'
-                                    : 'hover:text-emerald-600 hover:bg-emerald-50'
-                            }`}
+                                    ? 'Deshabilitar área sin eliminar su historial ni sus registros.'
+                                    : 'Reactivar área para habilitarla en nuevas asignaciones.'
+                            }
+                            position="top"
                         >
-                            <Power className="w-4 h-4" />
-                        </button>
+                            <button
+                                type="button"
+                                onClick={() => onToggleStatus(area)}
+                                className={`p-1.5 rounded-lg transition-colors ${
+                                    isActivo
+                                        ? 'hover:text-red-500 hover:bg-red-50'
+                                        : 'hover:text-emerald-600 hover:bg-emerald-50'
+                                }`}
+                            >
+                                <Power className="w-4 h-4" />
+                            </button>
+                        </Tooltip>
                     </div>
                 </div>
             </div>

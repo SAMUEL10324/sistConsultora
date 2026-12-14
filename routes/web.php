@@ -332,7 +332,7 @@ Route::middleware(['auth', 'verified', 'forzar.cambio.contrasena'])->prefix('das
         ->name('enviar_correo');
 
     Route::post('/{solicitud}/derivar', [SolicitudController::class, 'derivar'])
-        ->middleware('permission:admision.solicitudes.editar|admision.bandeja_profesional.editar')
+        ->middleware('permission:admision.derivar.derivar')
         ->name('derivar');
 
     Route::post('/{solicitud}/convertir', [SolicitudController::class, 'convertir'])

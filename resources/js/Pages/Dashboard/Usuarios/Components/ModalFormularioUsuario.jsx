@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import ModalPortal from '@/Components/ModalPortal';
 import SelectorPicker from '@/Components/SelectorPicker';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { X } from 'lucide-react';
 import { useForm } from '@inertiajs/react';
 
@@ -67,14 +68,16 @@ export default function ModalFormularioUsuario({ isOpen, onClose, usuario, sedes
                         <h3 className="text-lg font-bold text-gray-900 tracking-tight">
                             {isEditing ? 'Editar usuario interno' : 'Nuevo usuario interno'}
                         </h3>
-                        <button
-                            type="button"
-                            className="rounded-md bg-white border border-gray-200 p-1.5 text-gray-400 hover:text-gray-500 hover:bg-gray-50 focus:outline-none transition-colors shadow-sm"
-                            onClick={onClose}
-                        >
-                            <span className="sr-only">Cerrar</span>
-                            <X className="h-4 w-4" aria-hidden="true" />
-                        </button>
+                        <Tooltip text="Cerrar formulario sin guardar cambios." position="left">
+                            <button
+                                type="button"
+                                className="rounded-md bg-white border border-gray-200 p-1.5 text-gray-400 hover:text-gray-500 hover:bg-gray-50 focus:outline-none transition-colors shadow-sm"
+                                onClick={onClose}
+                            >
+                                <span className="sr-only">Cerrar</span>
+                                <X className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                        </Tooltip>
                     </div>
 
                     <form onSubmit={handleSubmit}>
@@ -88,43 +91,57 @@ export default function ModalFormularioUsuario({ isOpen, onClose, usuario, sedes
                             <div className="space-y-5">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                     <div>
-                                        <label htmlFor="name" className="block text-[13px] font-bold leading-6 text-gray-700">Nombre *</label>
-                                        <input type="text" id="name" placeholder="Ej. Carlos" value={data.name} onChange={e => setData('name', e.target.value)} className={`mt-1 block w-full rounded-md border py-2 px-3 text-gray-900 shadow-sm focus:ring-1 sm:text-sm sm:leading-6 outline-none transition-shadow ${errors.name ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'}`} />
+                                        <div className="flex items-center gap-1.5">
+                                            <label htmlFor="name" className="block text-[13px] font-bold leading-6 text-gray-700">Nombre *</label>
+                                            <IconoAyuda text="Ingrese el nombre de pila oficial del usuario interno." />
+                                        </div>
+                                        <input type="text" id="name" placeholder="" value={data.name} onChange={e => setData('name', e.target.value)} className={`mt-1 block w-full rounded-md border py-2 px-3 text-gray-900 shadow-sm focus:ring-1 sm:text-sm sm:leading-6 outline-none transition-shadow ${errors.name ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'}`} />
                                         {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
                                     </div>
                                     <div>
-                                        <label htmlFor="apellido" className="block text-[13px] font-bold leading-6 text-gray-700">Apellido *</label>
-                                        <input type="text" id="apellido" placeholder="Ej. Medina" value={data.apellido} onChange={e => setData('apellido', e.target.value)} className={`mt-1 block w-full rounded-md border py-2 px-3 text-gray-900 shadow-sm focus:ring-1 sm:text-sm sm:leading-6 outline-none transition-shadow ${errors.apellido ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'}`} />
+                                        <div className="flex items-center gap-1.5">
+                                            <label htmlFor="apellido" className="block text-[13px] font-bold leading-6 text-gray-700">Apellido *</label>
+                                            <IconoAyuda text="Ingrese el apellido completo del usuario tal como figura en su documentación." />
+                                        </div>
+                                        <input type="text" id="apellido" placeholder="" value={data.apellido} onChange={e => setData('apellido', e.target.value)} className={`mt-1 block w-full rounded-md border py-2 px-3 text-gray-900 shadow-sm focus:ring-1 sm:text-sm sm:leading-6 outline-none transition-shadow ${errors.apellido ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'}`} />
                                         {errors.apellido && <p className="mt-1 text-xs text-red-500">{errors.apellido}</p>}
                                     </div>
                                 </div>
 
                                 <div>
-                                    <label htmlFor="email" className="block text-[13px] font-bold leading-6 text-gray-700">Email *</label>
-                                    <input type="email" id="email" placeholder="carlos@barberbrizu.com" value={data.email} onChange={e => setData('email', e.target.value)} className={`mt-1 block w-full rounded-md border py-2 px-3 text-gray-900 shadow-sm focus:ring-1 sm:text-sm sm:leading-6 outline-none transition-shadow ${errors.email ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'}`} />
+                                    <div className="flex items-center gap-1.5">
+                                        <label htmlFor="email" className="block text-[13px] font-bold leading-6 text-gray-700">Email *</label>
+                                        <IconoAyuda text="Dirección de correo electrónico corporativo que se utilizará como usuario de acceso y notificaciones." />
+                                    </div>
+                                    <input type="email" id="email" placeholder="" value={data.email} onChange={e => setData('email', e.target.value)} className={`mt-1 block w-full rounded-md border py-2 px-3 text-gray-900 shadow-sm focus:ring-1 sm:text-sm sm:leading-6 outline-none transition-shadow ${errors.email ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'}`} />
                                     {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email}</p>}
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                     <div>
-                                        <label htmlFor="celular" className="block text-[13px] font-bold leading-6 text-gray-700">Celular</label>
-                                        <input type="text" id="celular" placeholder="3704 123456" value={data.celular} onChange={e => setData('celular', e.target.value)} className={`mt-1 block w-full rounded-md border py-2 px-3 text-gray-900 shadow-sm focus:ring-1 sm:text-sm sm:leading-6 outline-none transition-shadow ${errors.celular ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'}`} />
-                                        {errors.celular ? (
-                                            <p className="mt-1 text-xs text-red-500">{errors.celular}</p>
-                                        ) : (
-                                            <p className="mt-1.5 text-xs text-gray-500">Sin el 0, el 15 ni el +549. Ej: 3704123456</p>
-                                        )}
+                                        <div className="flex items-center gap-1.5">
+                                            <label htmlFor="celular" className="block text-[13px] font-bold leading-6 text-gray-700">Celular</label>
+                                            <IconoAyuda text="Ingrese el número con código de área, sin el 0 inicial, sin el 15 y sin el prefijo +549 (solo dígitos)." />
+                                        </div>
+                                        <input type="text" id="celular" placeholder="" value={data.celular} onChange={e => setData('celular', e.target.value)} className={`mt-1 block w-full rounded-md border py-2 px-3 text-gray-900 shadow-sm focus:ring-1 sm:text-sm sm:leading-6 outline-none transition-shadow ${errors.celular ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'}`} />
+                                        {errors.celular && <p className="mt-1 text-xs text-red-500">{errors.celular}</p>}
                                     </div>
                                     <div>
-                                        <label htmlFor="matricula" className="block text-[13px] font-bold leading-6 text-gray-700">Matrícula</label>
-                                        <input type="text" id="matricula" placeholder="Ej. 12345 (Opcional)" value={data.matricula} onChange={e => setData('matricula', e.target.value)} className={`mt-1 block w-full rounded-md border py-2 px-3 text-gray-900 shadow-sm focus:ring-1 sm:text-sm sm:leading-6 outline-none transition-shadow ${errors.matricula ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'}`} />
+                                        <div className="flex items-center gap-1.5">
+                                            <label htmlFor="matricula" className="block text-[13px] font-bold leading-6 text-gray-700">Matrícula</label>
+                                            <IconoAyuda text="Número de matrícula o registro profesional habilitante (campo opcional)." />
+                                        </div>
+                                        <input type="text" id="matricula" placeholder="" value={data.matricula} onChange={e => setData('matricula', e.target.value)} className={`mt-1 block w-full rounded-md border py-2 px-3 text-gray-900 shadow-sm focus:ring-1 sm:text-sm sm:leading-6 outline-none transition-shadow ${errors.matricula ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'}`} />
                                         {errors.matricula && <p className="mt-1 text-xs text-red-500">{errors.matricula}</p>}
                                     </div>
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                     <div>
-                                        <label htmlFor="area_id" className="block text-[13px] font-bold leading-6 text-gray-700 mb-1">Área</label>
+                                        <div className="flex items-center gap-1.5 mb-1">
+                                            <label htmlFor="area_id" className="block text-[13px] font-bold leading-6 text-gray-700">Área</label>
+                                            <IconoAyuda text="Departamento técnico al que pertenecerá el usuario dentro de la consultora." />
+                                        </div>
                                         <SelectorPicker
                                             id="area_id"
                                             width="100%"
@@ -141,7 +158,10 @@ export default function ModalFormularioUsuario({ isOpen, onClose, usuario, sedes
                                         {errors.area_id && <p className="mt-1 text-xs text-red-500">{errors.area_id}</p>}
                                     </div>
                                     <div>
-                                        <label htmlFor="sede_id" className="block text-[13px] font-bold leading-6 text-gray-700 mb-1">Sede</label>
+                                        <div className="flex items-center gap-1.5 mb-1">
+                                            <label htmlFor="sede_id" className="block text-[13px] font-bold leading-6 text-gray-700">Sede</label>
+                                            <IconoAyuda text="Sede provincial o jurisdicción física principal asignada al usuario." />
+                                        </div>
                                         <SelectorPicker
                                             id="sede_id"
                                             width="100%"
@@ -161,7 +181,10 @@ export default function ModalFormularioUsuario({ isOpen, onClose, usuario, sedes
 
                                 {!isEditing && (
                                     <div className="pt-2">
-                                        <label className="block text-[13px] font-bold leading-6 text-gray-700">Contraseña temporal *</label>
+                                        <div className="flex items-center gap-1.5">
+                                            <label className="block text-[13px] font-bold leading-6 text-gray-700">Contraseña temporal *</label>
+                                            <IconoAyuda text="El sistema genera una clave segura de uso único que el usuario deberá reemplazar en su primer inicio de sesión." />
+                                        </div>
                                         <div className="mt-1 block w-full rounded-md border border-gray-200 bg-gray-50 py-2 px-3 text-gray-500 sm:text-sm sm:leading-6">
                                             Generada automáticamente por el sistema
                                         </div>
@@ -175,21 +198,34 @@ export default function ModalFormularioUsuario({ isOpen, onClose, usuario, sedes
 
                         {/* Footer */}
                         <div className="bg-gray-50/50 px-6 py-4 flex items-center justify-end gap-3 border-t border-gray-100 rounded-b-xl">
-                            <button
-                                type="button"
-                                className="rounded-lg bg-white px-5 py-2 text-[13px] font-bold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition-colors"
-                                onClick={onClose}
-                                disabled={processing}
+                            <Tooltip text="Descartar cambios y cerrar esta ventana." position="top">
+                                <button
+                                    type="button"
+                                    className="rounded-lg bg-white px-5 py-2 text-[13px] font-bold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition-colors"
+                                    onClick={onClose}
+                                    disabled={processing}
+                                >
+                                    Cancelar
+                                </button>
+                            </Tooltip>
+                            <Tooltip
+                                text={
+                                    processing
+                                        ? 'Procesando solicitud...'
+                                        : isEditing
+                                        ? 'Guardar las modificaciones del usuario.'
+                                        : 'Dar de alta el nuevo usuario con los datos ingresados.'
+                                }
+                                position="top"
                             >
-                                Cancelar
-                            </button>
-                            <button
-                                type="submit"
-                                className="rounded-lg bg-[#f5b025] px-5 py-2 text-[13px] font-bold text-gray-900 shadow-sm hover:bg-[#dca021] transition-colors disabled:opacity-50"
-                                disabled={processing}
-                            >
-                                {isEditing ? 'Guardar cambios' : 'Crear usuario'}
-                            </button>
+                                <button
+                                    type="submit"
+                                    className="rounded-lg bg-[#f5b025] px-5 py-2 text-[13px] font-bold text-gray-900 shadow-sm hover:bg-[#dca021] transition-colors disabled:opacity-50"
+                                    disabled={processing}
+                                >
+                                    {isEditing ? 'Guardar cambios' : 'Crear usuario'}
+                                </button>
+                            </Tooltip>
                         </div>
                     </form>
                 </div>

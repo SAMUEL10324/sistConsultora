@@ -1,6 +1,7 @@
 import React from 'react';
 import { Settings, Trash2, RotateCcw } from 'lucide-react';
 import { router } from '@inertiajs/react';
+import Tooltip from '@/Components/Tooltip';
 
 export default function TablaModulos({ modules = [], onNew, onEdit }) {
     const handleDisable = (item) => {
@@ -102,24 +103,26 @@ export default function TablaModulos({ modules = [], onNew, onEdit }) {
                                         {/* Acciones */}
                                         <td className="px-6 py-4 whitespace-nowrap text-center">
                                             <div className="flex items-center justify-center gap-2.5">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => onEdit && onEdit(item)}
-                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs transition cursor-pointer"
-                                                    title="Editar módulo"
-                                                >
-                                                    <Settings className="w-3.5 h-3.5 text-slate-500" />
-                                                    <span>Configurar</span>
-                                                </button>
+                                                <Tooltip text="Editar nombre, descripción y funcionalidades asociadas al módulo." position="top">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => onEdit && onEdit(item)}
+                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs transition cursor-pointer"
+                                                    >
+                                                        <Settings className="w-3.5 h-3.5 text-slate-500" />
+                                                        <span>Configurar</span>
+                                                    </button>
+                                                </Tooltip>
 
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleDisable(item)}
-                                                    className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition cursor-pointer"
-                                                    title="Deshabilitar módulo"
-                                                >
-                                                    <Trash2 className="w-4 h-4" />
-                                                </button>
+                                                <Tooltip text="Deshabilitar módulo sin eliminar su historial." position="top">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleDisable(item)}
+                                                        className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition cursor-pointer"
+                                                    >
+                                                        <Trash2 className="w-4 h-4" />
+                                                    </button>
+                                                </Tooltip>
                                             </div>
                                         </td>
                                     </tr>

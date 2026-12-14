@@ -3,6 +3,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import ScrollReveal from '@/Components/ScrollReveal';
 import SelectorPicker from '@/Components/SelectorPicker';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { Building, MapPin, Phone, Mail, CheckCircle2, AlertCircle, X, UserCheck } from 'lucide-react';
 
 export default function Contact({ auth, sedes = [], areas = [], profesionalSeleccionado = null }) {
@@ -91,6 +92,16 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
     const handleSubmit = (e) => {
         e.preventDefault();
         const erroresLocales = {};
+
+        if (!formData.email || !formData.email.trim()) {
+            erroresLocales.email = 'El campo Correo Electrónico es obligatorio.';
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+            erroresLocales.email = 'Ingrese un correo electrónico válido.';
+        }
+
+        if (!formData.telefono || !formData.telefono.trim()) {
+            erroresLocales.telefono = 'El campo Teléfono de Contacto es obligatorio.';
+        }
 
         if (!profesionalDestino && !formData.area) {
             erroresLocales.area = 'Debe seleccionar el área técnica correspondiente a su consulta para continuar.';
@@ -323,10 +334,14 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                                     <form onSubmit={handleSubmit} className="space-y-5">
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                             <div>
-                                                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                                                    Nombre
-                                                </label>
+                                                <div className="flex items-center gap-1.5 mb-2">
+                                                    <label htmlFor="contact_nombre" className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                                        Nombre
+                                                    </label>
+                                                    <IconoAyuda text="Ingrese su nombre de pila o nombre del contacto responsable." />
+                                                </div>
                                                 <input
+                                                    id="contact_nombre"
                                                     type="text"
                                                     required
                                                     value={formData.nombre}
@@ -335,10 +350,14 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                                                 />
                                             </div>
                                             <div>
-                                                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                                                    Apellidos
-                                                </label>
+                                                <div className="flex items-center gap-1.5 mb-2">
+                                                    <label htmlFor="contact_apellidos" className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                                        Apellidos
+                                                    </label>
+                                                    <IconoAyuda text="Ingrese su apellido o razón social de la empresa consultante." />
+                                                </div>
                                                 <input
+                                                    id="contact_apellidos"
                                                     type="text"
                                                     required
                                                     value={formData.apellidos}
@@ -350,42 +369,78 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
 
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                             <div>
-                                                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                                                    Correo Electrónico
-                                                </label>
+                                                <div className="flex items-center gap-1.5 mb-2">
+                                                    <label htmlFor="contact_email" className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                                        Correo Electrónico
+                                                    </label>
+                                                    <IconoAyuda text="Casilla de correo válida donde recibirá la respuesta formal de nuestro equipo." />
+                                                </div>
                                                 <input
+                                                    id="contact_email"
                                                     type="email"
                                                     required
+                                                    aria-required="true"
+                                                    aria-invalid={Boolean(errors.email)}
                                                     value={formData.email}
-                                                    onChange={(e) => setData('email', e.target.value)}
-                                                    className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
+                                                    onChange={(e) => {
+                                                        setData('email', e.target.value);
+                                                        if (errors.email) clearErrors('email');
+                                                    }}
+                                                    className={`w-full rounded-xl border focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm ${
+                                                        errors.email ? 'border-red-500 ring-1 ring-red-400 bg-red-50/20' : 'border-gray-200'
+                                                    }`}
                                                 />
+                                                {errors.email && (
+                                                    <p className="mt-1.5 text-xs text-red-600 font-medium">
+                                                        {errors.email}
+                                                    </p>
+                                                )}
                                             </div>
                                             <div>
-                                                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                                                    Teléfono de Contacto
-                                                </label>
+                                                <div className="flex items-center gap-1.5 mb-2">
+                                                    <label htmlFor="contact_telefono" className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                                        Teléfono de Contacto
+                                                    </label>
+                                                    <IconoAyuda text="Número telefónico con código de área para coordinar atención o reuniones." />
+                                                </div>
                                                 <input
+                                                    id="contact_telefono"
                                                     type="tel"
                                                     required
+                                                    aria-required="true"
+                                                    aria-invalid={Boolean(errors.telefono)}
                                                     value={formData.telefono}
-                                                    onChange={(e) => setData('telefono', e.target.value)}
-                                                    className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
+                                                    onChange={(e) => {
+                                                        setData('telefono', e.target.value);
+                                                        if (errors.telefono) clearErrors('telefono');
+                                                    }}
+                                                    className={`w-full rounded-xl border focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm ${
+                                                        errors.telefono ? 'border-red-500 ring-1 ring-red-400 bg-red-50/20' : 'border-gray-200'
+                                                    }`}
                                                 />
+                                                {errors.telefono && (
+                                                    <p className="mt-1.5 text-xs text-red-600 font-medium">
+                                                        {errors.telefono}
+                                                    </p>
+                                                )}
                                             </div>
                                         </div>
 
                                         {/* CUIT o CUIL - Abajo de los datos */}
                                         <div>
-                                            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                                                CUIT o CUIL
-                                            </label>
+                                            <div className="flex items-center gap-1.5 mb-2">
+                                                <label htmlFor="contact_cuit" className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                                    CUIT o CUIL
+                                                </label>
+                                                <IconoAyuda text="Ingrese su clave tributaria de 11 dígitos, con o sin guiones (formato XX-XXXXXXXX-X)." />
+                                            </div>
                                             <input
+                                                id="contact_cuit"
                                                 type="text"
                                                 required
                                                 value={formData.cuit}
                                                 onChange={(e) => setData('cuit', e.target.value)}
-                                                placeholder="Ej. 20-30123456-7"
+                                                placeholder=""
                                                 className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
                                             />
                                         </div>
@@ -393,9 +448,12 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                                         {/* Área a mandar el correo (solo para consultas generales, oculto al contactar a un profesional específico) */}
                                         {!profesionalDestino && (
                                             <div>
-                                                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                                                    Área a mandar el correo <span className="text-red-500">*</span>
-                                                </label>
+                                                <div className="flex items-center gap-1.5 mb-2">
+                                                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                                        Área a mandar el correo <span className="text-red-500">*</span>
+                                                    </label>
+                                                    <IconoAyuda text="Seleccione el departamento técnico que mejor se ajuste a su consulta para derivarla correctamente." />
+                                                </div>
                                                 <SelectorPicker
                                                     width="100%"
                                                     value={formData.area}
@@ -403,7 +461,7 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                                                         setData('area', val);
                                                         if (val) clearErrors('area');
                                                     }}
-                                                    placeholder="Seleccione el área a la que desea mandar el correo..."
+                                                    placeholder="Seleccionar..."
                                                     options={listaAreas.map((item) => {
                                                         const nombreArea = typeof item === 'string' ? item : item.nombre;
                                                         return { value: nombreArea, label: nombreArea };
@@ -423,19 +481,25 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                                         )}
 
                                         <div>
-                                            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                                                Su mensaje o consulta
-                                            </label>
+                                            <div className="flex items-center gap-1.5 mb-2">
+                                                <label htmlFor="contact_mensaje" className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                                    Su mensaje o consulta
+                                                </label>
+                                                <IconoAyuda
+                                                    text={
+                                                        profesionalDestino
+                                                            ? `Resuma su situación o consulta para ${profesionalDestino.nombre} indicando objetivo y plazos si los hubiera.`
+                                                            : 'Describa brevemente su situación, consulta o requerimiento para orientar al equipo correspondiente.'
+                                                    }
+                                                />
+                                            </div>
                                             <textarea
+                                                id="contact_mensaje"
                                                 rows="4"
                                                 required
                                                 value={formData.mensaje}
                                                 onChange={(e) => setData('mensaje', e.target.value)}
-                                                placeholder={
-                                                    profesionalDestino
-                                                        ? `Describa brevemente su consulta para ${profesionalDestino.nombre}...`
-                                                        : 'Describa brevemente su situación para dirigir su consulta al área correspondiente...'
-                                                }
+                                                placeholder=""
                                                 className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
                                             ></textarea>
                                         </div>
@@ -499,16 +563,22 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                                             )}
                                         </div>
 
-                                        <button
-                                            type="submit"
-                                            disabled={enviando}
-                                            className="w-full bg-sej-primary text-white font-bold py-4 px-6 rounded-xl hover:bg-opacity-95 transition shadow-md flex items-center justify-center gap-2 text-sm cursor-pointer disabled:opacity-50"
+                                        <Tooltip
+                                            text={enviando ? 'Enviando su consulta...' : 'Enviar su consulta formal al equipo de SEJ Consultora.'}
+                                            position="top"
+                                            className="w-full"
                                         >
-                                            <svg className="w-4 h-4 text-sej-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                                            </svg>
-                                            {enviando ? 'Enviando...' : 'Enviar Consulta'}
-                                        </button>
+                                            <button
+                                                type="submit"
+                                                disabled={enviando}
+                                                className="w-full bg-sej-primary text-white font-bold py-4 px-6 rounded-xl hover:bg-opacity-95 transition shadow-md flex items-center justify-center gap-2 text-sm cursor-pointer disabled:opacity-50"
+                                            >
+                                                <svg className="w-4 h-4 text-sej-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                                                </svg>
+                                                {enviando ? 'Enviando...' : 'Enviar Consulta'}
+                                            </button>
+                                        </Tooltip>
                                     </form>
                                 )}
                             </div>

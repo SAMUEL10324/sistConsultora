@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Search, MapPin, LayoutGrid, Filter, Download } from 'lucide-react';
 import { router } from '@inertiajs/react';
 import SelectorPicker from '@/Components/SelectorPicker';
+import { IconoAyuda } from '@/Components/Tooltip';
 
 export default function BarraFiltros({ filters, sedes, areas }) {
     const [search, setSearch] = useState(filters?.search || '');
@@ -38,21 +39,32 @@ export default function BarraFiltros({ filters, sedes, areas }) {
 
     return (
         <div className="flex flex-col lg:flex-row gap-4 mb-6 items-center">
-            <div className="relative flex-1 w-full lg:max-w-md">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Search className="h-4 w-4 text-gray-400" />
+            <div className="flex items-center gap-2 flex-1 w-full lg:max-w-md">
+                <div className="relative flex-1">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <Search className="h-4 w-4 text-gray-400" />
+                    </div>
+                    <input
+                        type="text"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Buscar..."
+                        className="block w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg bg-gray-50 text-sm focus:ring-blue-500 focus:border-blue-500 outline-none transition-shadow hover:bg-white"
+                    />
                 </div>
-                <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Buscar por nombre o apellido..."
-                    className="block w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg bg-gray-50 text-sm focus:ring-blue-500 focus:border-blue-500 outline-none transition-shadow hover:bg-white"
+                <IconoAyuda
+                    text="Busque usuarios escribiendo su nombre o apellido."
+                    position="top"
                 />
             </div>
-            
-            <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto lg:ml-auto">
-                <SelectorPicker 
+
+            <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto lg:ml-auto items-center">
+                <IconoAyuda
+                    text="Filtre el listado por sede provincial, área técnica o estado de la cuenta."
+                    position="top"
+                    className="hidden sm:inline-flex"
+                />
+                <SelectorPicker
                     width="100%"
                     className="sm:w-48"
                     icon={<MapPin className="h-4 w-4 text-gray-500" />}
@@ -65,8 +77,8 @@ export default function BarraFiltros({ filters, sedes, areas }) {
                     ]}
                     triggerClassName="py-2 px-3 text-sm rounded-lg border-gray-200 bg-white"
                 />
-                
-                <SelectorPicker 
+
+                <SelectorPicker
                     width="100%"
                     className="sm:w-48"
                     icon={<LayoutGrid className="h-4 w-4 text-gray-500" />}
@@ -80,7 +92,7 @@ export default function BarraFiltros({ filters, sedes, areas }) {
                     triggerClassName="py-2 px-3 text-sm rounded-lg border-gray-200 bg-white"
                 />
 
-                <SelectorPicker 
+                <SelectorPicker
                     width="100%"
                     className="sm:w-36"
                     icon={<Filter className="h-4 w-4 text-gray-500" />}

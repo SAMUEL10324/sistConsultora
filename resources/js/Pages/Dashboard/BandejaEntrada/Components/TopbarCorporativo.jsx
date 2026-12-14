@@ -1,5 +1,6 @@
 import React from 'react';
 import { Search, Bell, ChevronDown, Menu, Home } from 'lucide-react';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 
 export default function TopbarCorporativo({ 
     user = { name: 'Elena Rivera', role: 'Administradora' },
@@ -31,25 +32,30 @@ export default function TopbarCorporativo({
             {/* Derecha: Buscador superior, Notificaciones y Perfil */}
             <div className="flex items-center gap-3 sm:gap-5">
                 {/* Campo de búsqueda superior */}
-                <div className="relative hidden md:block w-48 lg:w-64">
-                    <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                        type="text"
-                        placeholder="Buscar..."
-                        className="w-full pl-9 pr-3 py-1.5 text-xs bg-gray-50/80 border border-gray-200 rounded-lg placeholder-gray-400 text-gray-700 focus:outline-none focus:bg-white focus:border-blue-500 transition-colors"
-                    />
+                <div className="hidden md:flex items-center gap-1.5 w-56 lg:w-72">
+                    <div className="relative flex-1">
+                        <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                            type="text"
+                            placeholder="Buscar..."
+                            className="w-full pl-9 pr-3 py-1.5 text-xs bg-gray-50/80 border border-gray-200 rounded-lg placeholder-gray-400 text-gray-700 focus:outline-none focus:bg-white focus:border-blue-500 transition-colors"
+                        />
+                    </div>
+                    <IconoAyuda text="Búsqueda rápida de solicitudes y expedientes." position="bottom" />
                 </div>
 
                 {/* Notificación con punto rojo */}
                 <div className="relative">
-                    <button 
-                        type="button"
-                        className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors relative"
-                        aria-label="Notificaciones"
-                    >
-                        <Bell className="w-4 h-4 text-gray-600" />
-                        <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white"></span>
-                    </button>
+                    <Tooltip text="Ver notificaciones recientes." position="bottom">
+                        <button
+                            type="button"
+                            className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors relative"
+                            aria-label="Notificaciones"
+                        >
+                            <Bell className="w-4 h-4 text-gray-600" />
+                            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white"></span>
+                        </button>
+                    </Tooltip>
                 </div>
 
                 {/* Perfil del Usuario */}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import AuthSplitLayout from '@/Layouts/AuthSplitLayout';
 import InputError from '@/Components/InputError';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { toastExito } from '@/composables/useToast';
 import {
     ArrowRight,
@@ -84,12 +85,15 @@ export default function CambiarContrasenaObligatorio() {
                 <form onSubmit={submit} className="space-y-5">
                     {/* Campo: Nueva Contraseña */}
                     <div>
-                        <label
-                            htmlFor="password"
-                            className="block text-sm font-semibold text-[#102f56] mb-1.5"
-                        >
-                            Nueva Contraseña
-                        </label>
+                        <div className="flex items-center gap-1.5 mb-1.5">
+                            <label
+                                htmlFor="password"
+                                className="block text-sm font-semibold text-[#102f56]"
+                            >
+                                Nueva Contraseña
+                            </label>
+                            <IconoAyuda text="Defina una contraseña definitiva de al menos 8 caracteres para reemplazar la clave temporal." />
+                        </div>
 
                         <div className="relative">
                             <input
@@ -97,7 +101,7 @@ export default function CambiarContrasenaObligatorio() {
                                 type={showPassword ? 'text' : 'password'}
                                 name="password"
                                 value={data.password}
-                                placeholder="Mínimo 8 caracteres"
+                                placeholder=""
                                 className="w-full rounded-lg border border-slate-200 px-4 py-3 pl-11 pr-11 text-sm text-slate-800 placeholder-slate-400 focus:border-[#102f56] focus:ring-2 focus:ring-[#102f56]/15 transition-all outline-none bg-white"
                                 autoComplete="new-password"
                                 autoFocus
@@ -106,23 +110,29 @@ export default function CambiarContrasenaObligatorio() {
                             />
                             <Lock className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 stroke-[1.8] pointer-events-none" />
 
-                            <button
-                                type="button"
-                                onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#102f56] transition-colors p-1 cursor-pointer active:scale-90"
-                                tabIndex={-1}
-                                aria-label={
-                                    showPassword
-                                        ? 'Ocultar nueva contraseña'
-                                        : 'Mostrar nueva contraseña'
-                                }
+                            <Tooltip
+                                text={showPassword ? 'Ocultar nueva contraseña.' : 'Mostrar nueva contraseña.'}
+                                position="left"
+                                className="absolute right-3.5 top-1/2 -translate-y-1/2"
                             >
-                                {showPassword ? (
-                                    <EyeOff className="w-5 h-5 stroke-[1.8]" />
-                                ) : (
-                                    <Eye className="w-5 h-5 stroke-[1.8]" />
-                                )}
-                            </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="text-slate-400 hover:text-[#102f56] transition-colors p-1 cursor-pointer active:scale-90"
+                                    tabIndex={-1}
+                                    aria-label={
+                                        showPassword
+                                            ? 'Ocultar nueva contraseña'
+                                            : 'Mostrar nueva contraseña'
+                                    }
+                                >
+                                    {showPassword ? (
+                                        <EyeOff className="w-5 h-5 stroke-[1.8]" />
+                                    ) : (
+                                        <Eye className="w-5 h-5 stroke-[1.8]" />
+                                    )}
+                                </button>
+                            </Tooltip>
                         </div>
 
                         <InputError message={errors.password} className="mt-1.5" />
@@ -130,12 +140,15 @@ export default function CambiarContrasenaObligatorio() {
 
                     {/* Campo: Confirmar Nueva Contraseña */}
                     <div>
-                        <label
-                            htmlFor="password_confirmation"
-                            className="block text-sm font-semibold text-[#102f56] mb-1.5"
-                        >
-                            Confirmar Nueva Contraseña
-                        </label>
+                        <div className="flex items-center gap-1.5 mb-1.5">
+                            <label
+                                htmlFor="password_confirmation"
+                                className="block text-sm font-semibold text-[#102f56]"
+                            >
+                                Confirmar Nueva Contraseña
+                            </label>
+                            <IconoAyuda text="Vuelva a ingresar exactamente la misma contraseña nueva para confirmarla." />
+                        </div>
 
                         <div className="relative">
                             <input
@@ -143,7 +156,7 @@ export default function CambiarContrasenaObligatorio() {
                                 type={showConfirmPassword ? 'text' : 'password'}
                                 name="password_confirmation"
                                 value={data.password_confirmation}
-                                placeholder="Repita la nueva contraseña"
+                                placeholder=""
                                 className="w-full rounded-lg border border-slate-200 px-4 py-3 pl-11 pr-11 text-sm text-slate-800 placeholder-slate-400 focus:border-[#102f56] focus:ring-2 focus:ring-[#102f56]/15 transition-all outline-none bg-white"
                                 autoComplete="new-password"
                                 onChange={(e) =>
@@ -153,25 +166,31 @@ export default function CambiarContrasenaObligatorio() {
                             />
                             <Lock className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 stroke-[1.8] pointer-events-none" />
 
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    setShowConfirmPassword(!showConfirmPassword)
-                                }
-                                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#102f56] transition-colors p-1 cursor-pointer active:scale-90"
-                                tabIndex={-1}
-                                aria-label={
-                                    showConfirmPassword
-                                        ? 'Ocultar confirmación de contraseña'
-                                        : 'Mostrar confirmación de contraseña'
-                                }
+                            <Tooltip
+                                text={showConfirmPassword ? 'Ocultar confirmación.' : 'Mostrar confirmación.'}
+                                position="left"
+                                className="absolute right-3.5 top-1/2 -translate-y-1/2"
                             >
-                                {showConfirmPassword ? (
-                                    <EyeOff className="w-5 h-5 stroke-[1.8]" />
-                                ) : (
-                                    <Eye className="w-5 h-5 stroke-[1.8]" />
-                                )}
-                            </button>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setShowConfirmPassword(!showConfirmPassword)
+                                    }
+                                    className="text-slate-400 hover:text-[#102f56] transition-colors p-1 cursor-pointer active:scale-90"
+                                    tabIndex={-1}
+                                    aria-label={
+                                        showConfirmPassword
+                                            ? 'Ocultar confirmación de contraseña'
+                                            : 'Mostrar confirmación de contraseña'
+                                    }
+                                >
+                                    {showConfirmPassword ? (
+                                        <EyeOff className="w-5 h-5 stroke-[1.8]" />
+                                    ) : (
+                                        <Eye className="w-5 h-5 stroke-[1.8]" />
+                                    )}
+                                </button>
+                            </Tooltip>
                         </div>
 
                         <InputError
@@ -181,23 +200,29 @@ export default function CambiarContrasenaObligatorio() {
                     </div>
 
                     {/* Botón Principal */}
-                    <button
-                        type="submit"
-                        disabled={processing}
-                        className="group w-full mt-2 bg-[#102f56] hover:bg-[#0a2342] text-white py-3.5 px-6 rounded-lg font-semibold text-sm flex items-center justify-center gap-2.5 shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                    <Tooltip
+                        text={processing ? 'Actualizando clave...' : 'Establecer la contraseña definitiva y acceder al sistema.'}
+                        position="top"
+                        className="w-full mt-2"
                     >
-                        {processing ? (
-                            <>
-                                <Loader2 className="w-4 h-4 animate-spin" />
-                                <span>Guardando...</span>
-                            </>
-                        ) : (
-                            <>
-                                <span>Guardar Nueva Contraseña</span>
-                                <ArrowRight className="w-4 h-4 stroke-[2.2] transition-transform duration-200 group-hover:translate-x-1.5" />
-                            </>
-                        )}
-                    </button>
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            className="group w-full bg-[#102f56] hover:bg-[#0a2342] text-white py-3.5 px-6 rounded-lg font-semibold text-sm flex items-center justify-center gap-2.5 shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                        >
+                            {processing ? (
+                                <>
+                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                    <span>Guardando...</span>
+                                </>
+                            ) : (
+                                <>
+                                    <span>Guardar Nueva Contraseña</span>
+                                    <ArrowRight className="w-4 h-4 stroke-[2.2] transition-transform duration-200 group-hover:translate-x-1.5" />
+                                </>
+                            )}
+                        </button>
+                    </Tooltip>
                 </form>
             </div>
 

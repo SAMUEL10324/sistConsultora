@@ -30,6 +30,7 @@ import ModalDerivarProfesional from './Components/ModalDerivarProfesional';
 import ModalEnviarCorreo from './Components/ModalEnviarCorreo';
 import SelectorPicker from '@/Components/SelectorPicker';
 import CalendarioPicker from '@/Components/CalendarioPicker';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 
 export default function Index({
     auth,
@@ -60,6 +61,7 @@ export default function Index({
     const permisosAccion = {
         editar: Boolean(permisos?.editar),
         deshabilitar: Boolean(permisos?.deshabilitar),
+        derivar: Boolean(permisos?.derivar),
         convertir: Boolean(permisos?.convertir),
     };
 
@@ -215,7 +217,7 @@ export default function Index({
         router.post(route('admision.enviar_correo', id), datosCorreo, {
             preserveScroll: true,
             onSuccess: () => {
-                toastExito('Correo enviado correctamente al solicitante', 'Bandeja de Solicitudes');
+                toastExito('Correo enviado y consulta marcada como "Respondida"', 'Bandeja de Solicitudes');
                 if (callbackFinalizar) callbackFinalizar(true);
             },
             onError: (errors) => {
@@ -323,55 +325,59 @@ export default function Index({
                         {mostrarTabsBandeja && (
                             <div className="inline-flex items-center gap-1.5 bg-slate-100/90 p-1.5 rounded-xl border border-slate-200/80 self-start md:self-center shrink-0">
                                 {puedeVerGeneral && (
-                                    <button
-                                        type="button"
-                                        onClick={() => handleCambiarBandeja('general')}
-                                        className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-200 cursor-pointer whitespace-nowrap ${
-                                            !esBandejaPersonal
-                                                ? 'bg-[#0B192C] text-white shadow-sm'
-                                                : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
-                                        }`}
-                                    >
-                                        <Inbox className={`w-4 h-4 ${!esBandejaPersonal ? 'text-amber-400' : 'text-slate-400'}`} />
-                                        <span>Bandeja General</span>
-                                        {(contadoresBandejas?.general ?? 0) > 0 && (
-                                            <span
-                                                className={`text-[11px] px-2 py-0.5 rounded-full font-extrabold ${
-                                                    !esBandejaPersonal
-                                                        ? 'bg-white/15 text-amber-300'
-                                                        : 'bg-slate-200 text-slate-700'
-                                                }`}
-                                            >
-                                                {contadoresBandejas.general}
-                                            </span>
-                                        )}
-                                    </button>
+                                    <Tooltip text="Ver todas las solicitudes recibidas en las áreas habilitadas." position="bottom">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleCambiarBandeja('general')}
+                                            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                                                !esBandejaPersonal
+                                                    ? 'bg-[#0B192C] text-white shadow-sm'
+                                                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
+                                            }`}
+                                        >
+                                            <Inbox className={`w-4 h-4 ${!esBandejaPersonal ? 'text-amber-400' : 'text-slate-400'}`} />
+                                            <span>Bandeja General</span>
+                                            {(contadoresBandejas?.general ?? 0) > 0 && (
+                                                <span
+                                                    className={`text-[11px] px-2 py-0.5 rounded-full font-extrabold ${
+                                                        !esBandejaPersonal
+                                                            ? 'bg-white/15 text-amber-300'
+                                                            : 'bg-slate-200 text-slate-700'
+                                                    }`}
+                                                >
+                                                    {contadoresBandejas.general}
+                                                </span>
+                                            )}
+                                        </button>
+                                    </Tooltip>
                                 )}
 
                                 {puedeVerPersonal && (
-                                    <button
-                                        type="button"
-                                        onClick={() => handleCambiarBandeja('personal')}
-                                        className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-200 cursor-pointer whitespace-nowrap ${
-                                            esBandejaPersonal
-                                                ? 'bg-[#0B192C] text-white shadow-sm'
-                                                : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
-                                        }`}
-                                    >
-                                        <UserCheck className={`w-4 h-4 ${esBandejaPersonal ? 'text-amber-400' : 'text-slate-400'}`} />
-                                        <span>Mis Consultas</span>
-                                        {(contadoresBandejas?.personal ?? 0) > 0 && (
-                                            <span
-                                                className={`text-[11px] px-2 py-0.5 rounded-full font-extrabold ${
-                                                    esBandejaPersonal
-                                                        ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
-                                                        : 'bg-amber-100 text-amber-800 border border-amber-200'
-                                                }`}
-                                            >
-                                                {contadoresBandejas.personal}
-                                            </span>
-                                        )}
-                                    </button>
+                                    <Tooltip text="Ver únicamente las consultas derivadas o dirigidas a su perfil." position="bottom">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleCambiarBandeja('personal')}
+                                            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                                                esBandejaPersonal
+                                                    ? 'bg-[#0B192C] text-white shadow-sm'
+                                                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
+                                            }`}
+                                        >
+                                            <UserCheck className={`w-4 h-4 ${esBandejaPersonal ? 'text-amber-400' : 'text-slate-400'}`} />
+                                            <span>Mis Consultas</span>
+                                            {(contadoresBandejas?.personal ?? 0) > 0 && (
+                                                <span
+                                                    className={`text-[11px] px-2 py-0.5 rounded-full font-extrabold ${
+                                                        esBandejaPersonal
+                                                            ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
+                                                            : 'bg-amber-100 text-amber-800 border border-amber-200'
+                                                    }`}
+                                                >
+                                                    {contadoresBandejas.personal}
+                                                </span>
+                                            )}
+                                        </button>
+                                    </Tooltip>
                                 )}
                             </div>
                         )}
@@ -465,36 +471,44 @@ export default function Index({
                                 const sinProfesionales = infoArea && infoArea.profesionales_count === 0;
                                 const esActiva = filtroArea === areaNombre;
                                 return (
-                                    <button
+                                    <Tooltip
                                         key={areaNombre}
-                                        type="button"
-                                        title={sinProfesionales ? 'Sin profesionales asignados actualmente' : `${infoArea?.profesionales_count ?? 0} profesional(es) asignado(s)`}
-                                        onClick={() => {
-                                            setFiltroArea(areaNombre);
-                                            aplicarFiltros({ area: areaNombre });
-                                        }}
-                                        className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 cursor-pointer ${
-                                            esActiva
-                                                ? 'bg-blue-600 text-white shadow-xs'
-                                                : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/80'
-                                        }`}
+                                        text={
+                                            sinProfesionales
+                                                ? 'Filtrar por esta área (actualmente sin profesionales asignados).'
+                                                : `Filtrar expedientes de esta área (${infoArea?.profesionales_count ?? 0} profesional/es asignado/s).`
+                                        }
+                                        position="top"
                                     >
-                                        <span>{areaNombre}</span>
-                                        {sinProfesionales && (
-                                            <span className={`text-[9px] uppercase tracking-wide px-1.5 py-0.2 rounded font-bold ${
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setFiltroArea(areaNombre);
+                                                aplicarFiltros({ area: areaNombre });
+                                            }}
+                                            className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 cursor-pointer ${
                                                 esActiva
-                                                    ? 'bg-amber-400/25 text-amber-100 border border-amber-300/40'
-                                                    : 'bg-amber-50 text-amber-700 border border-amber-200'
+                                                    ? 'bg-blue-600 text-white shadow-xs'
+                                                    : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/80'
+                                            }`}
+                                        >
+                                            <span>{areaNombre}</span>
+                                            {sinProfesionales && (
+                                                <span className={`text-[9px] uppercase tracking-wide px-1.5 py-0.2 rounded font-bold ${
+                                                    esActiva
+                                                        ? 'bg-amber-400/25 text-amber-100 border border-amber-300/40'
+                                                        : 'bg-amber-50 text-amber-700 border border-amber-200'
+                                                }`}>
+                                                    Sin prof.
+                                                </span>
+                                            )}
+                                            <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${
+                                                esActiva ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
                                             }`}>
-                                                Sin prof.
+                                                {totalArea}
                                             </span>
-                                        )}
-                                        <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${
-                                            esActiva ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
-                                        }`}>
-                                            {totalArea}
-                                        </span>
-                                    </button>
+                                        </button>
+                                    </Tooltip>
                                 );
                             })}
                         </div>
@@ -511,43 +525,47 @@ export default function Index({
 
                         <div className="flex items-center gap-2.5 self-end sm:self-auto">
                             {hayFiltrosActivos && (
-                                <button
-                                    type="button"
-                                    onClick={handleLimpiarFiltros}
-                                    className="text-xs text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1 transition-colors pr-1"
-                                >
-                                    <RotateCcw className="w-3.5 h-3.5" />
-                                    <span>Restablecer Filtros</span>
-                                </button>
+                                <Tooltip text="Limpiar todos los filtros aplicados y mostrar el listado completo." position="top">
+                                    <button
+                                        type="button"
+                                        onClick={handleLimpiarFiltros}
+                                        className="text-xs text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1 transition-colors pr-1"
+                                    >
+                                        <RotateCcw className="w-3.5 h-3.5" />
+                                        <span>Restablecer Filtros</span>
+                                    </button>
+                                </Tooltip>
                             )}
 
                             {/* Selector de Modo de Vista: Tabla vs Tarjetas */}
                             <div className="bg-slate-100 p-1 rounded-xl flex items-center gap-1 border border-slate-200/80">
-                                <button
-                                    type="button"
-                                    onClick={() => setModoVista('tabla')}
-                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${modoVista === 'tabla'
-                                            ? 'bg-white text-blue-600 shadow-xs'
-                                            : 'text-slate-500 hover:text-slate-800'
-                                        }`}
-                                    title="Vista de Tabla"
-                                >
-                                    <LayoutList className="w-3.5 h-3.5" />
-                                    <span>Tabla</span>
-                                </button>
+                                <Tooltip text="Mostrar solicitudes en formato de tabla detallada." position="top">
+                                    <button
+                                        type="button"
+                                        onClick={() => setModoVista('tabla')}
+                                        className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${modoVista === 'tabla'
+                                                ? 'bg-white text-blue-600 shadow-xs'
+                                                : 'text-slate-500 hover:text-slate-800'
+                                            }`}
+                                    >
+                                        <LayoutList className="w-3.5 h-3.5" />
+                                        <span>Tabla</span>
+                                    </button>
+                                </Tooltip>
 
-                                <button
-                                    type="button"
-                                    onClick={() => setModoVista('tarjetas')}
-                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${modoVista === 'tarjetas'
-                                            ? 'bg-white text-blue-600 shadow-xs'
-                                            : 'text-slate-500 hover:text-slate-800'
-                                        }`}
-                                    title="Vista de Tarjetas"
-                                >
-                                    <LayoutGrid className="w-3.5 h-3.5" />
-                                    <span>Tarjetas</span>
-                                </button>
+                                <Tooltip text="Mostrar solicitudes en formato de tarjetas resumidas." position="top">
+                                    <button
+                                        type="button"
+                                        onClick={() => setModoVista('tarjetas')}
+                                        className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${modoVista === 'tarjetas'
+                                                ? 'bg-white text-blue-600 shadow-xs'
+                                                : 'text-slate-500 hover:text-slate-800'
+                                            }`}
+                                    >
+                                        <LayoutGrid className="w-3.5 h-3.5" />
+                                        <span>Tarjetas</span>
+                                    </button>
+                                </Tooltip>
                             </div>
                         </div>
                     </div>
@@ -556,38 +574,47 @@ export default function Index({
 
                         {/* 1. Buscador por texto libre (nombre o CUIT) */}
                         <div className={`${esBandejaPersonal ? 'lg:col-span-5' : 'lg:col-span-4'} relative`}>
-                            <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">
-                                Buscar por Texto Libre
-                            </label>
+                            <div className="flex items-center gap-1.5 mb-1">
+                                <label htmlFor="bandeja_search" className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                                    Buscar por Texto Libre
+                                </label>
+                                <IconoAyuda text="Filtre solicitudes escribiendo el nombre del solicitante, razón social, CUIT/CUIL o servicio consultado." />
+                            </div>
                             <div className="relative">
                                 <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
                                 <input
+                                    id="bandeja_search"
                                     type="text"
                                     value={busqueda}
                                     onChange={(e) => setBusqueda(e.target.value)}
-                                    placeholder="Nombre, CUIT/CUIL o servicio..."
+                                    placeholder="Buscar..."
                                     className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm bg-slate-50 border border-gray-200 rounded-xl text-gray-800 placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all"
                                 />
                                 {busqueda && (
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setBusqueda('');
-                                            aplicarFiltros({ search: '' });
-                                        }}
-                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-gray-600"
-                                    >
-                                        ✕
-                                    </button>
+                                    <Tooltip text="Limpiar término de búsqueda." position="top" className="absolute right-2.5 top-1/2 -translate-y-1/2">
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setBusqueda('');
+                                                aplicarFiltros({ search: '' });
+                                            }}
+                                            className="text-xs text-gray-400 hover:text-gray-600"
+                                        >
+                                            ✕
+                                        </button>
+                                    </Tooltip>
                                 )}
                             </div>
                         </div>
 
                         {/* 2. Filtro desplegable por Estado Actual */}
                         <div className={esBandejaPersonal ? 'lg:col-span-3' : 'lg:col-span-2'}>
-                            <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">
-                                Estado Actual
-                            </label>
+                            <div className="flex items-center gap-1.5 mb-1">
+                                <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                                    Estado Actual
+                                </label>
+                                <IconoAyuda text="Segmente los expedientes según su etapa de gestión (nuevas, en revisión o convertidas a cliente)." />
+                            </div>
                             <SelectorPicker
                                 width="100%"
                                 value={filtroEstado}
@@ -599,6 +626,7 @@ export default function Index({
                                     { value: 'todos', label: 'Todos los Estados' },
                                     { value: 'nuevas', label: 'Nuevas' },
                                     { value: 'en_revision', label: 'En Revisión' },
+                                    { value: 'respondidas', label: 'Respondidas' },
                                     { value: 'convertidas', label: 'Convertidas' },
                                 ]}
                                 triggerClassName="py-2 px-3 text-xs sm:text-sm bg-slate-50 border-gray-200 rounded-xl"
@@ -609,7 +637,10 @@ export default function Index({
                         {!esBandejaPersonal && (
                             <div className="lg:col-span-3">
                                 <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1 flex items-center justify-between">
-                                    <span>Área Técnica</span>
+                                    <span className="inline-flex items-center gap-1.5">
+                                        <span>Área Técnica</span>
+                                        <IconoAyuda text={esAdmin ? 'Filtre las consultas recibidas por departamento técnico.' : 'Su vista se encuentra acotada automáticamente al área técnica que tiene asignada.'} />
+                                    </span>
                                     {!esAdmin && (
                                         <span className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200 font-bold flex items-center gap-1">
                                             <Lock className="w-2.5 h-2.5" /> Fijo
@@ -642,14 +673,17 @@ export default function Index({
                         {/* 4. Rango de Fechas: Desde y Hasta */}
                         <div className={`${esBandejaPersonal ? 'lg:col-span-4' : 'lg:col-span-3'} grid grid-cols-2 gap-2`}>
                             <div>
-                                <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">
-                                    Fecha Desde
-                                </label>
+                                <div className="flex items-center gap-1.5 mb-1">
+                                    <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                                        Fecha Desde
+                                    </label>
+                                    <IconoAyuda text="Seleccione la fecha inicial del período para filtrar solicitudes." />
+                                </div>
                                 <CalendarioPicker
                                     width="100%"
                                     value={fechaDesde}
                                     maxDate={fechaHasta || undefined}
-                                    placeholder="Desde..."
+                                    placeholder=""
                                     onChange={(val) => {
                                         setFechaDesde(val);
                                         aplicarFiltros({ fecha_desde: val });
@@ -658,14 +692,17 @@ export default function Index({
                                 />
                             </div>
                             <div>
-                                <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">
-                                    Fecha Hasta
-                                </label>
+                                <div className="flex items-center gap-1.5 mb-1">
+                                    <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                                        Fecha Hasta
+                                    </label>
+                                    <IconoAyuda text="Seleccione la fecha límite del período para filtrar solicitudes." />
+                                </div>
                                 <CalendarioPicker
                                     width="100%"
                                     value={fechaHasta}
                                     minDate={fechaDesde || undefined}
-                                    placeholder="Hasta..."
+                                    placeholder=""
                                     onChange={(val) => {
                                         setFechaHasta(val);
                                         aplicarFiltros({ fecha_hasta: val });
@@ -725,7 +762,7 @@ export default function Index({
             />
 
             {/* Modal: Derivar a Profesional */}
-            {permisosAccion.editar && (
+            {permisosAccion.derivar && (
                 <ModalDerivarProfesional
                     solicitud={solicitudSeleccionada}
                     profesionales={profesionales}

@@ -3,6 +3,7 @@ import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
 import GuestLayout from '@/Layouts/GuestLayout';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { Head, useForm } from '@inertiajs/react';
 
 export default function ConfirmPassword() {
@@ -29,7 +30,10 @@ export default function ConfirmPassword() {
 
             <form onSubmit={submit}>
                 <div className="mt-4">
-                    <InputLabel htmlFor="password" value="Password" />
+                    <div className="flex items-center gap-1.5">
+                        <InputLabel htmlFor="password" value="Password" />
+                        <IconoAyuda text="Ingrese su contraseña actual para confirmar su identidad antes de continuar." />
+                    </div>
 
                     <TextInput
                         id="password"
@@ -45,9 +49,11 @@ export default function ConfirmPassword() {
                 </div>
 
                 <div className="mt-4 flex items-center justify-end">
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Confirm
-                    </PrimaryButton>
+                    <Tooltip text="Confirmar contraseña para continuar." position="top">
+                        <PrimaryButton className="ms-4" disabled={processing}>
+                            Confirm
+                        </PrimaryButton>
+                    </Tooltip>
                 </div>
             </form>
         </GuestLayout>

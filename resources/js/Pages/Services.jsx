@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import ScrollReveal from '@/Components/ScrollReveal';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import {
     Briefcase,
     CheckCircle2,
@@ -267,45 +268,54 @@ export default function Services({
                         }}
                         className="flex flex-col sm:flex-row gap-4"
                     >
-                        <div className="relative flex-grow">
-                            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400">
-                                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth="2"
-                                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                                    />
-                                </svg>
+                        <div className="flex items-center gap-2 flex-grow">
+                            <div className="relative flex-grow">
+                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400">
+                                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth="2"
+                                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                                        />
+                                    </svg>
+                                </div>
+                                <input
+                                    type="text"
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    placeholder="Buscar..."
+                                    className="w-full pl-12 pr-10 py-3.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-amber-400/50 focus:border-sej-primary text-sm text-gray-800 placeholder-gray-400 transition-all duration-200"
+                                />
+                                {searchTerm && (
+                                    <Tooltip text="Limpiar texto de búsqueda." position="top" className="absolute inset-y-0 right-0 pr-4 flex items-center">
+                                        <button
+                                            type="button"
+                                            onClick={() => setSearchTerm('')}
+                                            className="text-xs text-gray-400 hover:text-sej-primary font-bold"
+                                        >
+                                            ✕
+                                        </button>
+                                    </Tooltip>
+                                )}
                             </div>
-                            <input
-                                type="text"
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                placeholder="Buscar profesionales por nombre, área, sede o servicio..."
-                                className="w-full pl-12 pr-10 py-3.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-amber-400/50 focus:border-sej-primary text-sm text-gray-800 placeholder-gray-400 transition-all duration-200"
+                            <IconoAyuda
+                                text="Busque profesionales escribiendo su nombre, área técnica, sede provincial o servicio ofrecido."
+                                position="top"
                             />
-                            {searchTerm && (
-                                <button
-                                    type="button"
-                                    onClick={() => setSearchTerm('')}
-                                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-xs text-gray-400 hover:text-sej-primary font-bold"
-                                    title="Borrar texto"
-                                >
-                                    ✕
-                                </button>
-                            )}
                         </div>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                const el = document.getElementById('directorio-profesionales');
-                                if (el) el.scrollIntoView({ behavior: 'smooth' });
-                            }}
-                            className="bg-sej-primary text-white border border-amber-400/30 hover:bg-slate-800 hover:border-amber-400 hover:text-amber-300 font-semibold px-8 py-3.5 rounded-xl hover:-translate-y-0.5 transition-all duration-200 shadow-md hover:shadow-lg whitespace-nowrap text-sm cursor-pointer active:scale-95"
-                        >
-                            Buscar Profesional
-                        </button>
+                        <Tooltip text="Desplazarse hacia el directorio filtrado de profesionales." position="top">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    const el = document.getElementById('directorio-profesionales');
+                                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                                }}
+                                className="bg-sej-primary text-white border border-amber-400/30 hover:bg-slate-800 hover:border-amber-400 hover:text-amber-300 font-semibold px-8 py-3.5 rounded-xl hover:-translate-y-0.5 transition-all duration-200 shadow-md hover:shadow-lg whitespace-nowrap text-sm cursor-pointer active:scale-95"
+                            >
+                                Buscar Profesional
+                            </button>
+                        </Tooltip>
                     </form>
 
                     {/* Categorías frecuentes en formato Pills interactivos sincronizados con Áreas */}

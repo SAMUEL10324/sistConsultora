@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useForm } from '@inertiajs/react';
 import ModalPortal from '@/Components/ModalPortal';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { X, Layers, ShieldCheck, Info, Calculator, Scale, Coins, Users, Briefcase, Building, Shield, Cpu, Globe, Heart, Zap, Truck, BookOpen, Megaphone, ChevronDown } from 'lucide-react';
 
 const ICONS = [
@@ -122,13 +123,15 @@ export default function ModalArea({ isOpen, onClose, areaToEdit = null }) {
                                 <p className="text-xs text-slate-400 font-medium mt-0.5">Complete la información del departamento técnico.</p>
                             </div>
                         </div>
-                        <button 
-                            type="button" 
-                            onClick={handleClose} 
-                            className="text-slate-400 hover:text-slate-600 transition-colors p-1.5 rounded-lg hover:bg-slate-50"
-                        >
-                            <X className="w-5 h-5" />
-                        </button>
+                        <Tooltip text="Cerrar ventana sin guardar cambios." position="left">
+                            <button
+                                type="button"
+                                onClick={handleClose}
+                                className="text-slate-400 hover:text-slate-600 transition-colors p-1.5 rounded-lg hover:bg-slate-50"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </Tooltip>
                     </div>
 
                     {/* Body Modal */}
@@ -137,17 +140,23 @@ export default function ModalArea({ isOpen, onClose, areaToEdit = null }) {
                             
                             {/* Input Nombre */}
                             <div>
-                                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nombre del Área</label>
+                                <div className="flex items-center gap-1.5 mb-1.5">
+                                    <label htmlFor="area_nombre" className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                                        Nombre del Área
+                                    </label>
+                                    <IconoAyuda text="Ingrese la denominación oficial del departamento técnico o unidad de práctica." />
+                                </div>
                                 <div className="relative">
                                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
                                         <Layers className="h-4 w-4 text-slate-400" />
                                     </div>
-                                    <input 
-                                        type="text" 
+                                    <input
+                                        id="area_nombre"
+                                        type="text"
                                         value={data.nombre}
                                         onChange={(e) => setData('nombre', e.target.value)}
                                         className={`pl-10 w-full rounded-xl text-sm py-2.5 focus:ring focus:ring-amber-200/50 transition-colors bg-slate-50/50 hover:bg-slate-50 focus:bg-white placeholder:text-slate-400 font-medium ${errors.nombre ? 'border-red-500 focus:border-red-500' : 'border-slate-200 focus:border-amber-500'}`}
-                                        placeholder="Ej. Asesoría Técnica Regional"
+                                        placeholder=""
                                     />
                                 </div>
                                 {errors.nombre && <p className="mt-1 text-xs text-red-500">{errors.nombre}</p>}
@@ -155,17 +164,23 @@ export default function ModalArea({ isOpen, onClose, areaToEdit = null }) {
 
                             {/* Textarea Descripción */}
                             <div>
-                                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Descripción</label>
+                                <div className="flex items-center gap-1.5 mb-1.5">
+                                    <label htmlFor="area_descripcion" className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                                        Descripción
+                                    </label>
+                                    <IconoAyuda text="Resuma en una o dos oraciones las funciones principales, alcance y especialización del departamento." />
+                                </div>
                                 <div className="relative">
                                     <div className="absolute top-3 left-3.5 pointer-events-none">
                                         <Layers className="h-4 w-4 text-slate-400" />
                                     </div>
-                                    <textarea 
+                                    <textarea
+                                        id="area_descripcion"
                                         rows="2"
                                         value={data.descripcion}
                                         onChange={(e) => setData('descripcion', e.target.value)}
                                         className={`pl-10 w-full rounded-xl text-sm py-2.5 focus:ring focus:ring-amber-200/50 transition-colors bg-slate-50/50 hover:bg-slate-50 focus:bg-white resize-none placeholder:text-slate-400 font-medium ${errors.descripcion ? 'border-red-500 focus:border-red-500' : 'border-slate-200 focus:border-amber-500'}`}
-                                        placeholder="Departamento encargado de la supervisión de procesos técnicos y legales."
+                                        placeholder=""
                                     ></textarea>
                                 </div>
                                 {errors.descripcion && <p className="mt-1 text-xs text-red-500">{errors.descripcion}</p>}
@@ -173,7 +188,12 @@ export default function ModalArea({ isOpen, onClose, areaToEdit = null }) {
 
                             {/* Selector de Icono */}
                             <div>
-                                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Icono Representativo</label>
+                                <div className="flex items-center gap-1.5 mb-1.5">
+                                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                                        Icono Representativo
+                                    </label>
+                                    <IconoAyuda text="Seleccione el ícono visual que identificará a esta área en tarjetas y listados públicos." />
+                                </div>
                                 
                                 <div className="relative" ref={iconDropdownRef}>
                                     {/* Dropdown Button */}
@@ -240,17 +260,22 @@ export default function ModalArea({ isOpen, onClose, areaToEdit = null }) {
                                         <ShieldCheck className="w-4 h-4" />
                                     </div>
                                     <div>
-                                        <p className="font-bold text-slate-800 text-xs mb-0.5">Estado del Área</p>
+                                        <div className="flex items-center gap-1.5 mb-0.5">
+                                            <p className="font-bold text-slate-800 text-xs">Estado del Área</p>
+                                            <IconoAyuda text="Defina si el área permanecerá activa y visible para asignaciones y consultas." />
+                                        </div>
                                         <p className="text-xs font-semibold text-emerald-600">{data.estado ? 'Activo' : 'Inactivo'}</p>
                                     </div>
                                 </div>
-                                <button 
-                                    type="button"
-                                    onClick={() => setData('estado', !data.estado)}
-                                    className={`${data.estado ? 'bg-emerald-500' : 'bg-slate-200'} relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none`}
-                                >
-                                    <span className={`${data.estado ? 'translate-x-5' : 'translate-x-0'} pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out`}></span>
-                                </button>
+                                <Tooltip text={data.estado ? 'Desactivar área' : 'Activar área'} position="left">
+                                    <button
+                                        type="button"
+                                        onClick={() => setData('estado', !data.estado)}
+                                        className={`${data.estado ? 'bg-emerald-500' : 'bg-slate-200'} relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none`}
+                                    >
+                                        <span className={`${data.estado ? 'translate-x-5' : 'translate-x-0'} pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out`}></span>
+                                    </button>
+                                </Tooltip>
                             </div>
 
                             {/* Info Alert */}
@@ -267,21 +292,34 @@ export default function ModalArea({ isOpen, onClose, areaToEdit = null }) {
 
                     {/* Footer Modal */}
                     <div className="px-6 py-4 bg-white border-t border-slate-100 flex justify-end gap-3 mt-auto shrink-0">
-                        <button 
-                            type="button"
-                            onClick={handleClose}
-                            className="px-5 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-800 hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors"
+                        <Tooltip text="Descartar cambios y cerrar este formulario." position="top">
+                            <button
+                                type="button"
+                                onClick={handleClose}
+                                className="px-5 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-800 hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors"
+                            >
+                                Cancelar
+                            </button>
+                        </Tooltip>
+                        <Tooltip
+                            text={
+                                processing
+                                    ? 'Guardando los datos del área, aguarde un instante.'
+                                    : areaToEdit
+                                    ? 'Guardar las modificaciones realizadas en el área.'
+                                    : 'Registrar la nueva área en el sistema.'
+                            }
+                            position="top"
                         >
-                            Cancelar
-                        </button>
-                        <button 
-                            type="submit"
-                            disabled={processing}
-                            className="px-5 py-2.5 text-xs font-bold bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-xl shadow-xs transition-colors flex gap-2 items-center disabled:opacity-75 disabled:cursor-not-allowed"
-                        >
-                            <Layers className="w-4 h-4" />
-                            {processing ? 'Guardando...' : 'Guardar'}
-                        </button>
+                            <button
+                                type="submit"
+                                disabled={processing}
+                                className="px-5 py-2.5 text-xs font-bold bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-xl shadow-xs transition-colors flex gap-2 items-center disabled:opacity-75 disabled:cursor-not-allowed"
+                            >
+                                <Layers className="w-4 h-4" />
+                                {processing ? 'Guardando...' : 'Guardar'}
+                            </button>
+                        </Tooltip>
                     </div>
                     
                     {/* Floating Edit Badge */}

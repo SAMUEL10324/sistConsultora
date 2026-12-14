@@ -1,6 +1,7 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import AuthSplitLayout from '@/Layouts/AuthSplitLayout';
 import InputError from '@/Components/InputError';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { ArrowLeft, ArrowRight, CheckCircle2, Mail } from 'lucide-react';
 
 export default function ForgotPassword({ status }) {
@@ -58,12 +59,15 @@ export default function ForgotPassword({ status }) {
             <form onSubmit={submit} className="space-y-5">
                 {/* Campo: Correo Electrónico */}
                 <div className="animate-fade-in-up-stagger animation-delay-100">
-                    <label
-                        htmlFor="email"
-                        className="block text-sm font-semibold text-gray-700 mb-1.5"
-                    >
-                        Correo electrónico
-                    </label>
+                    <div className="flex items-center gap-1.5 mb-1.5">
+                        <label
+                            htmlFor="email"
+                            className="block text-sm font-semibold text-gray-700"
+                        >
+                            Correo electrónico
+                        </label>
+                        <IconoAyuda text="Ingrese el correo electrónico asociado a su cuenta para recibir el enlace de restablecimiento." />
+                    </div>
 
                     <div className="relative">
                         <input
@@ -71,7 +75,7 @@ export default function ForgotPassword({ status }) {
                             type="email"
                             name="email"
                             value={data.email}
-                            placeholder="tu@correo.com"
+                            placeholder=""
                             className="w-full rounded-lg border border-gray-200 px-4 py-3 pl-11 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0A2342] focus:ring-2 focus:ring-[#0A2342]/10 transition-all outline-none bg-white"
                             autoComplete="username"
                             autoFocus
@@ -85,20 +89,26 @@ export default function ForgotPassword({ status }) {
                 </div>
 
                 {/* Botón Principal */}
-                <button
-                    type="submit"
-                    disabled={processing}
-                    className="group w-full mt-6 bg-[#0A2342] hover:bg-[#071930] text-white py-3.5 px-6 rounded-lg font-semibold text-sm flex items-center justify-center gap-2.5 shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer animate-fade-in-up-stagger animation-delay-200"
+                <Tooltip
+                    text={processing ? 'Enviando enlace...' : 'Enviar un enlace seguro de recuperación a su casilla de correo.'}
+                    position="top"
+                    className="w-full mt-6"
                 >
-                    {processing ? (
-                        <span>Enviando enlace...</span>
-                    ) : (
-                        <>
-                            <span>Enviar enlace de recuperación</span>
-                            <ArrowRight className="w-4 h-4 stroke-[2.2] transition-transform duration-200 group-hover:translate-x-1.5" />
-                        </>
-                    )}
-                </button>
+                    <button
+                        type="submit"
+                        disabled={processing}
+                        className="group w-full bg-[#0A2342] hover:bg-[#071930] text-white py-3.5 px-6 rounded-lg font-semibold text-sm flex items-center justify-center gap-2.5 shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer animate-fade-in-up-stagger animation-delay-200"
+                    >
+                        {processing ? (
+                            <span>Enviando enlace...</span>
+                        ) : (
+                            <>
+                                <span>Enviar enlace de recuperación</span>
+                                <ArrowRight className="w-4 h-4 stroke-[2.2] transition-transform duration-200 group-hover:translate-x-1.5" />
+                            </>
+                        )}
+                    </button>
+                </Tooltip>
 
                 {/* Volver al Login */}
                 <div className="pt-4 text-center animate-fade-in-up-stagger animation-delay-300">

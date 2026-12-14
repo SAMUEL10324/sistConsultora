@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import AuthSplitLayout from '@/Layouts/AuthSplitLayout';
 import InputError from '@/Components/InputError';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 
 export default function ResetPassword({ token, email }) {
@@ -55,12 +56,15 @@ export default function ResetPassword({ token, email }) {
             <form onSubmit={submit} className="space-y-5">
                 {/* Campo: Correo Electrónico */}
                 <div className="animate-fade-in-up-stagger animation-delay-100">
-                    <label
-                        htmlFor="email"
-                        className="block text-sm font-semibold text-gray-700 mb-1.5"
-                    >
-                        Correo electrónico
-                    </label>
+                    <div className="flex items-center gap-1.5 mb-1.5">
+                        <label
+                            htmlFor="email"
+                            className="block text-sm font-semibold text-gray-700"
+                        >
+                            Correo electrónico
+                        </label>
+                        <IconoAyuda text="Dirección de correo electrónico asociada a la solicitud de recuperación." />
+                    </div>
 
                     <div className="relative">
                         <input
@@ -68,7 +72,7 @@ export default function ResetPassword({ token, email }) {
                             type="email"
                             name="email"
                             value={data.email}
-                            placeholder="tu@correo.com"
+                            placeholder=""
                             className="w-full rounded-lg border border-gray-200 px-4 py-3 pl-11 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0A2342] focus:ring-2 focus:ring-[#0A2342]/10 transition-all outline-none bg-white"
                             autoComplete="username"
                             onChange={(e) => setData('email', e.target.value)}
@@ -82,12 +86,15 @@ export default function ResetPassword({ token, email }) {
 
                 {/* Campo: Nueva Contraseña */}
                 <div className="animate-fade-in-up-stagger animation-delay-150">
-                    <label
-                        htmlFor="password"
-                        className="block text-sm font-semibold text-gray-700 mb-1.5"
-                    >
-                        Nueva contraseña
-                    </label>
+                    <div className="flex items-center gap-1.5 mb-1.5">
+                        <label
+                            htmlFor="password"
+                            className="block text-sm font-semibold text-gray-700"
+                        >
+                            Nueva contraseña
+                        </label>
+                        <IconoAyuda text="Elija una contraseña segura de al menos 8 caracteres combinando letras y números." />
+                    </div>
 
                     <div className="relative">
                         <input
@@ -95,7 +102,7 @@ export default function ResetPassword({ token, email }) {
                             type={showPassword ? 'text' : 'password'}
                             name="password"
                             value={data.password}
-                            placeholder="Mínimo 8 caracteres"
+                            placeholder=""
                             className="w-full rounded-lg border border-gray-200 px-4 py-3 pl-11 pr-11 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0A2342] focus:ring-2 focus:ring-[#0A2342]/10 transition-all outline-none bg-white"
                             autoComplete="new-password"
                             autoFocus
@@ -104,21 +111,27 @@ export default function ResetPassword({ token, email }) {
                         />
                         <Lock className="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 stroke-[1.8] pointer-events-none" />
 
-                        <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#0A2342] transition-colors p-1 cursor-pointer active:scale-90"
-                            tabIndex={-1}
-                            aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                        <Tooltip
+                            text={showPassword ? 'Ocultar contraseña.' : 'Mostrar contraseña.'}
+                            position="left"
+                            className="absolute right-3.5 top-1/2 -translate-y-1/2"
                         >
-                            <span className="inline-block transition-transform duration-200 hover:scale-110">
-                                {showPassword ? (
-                                    <EyeOff className="w-5 h-5 stroke-[1.8]" />
-                                ) : (
-                                    <Eye className="w-5 h-5 stroke-[1.8]" />
-                                )}
-                            </span>
-                        </button>
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword(!showPassword)}
+                                className="text-gray-400 hover:text-[#0A2342] transition-colors p-1 cursor-pointer active:scale-90"
+                                tabIndex={-1}
+                                aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                            >
+                                <span className="inline-block transition-transform duration-200 hover:scale-110">
+                                    {showPassword ? (
+                                        <EyeOff className="w-5 h-5 stroke-[1.8]" />
+                                    ) : (
+                                        <Eye className="w-5 h-5 stroke-[1.8]" />
+                                    )}
+                                </span>
+                            </button>
+                        </Tooltip>
                     </div>
 
                     <InputError message={errors.password} className="mt-1.5" />
@@ -126,12 +139,15 @@ export default function ResetPassword({ token, email }) {
 
                 {/* Campo: Confirmar Contraseña */}
                 <div className="animate-fade-in-up-stagger animation-delay-200">
-                    <label
-                        htmlFor="password_confirmation"
-                        className="block text-sm font-semibold text-gray-700 mb-1.5"
-                    >
-                        Confirmar nueva contraseña
-                    </label>
+                    <div className="flex items-center gap-1.5 mb-1.5">
+                        <label
+                            htmlFor="password_confirmation"
+                            className="block text-sm font-semibold text-gray-700"
+                        >
+                            Confirmar nueva contraseña
+                        </label>
+                        <IconoAyuda text="Repita exactamente la nueva contraseña ingresada arriba." />
+                    </div>
 
                     <div className="relative">
                         <input
@@ -139,7 +155,7 @@ export default function ResetPassword({ token, email }) {
                             type={showConfirmPassword ? 'text' : 'password'}
                             name="password_confirmation"
                             value={data.password_confirmation}
-                            placeholder="Repetí la contraseña"
+                            placeholder=""
                             className="w-full rounded-lg border border-gray-200 px-4 py-3 pl-11 pr-11 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0A2342] focus:ring-2 focus:ring-[#0A2342]/10 transition-all outline-none bg-white"
                             autoComplete="new-password"
                             onChange={(e) => setData('password_confirmation', e.target.value)}
@@ -147,41 +163,53 @@ export default function ResetPassword({ token, email }) {
                         />
                         <Lock className="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 stroke-[1.8] pointer-events-none" />
 
-                        <button
-                            type="button"
-                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#0A2342] transition-colors p-1 cursor-pointer active:scale-90"
-                            tabIndex={-1}
-                            aria-label={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                        <Tooltip
+                            text={showConfirmPassword ? 'Ocultar contraseña.' : 'Mostrar contraseña.'}
+                            position="left"
+                            className="absolute right-3.5 top-1/2 -translate-y-1/2"
                         >
-                            <span className="inline-block transition-transform duration-200 hover:scale-110">
-                                {showConfirmPassword ? (
-                                    <EyeOff className="w-5 h-5 stroke-[1.8]" />
-                                ) : (
-                                    <Eye className="w-5 h-5 stroke-[1.8]" />
-                                )}
-                            </span>
-                        </button>
+                            <button
+                                type="button"
+                                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                className="text-gray-400 hover:text-[#0A2342] transition-colors p-1 cursor-pointer active:scale-90"
+                                tabIndex={-1}
+                                aria-label={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                            >
+                                <span className="inline-block transition-transform duration-200 hover:scale-110">
+                                    {showConfirmPassword ? (
+                                        <EyeOff className="w-5 h-5 stroke-[1.8]" />
+                                    ) : (
+                                        <Eye className="w-5 h-5 stroke-[1.8]" />
+                                    )}
+                                </span>
+                            </button>
+                        </Tooltip>
                     </div>
 
                     <InputError message={errors.password_confirmation} className="mt-1.5" />
                 </div>
 
                 {/* Botón Principal */}
-                <button
-                    type="submit"
-                    disabled={processing}
-                    className="group w-full mt-6 bg-[#0A2342] hover:bg-[#071930] text-white py-3.5 px-6 rounded-lg font-semibold text-sm flex items-center justify-center gap-2.5 shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer animate-fade-in-up-stagger animation-delay-250"
+                <Tooltip
+                    text={processing ? 'Restableciendo contraseña...' : 'Confirmar y guardar su nueva contraseña.'}
+                    position="top"
+                    className="w-full mt-6"
                 >
-                    {processing ? (
-                        <span>Guardando cambios...</span>
-                    ) : (
-                        <>
-                            <span>Restablecer contraseña</span>
-                            <ArrowRight className="w-4 h-4 stroke-[2.2] transition-transform duration-200 group-hover:translate-x-1.5" />
-                        </>
-                    )}
-                </button>
+                    <button
+                        type="submit"
+                        disabled={processing}
+                        className="group w-full bg-[#0A2342] hover:bg-[#071930] text-white py-3.5 px-6 rounded-lg font-semibold text-sm flex items-center justify-center gap-2.5 shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer animate-fade-in-up-stagger animation-delay-250"
+                    >
+                        {processing ? (
+                            <span>Guardando cambios...</span>
+                        ) : (
+                            <>
+                                <span>Restablecer contraseña</span>
+                                <ArrowRight className="w-4 h-4 stroke-[2.2] transition-transform duration-200 group-hover:translate-x-1.5" />
+                            </>
+                        )}
+                    </button>
+                </Tooltip>
 
                 {/* Volver al Login */}
                 <div className="pt-4 text-center animate-fade-in-up-stagger animation-delay-300">

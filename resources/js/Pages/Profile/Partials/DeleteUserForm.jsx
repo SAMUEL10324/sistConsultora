@@ -4,6 +4,7 @@ import InputLabel from '@/Components/InputLabel';
 import Modal from '@/Components/Modal';
 import SecondaryButton from '@/Components/SecondaryButton';
 import TextInput from '@/Components/TextInput';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { useForm } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
@@ -62,13 +63,15 @@ export default function DeleteUserForm({ className = '' }) {
                 </div>
             </div>
 
-            <button
-                type="button"
-                onClick={confirmUserDeletion}
-                className="text-red-600 font-semibold text-sm hover:text-red-800 transition-colors"
-            >
-                Solicitar baja
-            </button>
+            <Tooltip text="Iniciar el proceso irreversible para eliminar esta cuenta." position="left">
+                <button
+                    type="button"
+                    onClick={confirmUserDeletion}
+                    className="text-red-600 font-semibold text-sm hover:text-red-800 transition-colors"
+                >
+                    Solicitar baja
+                </button>
+            </Tooltip>
 
             <Modal show={confirmingUserDeletion} onClose={closeModal}>
                 <form onSubmit={deleteUser} className="p-6">
@@ -81,11 +84,14 @@ export default function DeleteUserForm({ className = '' }) {
                     </p>
 
                     <div className="mt-6">
-                        <InputLabel
-                            htmlFor="password"
-                            value="Password"
-                            className="sr-only"
-                        />
+                        <div className="flex items-center gap-1.5 mb-1.5">
+                            <InputLabel
+                                htmlFor="password"
+                                value="Contraseña actual"
+                                className="text-xs font-semibold text-gray-600 uppercase"
+                            />
+                            <IconoAyuda text="Ingrese su contraseña actual para confirmar la eliminación definitiva de la cuenta." />
+                        </div>
 
                         <TextInput
                             id="password"
@@ -98,7 +104,7 @@ export default function DeleteUserForm({ className = '' }) {
                             }
                             className="mt-1 block w-3/4"
                             isFocused
-                            placeholder="Contraseña"
+                            placeholder=""
                         />
 
                         <InputError
@@ -107,14 +113,18 @@ export default function DeleteUserForm({ className = '' }) {
                         />
                     </div>
 
-                    <div className="mt-6 flex justify-end">
-                        <SecondaryButton onClick={closeModal}>
-                            Cancelar
-                        </SecondaryButton>
+                    <div className="mt-6 flex justify-end gap-3">
+                        <Tooltip text="Cancelar y mantener activa la cuenta." position="top">
+                            <SecondaryButton onClick={closeModal}>
+                                Cancelar
+                            </SecondaryButton>
+                        </Tooltip>
 
-                        <DangerButton className="ms-3" disabled={processing}>
-                            Eliminar Cuenta
-                        </DangerButton>
+                        <Tooltip text="Confirmar eliminación permanente de la cuenta y sus datos." position="top">
+                            <DangerButton disabled={processing}>
+                                Eliminar Cuenta
+                            </DangerButton>
+                        </Tooltip>
                     </div>
                 </form>
             </Modal>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Building2, Users, MapPin, Clock, Plus } from 'lucide-react';
+import Tooltip from '@/Components/Tooltip';
 
 export default function HeaderSedes({ metrics, onRegisterClick }) {
     return (
@@ -11,13 +12,18 @@ export default function HeaderSedes({ metrics, onRegisterClick }) {
                         Administración centralizada de jurisdicciones físicas, control de recursos humanos y vinculación de profesionales locales.
                     </p>
                 </div>
-                <button 
-                    onClick={onRegisterClick}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#1e293b] text-white text-sm font-semibold rounded-lg hover:bg-[#0f172a] transition-all shadow-sm active:scale-95 whitespace-nowrap"
+                <Tooltip
+                    text="Abrir formulario para registrar una nueva sede provincial y fijar su ubicación."
+                    position="bottom"
                 >
-                    <Plus className="w-4 h-4" strokeWidth={2.5} />
-                    Registrar Nueva Sede
-                </button>
+                    <button
+                        onClick={onRegisterClick}
+                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#1e293b] text-white text-sm font-semibold rounded-lg hover:bg-[#0f172a] transition-all shadow-sm active:scale-95 whitespace-nowrap"
+                    >
+                        <Plus className="w-4 h-4" strokeWidth={2.5} />
+                        Registrar Nueva Sede
+                    </button>
+                </Tooltip>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

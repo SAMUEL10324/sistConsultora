@@ -32,8 +32,10 @@ class SolicitudEnRevisionMail extends Mailable
      */
     public function envelope(): Envelope
     {
+        $nombre = $this->solicitud->nombre_completo ?: 'Solicitante';
+
         return new Envelope(
-            subject: "Su consulta está siendo revisada - Consultora SEJ [{$this->solicitud->codigo}]",
+            subject: "Su consulta está siendo revisada - {$nombre} | Consultora SEJ",
         );
     }
 

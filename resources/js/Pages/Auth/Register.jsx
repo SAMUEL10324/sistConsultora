@@ -3,6 +3,7 @@ import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
 import GuestLayout from '@/Layouts/GuestLayout';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { Head, Link, useForm } from '@inertiajs/react';
 
 export default function Register() {
@@ -27,7 +28,10 @@ export default function Register() {
 
             <form onSubmit={submit}>
                 <div>
-                    <InputLabel htmlFor="name" value="Name" />
+                    <div className="flex items-center gap-1.5">
+                        <InputLabel htmlFor="name" value="Name" />
+                        <IconoAyuda text="Ingrese su nombre completo para crear la cuenta." />
+                    </div>
 
                     <TextInput
                         id="name"
@@ -44,7 +48,10 @@ export default function Register() {
                 </div>
 
                 <div className="mt-4">
-                    <InputLabel htmlFor="email" value="Email" />
+                    <div className="flex items-center gap-1.5">
+                        <InputLabel htmlFor="email" value="Email" />
+                        <IconoAyuda text="Dirección de correo electrónico válida que usará para iniciar sesión." />
+                    </div>
 
                     <TextInput
                         id="email"
@@ -61,7 +68,10 @@ export default function Register() {
                 </div>
 
                 <div className="mt-4">
-                    <InputLabel htmlFor="password" value="Password" />
+                    <div className="flex items-center gap-1.5">
+                        <InputLabel htmlFor="password" value="Password" />
+                        <IconoAyuda text="Defina una contraseña de al menos 8 caracteres." />
+                    </div>
 
                     <TextInput
                         id="password"
@@ -78,10 +88,13 @@ export default function Register() {
                 </div>
 
                 <div className="mt-4">
-                    <InputLabel
-                        htmlFor="password_confirmation"
-                        value="Confirm Password"
-                    />
+                    <div className="flex items-center gap-1.5">
+                        <InputLabel
+                            htmlFor="password_confirmation"
+                            value="Confirm Password"
+                        />
+                        <IconoAyuda text="Repita la contraseña exactamente igual para confirmarla." />
+                    </div>
 
                     <TextInput
                         id="password_confirmation"
@@ -110,9 +123,11 @@ export default function Register() {
                         Already registered?
                     </Link>
 
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Register
-                    </PrimaryButton>
+                    <Tooltip text="Completar el registro con los datos ingresados." position="top">
+                        <PrimaryButton className="ms-4" disabled={processing}>
+                            Register
+                        </PrimaryButton>
+                    </Tooltip>
                 </div>
             </form>
         </GuestLayout>

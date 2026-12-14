@@ -1,5 +1,6 @@
 import React from 'react';
 import { Settings, UserCheck } from 'lucide-react';
+import Tooltip from '@/Components/Tooltip';
 
 export default function TablaAsignaciones({ users = [], onManage }) {
     const getInitials = (nombre, apellido) => {
@@ -100,15 +101,16 @@ export default function TablaAsignaciones({ users = [], onManage }) {
 
                                         {/* Acciones */}
                                         <td className="px-6 py-4 whitespace-nowrap text-center">
-                                            <button
-                                                type="button"
-                                                onClick={() => onManage && onManage(item)}
-                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs transition cursor-pointer"
-                                                title="Gestionar perfiles asignados al usuario"
-                                            >
-                                                <Settings className="w-3.5 h-3.5 text-slate-500" />
-                                                <span>Asignar Perfiles</span>
-                                            </button>
+                                            <Tooltip text="Gestionar y asignar perfiles de acceso para este usuario." position="top">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => onManage && onManage(item)}
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs transition cursor-pointer"
+                                                >
+                                                    <Settings className="w-3.5 h-3.5 text-slate-500" />
+                                                    <span>Asignar Perfiles</span>
+                                                </button>
+                                            </Tooltip>
                                         </td>
                                     </tr>
                                 );

@@ -16,10 +16,11 @@ import {
     Briefcase,
     Tag
 } from 'lucide-react';
+import Tooltip from '@/Components/Tooltip';
 
 export default function TarjetasSolicitudes({
     solicitudes = [],
-    permisos = { editar: false, deshabilitar: false, convertir: false },
+    permisos = { editar: false, deshabilitar: false, derivar: false, convertir: false },
     bandejaActiva = 'general',
     hayFiltrosActivos = false,
     onMarcarRevisada = () => {},
@@ -32,6 +33,7 @@ export default function TarjetasSolicitudes({
     const [cuitCopiado, setCuitCopiado] = useState(null);
     const puedeEditar = Boolean(permisos?.editar);
     const puedeDeshabilitar = Boolean(permisos?.deshabilitar);
+    const puedeDerivar = Boolean(permisos?.derivar);
     const puedeConvertir = Boolean(permisos?.convertir);
     const esBandejaPersonal = bandejaActiva === 'personal';
     const esPersonalVacia = esBandejaPersonal && !hayFiltrosActivos;
@@ -83,6 +85,13 @@ export default function TarjetasSolicitudes({
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
                         <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-pulse"></span>
                         <span>En Revisión</span>
+                    </span>
+                );
+            case 'respondidas':
+                return (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">
+                        <Mail className="w-3 h-3 text-teal-600" />
+                        <span>Respondida</span>
                     </span>
                 );
             case 'convertidas':
@@ -196,14 +205,15 @@ export default function TarjetasSolicitudes({
                                             {item.cuit || 'S/D'}
                                         </span>
                                         {item.cuit && item.cuit !== 'S/D' && (
-                                            <button
-                                                type="button"
-                                                onClick={() => copiarAlPortapapeles(item.cuit, item.id)}
-                                                className="p-1 text-gray-400 hover:text-blue-600 rounded transition-colors"
-                                                title={cuitCopiado === item.id ? '¡Copiado!' : 'Copiar CUIT'}
-                                            >
-                                                <Copy className="w-3 h-3" />
-                                            </button>
+                                            <Tooltip text={cuitCopiado === item.id ? 'CUIT/CUIL copiado al portapapeles.' : 'Copiar CUIT/CUIL al portapapeles.'} position="top">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => copiarAlPortapapeles(item.cuit, item.id)}
+                                                    className="p-1 text-gray-400 hover:text-blue-600 rounded transition-colors"
+                                                >
+                                                    <Copy className="w-3 h-3" />
+                                                </button>
+                                            </Tooltip>
                                         )}
                                     </div>
                                 </div>
@@ -258,88 +268,103 @@ export default function TarjetasSolicitudes({
                             <div className="flex items-center gap-1.5">
                                 {/* Botón: Marcar Revisada (si es 'nuevas') o Redactar Correo (una vez revisada) */}
                                 {puedeEditar && item.estado === 'nuevas' && (
-                                    <button
-                                        type="button"
-                                        onClick={() => onMarcarRevisada(item.id)}
-                                        className="px-2 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold flex items-center gap-1 border border-blue-200 transition-all shadow-2xs"
-                                        title="Marcar como Revisada"
-                                    >
-                                        <Check className="w-3.5 h-3.5" />
-                                        <span>Revisar</span>
-                                    </button>
+                                    <Tooltip text="Marcar solicitud como revisada para iniciar seguimiento." position="top">
+                                        <button
+                                            type="button"
+                                            onClick={() => onMarcarRevisada(item.id)}
+                                            className="px-2 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold flex items-center gap-1 border border-blue-200 transition-all shadow-2xs"
+                                        >
+                                            <Check className="w-3.5 h-3.5" />
+                                            <span>Revisar</span>
+                                        </button>
+                                    </Tooltip>
                                 )}
 
                                 {puedeEditar && item.estado !== 'nuevas' && item.email && (
-                                    <button
-                                        type="button"
-                                        onClick={() => onEnviarCorreo(item)}
-                                        className="px-2 py-1.5 rounded-lg bg-[#0B192C]/5 hover:bg-[#0B192C] text-[#0B192C] hover:text-white text-xs font-bold flex items-center gap-1 border border-[#0B192C]/20 transition-all shadow-2xs cursor-pointer"
-                                        title={`Redactar y enviar correo a ${item.email}`}
-                                    >
-                                        <Mail className="w-3.5 h-3.5" />
-                                        <span>Correo</span>
-                                    </button>
+                                    <Tooltip text={`Redactar y enviar correo de respuesta a ${item.email}.`} position="top">
+                                        <button
+                                            type="button"
+                                            onClick={() => onEnviarCorreo(item)}
+                                            className="px-2 py-1.5 rounded-lg bg-[#0B192C]/5 hover:bg-[#0B192C] text-[#0B192C] hover:text-white text-xs font-bold flex items-center gap-1 border border-[#0B192C]/20 transition-all shadow-2xs cursor-pointer"
+                                        >
+                                            <Mail className="w-3.5 h-3.5" />
+                                            <span>Correo</span>
+                                        </button>
+                                    </Tooltip>
                                 )}
 
-                                {/* Botón: Derivar a Profesional */}
-                                {puedeEditar && (
-                                    <button
-                                        type="button"
-                                        onClick={() => onDerivar(item)}
-                                        className={`px-2 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 border transition-all shadow-2xs ${
+                                {/* Botón: Derivar a Profesional (solo con permiso admision.derivar.derivar) */}
+                                {puedeDerivar && (
+                                    <Tooltip
+                                        text={
                                             item.profesional_asignado
-                                                ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200'
-                                                : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
-                                        }`}
-                                        title="Derivar a Profesional"
+                                                ? `Actualmente derivada a ${item.profesional_asignado.nombre}. Clic para reasignar.`
+                                                : 'Derivar esta solicitud a un profesional del staff.'
+                                        }
+                                        position="top"
                                     >
-                                        <UserCheck className="w-3.5 h-3.5" />
-                                        <span>{item.profesional_asignado ? 'Reasignar' : 'Derivar'}</span>
-                                    </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => onDerivar(item)}
+                                            className={`px-2 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 border transition-all shadow-2xs ${
+                                                item.profesional_asignado
+                                                    ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200'
+                                                    : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                                            }`}
+                                        >
+                                            <UserCheck className="w-3.5 h-3.5" />
+                                            <span>{item.profesional_asignado ? 'Reasignar' : 'Derivar'}</span>
+                                        </button>
+                                    </Tooltip>
                                 )}
 
                                 {/* Botón Principal: Convertir a Cliente */}
                                 {item.estado !== 'convertidas' ? (
                                     puedeConvertir && (
-                                        <button
-                                            type="button"
-                                            onClick={() => onConvertir(item)}
-                                            className="px-2.5 py-1.5 rounded-lg bg-[#b5811c] hover:bg-[#996a12] text-white text-xs font-bold flex items-center gap-1 shadow-2xs transition-all"
-                                            title="Convertir a Cliente"
-                                        >
-                                            <Sparkles className="w-3.5 h-3.5 text-amber-200" />
-                                            <span>Convertir</span>
-                                        </button>
+                                        <Tooltip text="Convertir esta solicitud en un cliente formal de la consultora." position="top">
+                                            <button
+                                                type="button"
+                                                onClick={() => onConvertir(item)}
+                                                className="px-2.5 py-1.5 rounded-lg bg-[#b5811c] hover:bg-[#996a12] text-white text-xs font-bold flex items-center gap-1 shadow-2xs transition-all"
+                                            >
+                                                <Sparkles className="w-3.5 h-3.5 text-amber-200" />
+                                                <span>Convertir</span>
+                                            </button>
+                                        </Tooltip>
                                     )
                                 ) : (
-                                    <span className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1 cursor-default">
-                                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                                        <span>Cliente</span>
-                                    </span>
+                                    <Tooltip text="Solicitud ya convertida en cliente formal." position="top">
+                                        <span className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1 cursor-default">
+                                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                            <span>Cliente</span>
+                                        </span>
+                                    </Tooltip>
                                 )}
                             </div>
 
                             <div className="flex items-center gap-1">
                                 {/* Botón: Ver Detalle */}
-                                <button
-                                    type="button"
-                                    onClick={() => onVerDetalle(item)}
-                                    className="p-1.5 rounded-lg border border-gray-200 text-gray-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
-                                    title="Ver expediente completo"
-                                >
-                                    <Eye className="w-3.5 h-3.5" />
-                                </button>
+                                <Tooltip text="Ver ficha técnica y detalle completo del expediente." position="top">
+                                    <button
+                                        type="button"
+                                        onClick={() => onVerDetalle(item)}
+                                        className="p-1.5 rounded-lg border border-gray-200 text-gray-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                                    >
+                                        <Eye className="w-3.5 h-3.5" />
+                                    </button>
+                                </Tooltip>
 
                                 {/* Botón: Eliminar */}
                                 {puedeDeshabilitar && (
-                                    <button
-                                        type="button"
-                                        onClick={() => onEliminar(item.id)}
-                                        className="p-1.5 rounded-lg border border-transparent text-gray-400 hover:text-red-600 hover:bg-red-50 hover:border-red-200 transition-colors"
-                                        title="Descartar solicitud"
-                                    >
-                                        <Trash2 className="w-3.5 h-3.5" />
-                                    </button>
+                                    <Tooltip text="Descartar y archivar esta solicitud de la bandeja." position="top">
+                                        <button
+                                            type="button"
+                                            onClick={() => onEliminar(item.id)}
+                                            className="p-1.5 rounded-lg border border-transparent text-gray-400 hover:text-red-600 hover:bg-red-50 hover:border-red-200 transition-colors"
+                                        >
+                                            <Trash2 className="w-3.5 h-3.5" />
+                                        </button>
+                                    </Tooltip>
                                 )}
                             </div>
                         </div>

@@ -67,7 +67,7 @@
                             </h2>
 
                             <p style="margin: 0 0 16px 0; font-size: 15px; font-weight: 400; color: #1e293b; line-height: 1.65;">
-                                Le informamos que su solicitud de consulta <strong>({{ $solicitud->codigo }})</strong> ya está siendo revisada por un profesional de nuestro equipo.
+                                Le informamos que su solicitud de consulta ya está siendo revisada por un profesional de nuestro equipo.
                             </p>
 
                             <p style="margin: 0 0 26px 0; font-size: 15px; font-weight: 400; color: #334155; line-height: 1.65;">
@@ -83,7 +83,7 @@
                                         </p>
 
                                         <p style="margin: 0 0 8px 0; font-size: 13.5px; color: #334155; line-height: 1.5;">
-                                            <strong style="color: #102f56;">Código de seguimiento:</strong> {{ $solicitud->codigo }}
+                                            <strong style="color: #102f56;">Solicitante:</strong> {{ $solicitud->nombre_completo }}
                                         </p>
                                         <p style="margin: 0 0 8px 0; font-size: 13.5px; color: #334155; line-height: 1.5;">
                                             <strong style="color: #102f56;">Estado actual:</strong> En Revisión

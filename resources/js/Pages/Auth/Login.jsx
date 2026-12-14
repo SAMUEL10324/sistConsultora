@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import AuthSplitLayout from '@/Layouts/AuthSplitLayout';
 import InputError from '@/Components/InputError';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { ArrowRight, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 
 export default function Login({ status, canResetPassword }) {
@@ -57,19 +58,22 @@ export default function Login({ status, canResetPassword }) {
             <form onSubmit={submit} className="space-y-5">
                 {/* Campo: Correo Electrónico */}
                 <div className="animate-fade-in-up-stagger animation-delay-100">
-                    <label
-                        htmlFor="email"
-                        className="block text-sm font-semibold text-gray-700 mb-1.5"
-                    >
-                        Correo electrónico
-                    </label>
+                    <div className="flex items-center gap-1.5 mb-1.5">
+                        <label
+                            htmlFor="email"
+                            className="block text-sm font-semibold text-gray-700"
+                        >
+                            Correo electrónico
+                        </label>
+                        <IconoAyuda text="Ingrese el correo electrónico corporativo registrado en su cuenta de SEJ Consultora." />
+                    </div>
 
                     <input
                         id="email"
                         type="email"
                         name="email"
                         value={data.email}
-                        placeholder="tu@correo.com"
+                        placeholder=""
                         className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0A2342] focus:ring-2 focus:ring-[#0A2342]/10 transition-all outline-none bg-white"
                         autoComplete="username"
                         autoFocus
@@ -83,12 +87,15 @@ export default function Login({ status, canResetPassword }) {
                 {/* Campo: Contraseña con Toggle SHOW / HIDE */}
                 <div className="animate-fade-in-up-stagger animation-delay-200">
                     <div className="flex items-center justify-between mb-1.5">
-                        <label
-                            htmlFor="password"
-                            className="text-sm font-semibold text-gray-700"
-                        >
-                            Contraseña
-                        </label>
+                        <div className="flex items-center gap-1.5">
+                            <label
+                                htmlFor="password"
+                                className="text-sm font-semibold text-gray-700"
+                            >
+                                Contraseña
+                            </label>
+                            <IconoAyuda text="Ingrese su contraseña personal o temporal asignada para iniciar sesión." />
+                        </div>
 
                         {canResetPassword && (
                             <Link
@@ -106,48 +113,60 @@ export default function Login({ status, canResetPassword }) {
                             type={showPassword ? 'text' : 'password'}
                             name="password"
                             value={data.password}
-                            placeholder="Ingresá tu contraseña"
+                            placeholder=""
                             className="w-full rounded-lg border border-gray-200 px-4 py-3 pr-11 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0A2342] focus:ring-2 focus:ring-[#0A2342]/10 transition-all outline-none bg-white"
                             autoComplete="current-password"
                             onChange={(e) => setData('password', e.target.value)}
                             required
                         />
 
-                        <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#0A2342] transition-colors p-1 cursor-pointer active:scale-90"
-                            tabIndex={-1}
-                            aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                        <Tooltip
+                            text={showPassword ? 'Ocultar contraseña.' : 'Mostrar contraseña.'}
+                            position="left"
+                            className="absolute right-3.5 top-1/2 -translate-y-1/2"
                         >
-                            <span className="inline-block transition-transform duration-200 hover:scale-110">
-                                {showPassword ? (
-                                    <EyeOff className="w-5 h-5 stroke-[1.8]" />
-                                ) : (
-                                    <Eye className="w-5 h-5 stroke-[1.8]" />
-                                )}
-                            </span>
-                        </button>
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword(!showPassword)}
+                                className="text-gray-400 hover:text-[#0A2342] transition-colors p-1 cursor-pointer active:scale-90"
+                                tabIndex={-1}
+                                aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                            >
+                                <span className="inline-block transition-transform duration-200 hover:scale-110">
+                                    {showPassword ? (
+                                        <EyeOff className="w-5 h-5 stroke-[1.8]" />
+                                    ) : (
+                                        <Eye className="w-5 h-5 stroke-[1.8]" />
+                                    )}
+                                </span>
+                            </button>
+                        </Tooltip>
                     </div>
 
                     <InputError message={errors.password} className="mt-1.5" />
                 </div>
 
                 {/* Botón Principal: Ingresar */}
-                <button
-                    type="submit"
-                    disabled={processing}
-                    className="group w-full mt-6 bg-[#0A2342] hover:bg-[#071930] text-white py-3.5 px-6 rounded-lg font-semibold text-sm flex items-center justify-center gap-2.5 shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer animate-fade-in-up-stagger animation-delay-300"
+                <Tooltip
+                    text={processing ? 'Validando credenciales...' : 'Iniciar sesión en el panel de SEJ Consultora.'}
+                    position="top"
+                    className="w-full mt-6"
                 >
-                    {processing ? (
-                        <span>Ingresando...</span>
-                    ) : (
-                        <>
-                            <span>Ingresar</span>
-                            <ArrowRight className="w-4 h-4 stroke-[2.2] transition-transform duration-200 group-hover:translate-x-1.5" />
-                        </>
-                    )}
-                </button>
+                    <button
+                        type="submit"
+                        disabled={processing}
+                        className="group w-full bg-[#0A2342] hover:bg-[#071930] text-white py-3.5 px-6 rounded-lg font-semibold text-sm flex items-center justify-center gap-2.5 shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer animate-fade-in-up-stagger animation-delay-300"
+                    >
+                        {processing ? (
+                            <span>Ingresando...</span>
+                        ) : (
+                            <>
+                                <span>Ingresar</span>
+                                <ArrowRight className="w-4 h-4 stroke-[2.2] transition-transform duration-200 group-hover:translate-x-1.5" />
+                            </>
+                        )}
+                    </button>
+                </Tooltip>
             </form>
 
 

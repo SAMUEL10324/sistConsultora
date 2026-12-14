@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import ModalPortal from '@/Components/ModalPortal';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { X, ChevronDown, ChevronRight } from 'lucide-react';
 import { useForm } from '@inertiajs/react';
 
@@ -107,54 +108,72 @@ export default function ModalFormularioPerfil({ isOpen, onClose, perfil = null, 
                             <h2 className="text-xl font-bold text-gray-900 m-0">
                                 {isEdit ? 'Editar perfil' : 'Nuevo perfil'}
                             </h2>
-                            <button type="button" onClick={onClose} className="text-gray-500 hover:text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 p-1.5 rounded-lg transition-colors">
-                                <X className="w-4 h-4" />
-                            </button>
+                            <Tooltip text="Cerrar formulario sin guardar cambios." position="left">
+                                <button type="button" onClick={onClose} className="text-gray-500 hover:text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 p-1.5 rounded-lg transition-colors">
+                                    <X className="w-4 h-4" />
+                                </button>
+                            </Tooltip>
                         </div>
 
                         <div className="p-6 space-y-6 overflow-y-auto sleek-scrollbar flex-1">
                         <div>
-                            <label className="block text-sm font-semibold text-gray-700 mb-2">Nombre del perfil</label>
-                            <input 
-                                type="text" 
+                            <div className="flex items-center gap-1.5 mb-2">
+                                <label htmlFor="perfil_nombre" className="block text-sm font-semibold text-gray-700">Nombre del perfil</label>
+                                <IconoAyuda text="Ingrese el nombre del rol o perfil de acceso (por ejemplo, Administrador, Consultor o Auditor)." />
+                            </div>
+                            <input
+                                id="perfil_nombre"
+                                type="text"
                                 value={data.nombre}
                                 onChange={(e) => setData('nombre', e.target.value)}
                                 className={`w-full border-gray-200 rounded-xl shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm px-4 py-3 transition-colors ${errors.nombre ? 'border-red-500' : ''}`}
-                                placeholder="Ej. Dueño"
+                                placeholder=""
                             />
                             {errors.nombre && <p className="mt-1.5 text-sm text-red-600">{errors.nombre}</p>}
                         </div>
 
                         <div>
-                            <label className="block text-sm font-semibold text-gray-700 mb-2">Descripción</label>
-                            <input 
-                                type="text" 
+                            <div className="flex items-center gap-1.5 mb-2">
+                                <label htmlFor="perfil_descripcion" className="block text-sm font-semibold text-gray-700">Descripción</label>
+                                <IconoAyuda text="Describa brevemente el alcance, nivel de autoridad y propósito de este perfil." />
+                            </div>
+                            <input
+                                id="perfil_descripcion"
+                                type="text"
                                 value={data.descripcion}
                                 onChange={(e) => setData('descripcion', e.target.value)}
                                 className={`w-full border-gray-200 rounded-xl shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm px-4 py-3 transition-colors ${errors.descripcion ? 'border-red-500' : ''}`}
-                                placeholder="Perfil principal del dueño..."
+                                placeholder=""
                             />
                             {errors.descripcion && <p className="mt-1.5 text-sm text-red-600">{errors.descripcion}</p>}
                         </div>
 
                         <div className="flex items-center gap-3 pt-2">
-                            <label className="relative inline-flex items-center cursor-pointer">
-                                <input 
-                                    type="checkbox" 
-                                    className="sr-only peer" 
-                                    checked={data.estado}
-                                    onChange={(e) => setData('estado', e.target.checked)}
-                                />
-                                <div className="w-12 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500"></div>
-                            </label>
-                            <span className="text-sm font-semibold text-gray-700">Perfil activo</span>
+                            <Tooltip text={data.estado ? 'Desactivar perfil' : 'Activar perfil'} position="top">
+                                <label className="relative inline-flex items-center cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        className="sr-only peer"
+                                        checked={data.estado}
+                                        onChange={(e) => setData('estado', e.target.checked)}
+                                    />
+                                    <div className="w-12 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500"></div>
+                                </label>
+                            </Tooltip>
+                            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-700">
+                                Perfil activo
+                                <IconoAyuda text="Solo los perfiles activos otorgan permisos efectivos y pueden asignarse a nuevos usuarios." />
+                            </span>
                         </div>
                         {errors.estado && <p className="mt-1.5 text-sm text-red-600">{errors.estado}</p>}
 
                         <div className="border-t border-gray-100 pt-6">
-                            <h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-4">
-                                MÓDULOS HABILITADOS Y PERMISOS
-                            </h3>
+                            <div className="flex items-center gap-1.5 mb-4">
+                                <h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest">
+                                    MÓDULOS HABILITADOS Y PERMISOS
+                                </h3>
+                                <IconoAyuda text="Despliegue cada módulo y marque las acciones habilitadas. Si desmarca 'Ver', se revocan los demás permisos de esa funcionalidad." />
+                            </div>
 
                             <div className="space-y-3">
                                 {modulos.map((modulo) => {
@@ -208,12 +227,25 @@ export default function ModalFormularioPerfil({ isOpen, onClose, perfil = null, 
                     </div>
 
                     <div className="px-6 py-4 bg-gray-50/50 border-t border-gray-100 flex justify-end gap-3 shrink-0">
-                        <button type="button" onClick={onClose} className="px-5 py-2.5 text-sm font-bold text-gray-900 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 focus:outline-none transition-colors">
-                            Cancelar
-                        </button>
-                        <button type="submit" disabled={processing} className={`px-5 py-2.5 text-sm font-bold text-gray-900 bg-[#E8B931] rounded-xl hover:bg-[#d6a928] focus:outline-none shadow-sm transition-colors ${processing ? 'opacity-70 cursor-not-allowed' : ''}`}>
-                            {processing ? 'Guardando...' : (isEdit ? 'Guardar cambios' : 'Crear perfil')}
-                        </button>
+                        <Tooltip text="Descartar cambios y cerrar esta ventana." position="top">
+                            <button type="button" onClick={onClose} className="px-5 py-2.5 text-sm font-bold text-gray-900 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 focus:outline-none transition-colors">
+                                Cancelar
+                            </button>
+                        </Tooltip>
+                        <Tooltip
+                            text={
+                                processing
+                                    ? 'Guardando configuración del perfil...'
+                                    : isEdit
+                                    ? 'Guardar los cambios realizados en el perfil y sus permisos.'
+                                    : 'Crear el nuevo perfil con los permisos seleccionados.'
+                            }
+                            position="top"
+                        >
+                            <button type="submit" disabled={processing} className={`px-5 py-2.5 text-sm font-bold text-gray-900 bg-[#E8B931] rounded-xl hover:bg-[#d6a928] focus:outline-none shadow-sm transition-colors ${processing ? 'opacity-70 cursor-not-allowed' : ''}`}>
+                                {processing ? 'Guardando...' : (isEdit ? 'Guardar cambios' : 'Crear perfil')}
+                            </button>
+                        </Tooltip>
                     </div>
                 </form>
             </div>

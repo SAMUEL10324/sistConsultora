@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import ModalPortal from '@/Components/ModalPortal';
 import SelectorPicker from '@/Components/SelectorPicker';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { X, Search, ChevronDown, ShieldCheck } from 'lucide-react';
 import { useForm } from '@inertiajs/react';
 
@@ -93,9 +94,11 @@ export default function ModalDinamico({ type, onClose, item = null, profiles = [
                                 <span className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1">ASIGNACIÓN DE PERFILES</span>
                                 <h2 className="text-lg font-bold text-sej-primary m-0">Gestionar perfiles</h2>
                             </div>
-                            <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-1.5 rounded-lg transition-colors">
-                                <X className="w-5 h-5" />
-                            </button>
+                            <Tooltip text="Cerrar ventana sin guardar cambios." position="left">
+                                <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-1.5 rounded-lg transition-colors">
+                                    <X className="w-5 h-5" />
+                                </button>
+                            </Tooltip>
                         </div>
                         
                         <div className="p-6 overflow-y-auto sleek-scrollbar">
@@ -112,7 +115,10 @@ export default function ModalDinamico({ type, onClose, item = null, profiles = [
                             )}
 
                             <div className="modal-section mb-2">
-                                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">PERFILES DISPONIBLES</h3>
+                                <div className="flex items-center gap-1.5 mb-4">
+                                    <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider m-0">PERFILES DISPONIBLES</h3>
+                                    <IconoAyuda text="Marque uno o más perfiles para otorgar al usuario los permisos correspondientes." />
+                                </div>
                                 <div className="space-y-3">
                                     {profiles.map((p) => (
                                         <label className="flex items-start gap-3 p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50 transition-colors" key={p.id}>
@@ -136,10 +142,17 @@ export default function ModalDinamico({ type, onClose, item = null, profiles = [
                         </div>
 
                         <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-3">
-                            <button type="button" className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none transition-colors" onClick={onClose}>Cancelar</button>
-                            <button type="submit" disabled={processing} className={`px-4 py-2 text-sm font-medium text-white bg-sej-accent rounded-lg hover:bg-sej-accentHover focus:outline-none shadow-sm transition-colors ${processing ? 'opacity-70 cursor-not-allowed' : ''}`}>
-                                {processing ? 'Guardando...' : 'Guardar cambios'}
-                            </button>
+                            <Tooltip text="Cancelar y cerrar sin modificar los perfiles asignados." position="top">
+                                <button type="button" className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none transition-colors" onClick={onClose}>Cancelar</button>
+                            </Tooltip>
+                            <Tooltip
+                                text={processing ? 'Guardando asignación de perfiles...' : 'Aplicar los perfiles seleccionados a este usuario.'}
+                                position="top"
+                            >
+                                <button type="submit" disabled={processing} className={`px-4 py-2 text-sm font-medium text-white bg-sej-accent rounded-lg hover:bg-sej-accentHover focus:outline-none shadow-sm transition-colors ${processing ? 'opacity-70 cursor-not-allowed' : ''}`}>
+                                    {processing ? 'Guardando...' : 'Guardar cambios'}
+                                </button>
+                            </Tooltip>
                         </div>
                     </form>
                 </div>
@@ -153,50 +166,68 @@ export default function ModalDinamico({ type, onClose, item = null, profiles = [
                 <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden transform transition-all border border-gray-100 flex flex-col max-h-[90vh]">
                     <div className="modal-head flex items-center justify-between px-6 py-5 border-b border-gray-100">
                         <h2 className="text-xl font-bold text-gray-900 m-0">{isEdit ? 'Editar módulo' : 'Nuevo módulo'}</h2>
-                        <button type="button" onClick={onClose} className="text-gray-500 hover:text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 p-1.5 rounded-lg transition-colors">
-                            <X className="w-4 h-4" />
-                        </button>
+                        <Tooltip text="Cerrar formulario sin guardar cambios." position="left">
+                            <button type="button" onClick={onClose} className="text-gray-500 hover:text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 p-1.5 rounded-lg transition-colors">
+                                <X className="w-4 h-4" />
+                            </button>
+                        </Tooltip>
                     </div>
-                    
+
                     <div className="p-6 overflow-y-auto sleek-scrollbar space-y-6">
                     <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">Nombre del módulo</label>
-                        <input 
+                        <div className="flex items-center gap-1.5 mb-2">
+                            <label htmlFor="modulo_nombre" className="block text-sm font-semibold text-gray-700">Nombre del módulo</label>
+                            <IconoAyuda text="Ingrese la denominación del módulo tal como aparecerá en el sistema y en la matriz de permisos." />
+                        </div>
+                        <input
+                            id="modulo_nombre"
                             type="text"
                             value={data.nombre}
                             onChange={e => setData('nombre', e.target.value)}
                             className={`w-full border-gray-200 rounded-xl shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm px-4 py-3 transition-colors ${errors.nombre ? 'border-red-500' : ''}`}
-                            placeholder="Ej. Turnos" 
+                            placeholder=""
                         />
                         {errors.nombre && <p className="mt-1.5 text-sm text-red-600">{errors.nombre}</p>}
                     </div>
                     <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">Descripción</label>
-                        <input 
+                        <div className="flex items-center gap-1.5 mb-2">
+                            <label htmlFor="modulo_descripcion" className="block text-sm font-semibold text-gray-700">Descripción</label>
+                            <IconoAyuda text="Explique brevemente qué procesos o registros administra este módulo." />
+                        </div>
+                        <input
+                            id="modulo_descripcion"
                             type="text"
                             value={data.descripcion}
                             onChange={e => setData('descripcion', e.target.value)}
                             className={`w-full border-gray-200 rounded-xl shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm px-4 py-3 transition-colors ${errors.descripcion ? 'border-red-500' : ''}`}
-                            placeholder="¿Qué gestiona este módulo?" 
+                            placeholder=""
                         />
                         {errors.descripcion && <p className="mt-1.5 text-sm text-red-600">{errors.descripcion}</p>}
                     </div>
 
                     <div className="grid grid-cols-2 gap-6 pt-2 pb-2">
                         <div className="flex items-center gap-3">
-                            <label className="relative inline-flex items-center cursor-pointer">
-                                <input 
-                                    type="checkbox" 
-                                    className="sr-only peer"
-                                    checked={data.estado}
-                                    onChange={e => setData('estado', e.target.checked)}
-                                />
-                                <div className="w-12 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500"></div>
-                            </label>
-                            <span className="text-sm font-semibold text-gray-700">Módulo activo</span>
+                            <Tooltip text={data.estado ? 'Desactivar módulo' : 'Activar módulo'} position="top">
+                                <label className="relative inline-flex items-center cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        className="sr-only peer"
+                                        checked={data.estado}
+                                        onChange={e => setData('estado', e.target.checked)}
+                                    />
+                                    <div className="w-12 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500"></div>
+                                </label>
+                            </Tooltip>
+                            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-700">
+                                Módulo activo
+                                <IconoAyuda text="Controla si el módulo está habilitado para ser asignado en perfiles y mostrado en el menú." />
+                            </span>
                         </div>
                         <div className="flex items-center gap-3 justify-end">
-                            <span className="text-sm font-semibold text-gray-700 whitespace-nowrap">Sección en el menú</span>
+                            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-700 whitespace-nowrap">
+                                Sección en el menú
+                                <IconoAyuda text="Indica en qué grupo del menú lateral se ubicará este módulo." />
+                            </span>
                             <SelectorPicker
                                 width="160px"
                                 value={data.seccion || 'Principal'}
@@ -212,22 +243,26 @@ export default function ModalDinamico({ type, onClose, item = null, profiles = [
 
                     <div className="border-t border-gray-100 pt-6">
                         <div className="flex items-center gap-3 mb-4">
-                            <h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest">
-                                FUNCIONALIDADES DISPONIBLES
-                            </h3>
+                            <div className="flex items-center gap-1.5">
+                                <h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest">
+                                    FUNCIONALIDADES DISPONIBLES
+                                </h3>
+                                <IconoAyuda text="Seleccione las funcionalidades que formarán parte de este módulo." />
+                            </div>
                             <span className="px-2.5 py-1 text-xs font-bold text-blue-700 bg-blue-50 rounded-full">
                                 {data.funcionalidades_id.length} seleccionadas
                             </span>
                         </div>
-                        
-                        <div className="mb-4">
-                            <input 
+
+                        <div className="mb-4 flex items-center gap-2">
+                            <input
                                 type="text"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                className="w-full border-gray-200 rounded-xl shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm px-4 py-3 transition-colors"
-                                placeholder="Buscar funcionalidad..." 
+                                className="flex-1 border-gray-200 rounded-xl shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm px-4 py-3 transition-colors"
+                                placeholder="Buscar..."
                             />
+                            <IconoAyuda text="Filtre las funcionalidades por nombre o descripción." position="left" />
                         </div>
 
                         <div className="space-y-3 pr-2">
@@ -265,10 +300,23 @@ export default function ModalDinamico({ type, onClose, item = null, profiles = [
                 </div>
 
                 <div className="px-6 py-4 bg-gray-50/50 border-t border-gray-100 flex justify-end gap-3">
-                    <button type="button" className="px-5 py-2.5 text-sm font-bold text-gray-900 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 focus:outline-none transition-colors" onClick={onClose}>Cancelar</button>
-                    <button type="submit" disabled={processing} className={`px-5 py-2.5 text-sm font-bold text-gray-900 bg-[#E8B931] rounded-xl hover:bg-[#d6a928] focus:outline-none shadow-sm transition-colors ${processing ? 'opacity-70 cursor-not-allowed' : ''}`}>
-                        {processing ? 'Guardando...' : (isEdit ? 'Guardar Cambios' : 'Crear módulo')}
-                    </button>
+                    <Tooltip text="Descartar cambios y cerrar esta ventana." position="top">
+                        <button type="button" className="px-5 py-2.5 text-sm font-bold text-gray-900 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 focus:outline-none transition-colors" onClick={onClose}>Cancelar</button>
+                    </Tooltip>
+                    <Tooltip
+                        text={
+                            processing
+                                ? 'Guardando configuración del módulo...'
+                                : isEdit
+                                ? 'Guardar los cambios del módulo.'
+                                : 'Crear el nuevo módulo con las funcionalidades seleccionadas.'
+                        }
+                        position="top"
+                    >
+                        <button type="submit" disabled={processing} className={`px-5 py-2.5 text-sm font-bold text-gray-900 bg-[#E8B931] rounded-xl hover:bg-[#d6a928] focus:outline-none shadow-sm transition-colors ${processing ? 'opacity-70 cursor-not-allowed' : ''}`}>
+                            {processing ? 'Guardando...' : (isEdit ? 'Guardar Cambios' : 'Crear módulo')}
+                        </button>
+                    </Tooltip>
                 </div>
             </form>
         </div>

@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link } from '@inertiajs/react';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import {
     MessageSquare,
     Send,
@@ -277,29 +278,48 @@ export default function ChatBotWidget() {
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
                             disabled={isLoading}
-                            placeholder="Escriba su consulta aquí..."
+                            placeholder=""
                             className="flex-1 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0B192C]/15 focus:border-[#0B192C] transition-all disabled:opacity-60"
                         />
-                        <button
-                            type="submit"
-                            disabled={!input.trim() || isLoading}
-                            aria-label="Enviar consulta"
-                            className="p-2.5 rounded-xl bg-[#0B192C] text-amber-400 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm cursor-pointer shrink-0"
+                        <IconoAyuda
+                            text="Escriba su pregunta sobre servicios, horarios o modalidades de atención (máx. 500 caracteres)."
+                            position="top"
+                        />
+                        <Tooltip
+                            text={
+                                isLoading
+                                    ? 'Esperando respuesta del asistente...'
+                                    : !input.trim()
+                                    ? 'Escriba una consulta para habilitar el envío.'
+                                    : 'Enviar consulta al asistente virtual.'
+                            }
+                            position="top"
                         >
-                            <Send className="w-4 h-4" />
-                        </button>
+                            <button
+                                type="submit"
+                                disabled={!input.trim() || isLoading}
+                                aria-label="Enviar consulta"
+                                className="p-2.5 rounded-xl bg-[#0B192C] text-amber-400 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm cursor-pointer shrink-0"
+                            >
+                                <Send className="w-4 h-4" />
+                            </button>
+                        </Tooltip>
                     </form>
                 </div>
             </div>
 
             {/* Botón Flotante Principal del Asistente */}
-            <button
-                type="button"
-                onClick={() => setIsOpen(!isOpen)}
-                aria-label={isOpen ? 'Cerrar asistente virtual' : 'Abrir asistente virtual'}
-                title="Asistente Virtual SEJ"
-                className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-[#0B192C] border border-amber-400/50 text-amber-400 shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center cursor-pointer group"
+            <Tooltip
+                text={isOpen ? 'Cerrar asistente virtual.' : 'Abrir Asistente Virtual de SEJ Consultora.'}
+                position="left"
+                className="fixed bottom-6 right-6 z-50"
             >
+                <button
+                    type="button"
+                    onClick={() => setIsOpen(!isOpen)}
+                    aria-label={isOpen ? 'Cerrar asistente virtual' : 'Abrir asistente virtual'}
+                    className="w-14 h-14 rounded-full bg-[#0B192C] border border-amber-400/50 text-amber-400 shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center cursor-pointer group"
+                >
                 {isOpen ? (
                     <X className="w-6 h-6 text-amber-400 transition-transform duration-300 group-hover:rotate-90" />
                 ) : (
@@ -308,7 +328,8 @@ export default function ChatBotWidget() {
                         <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0B192C]" />
                     </div>
                 )}
-            </button>
+                </button>
+            </Tooltip>
         </>
     );
 }

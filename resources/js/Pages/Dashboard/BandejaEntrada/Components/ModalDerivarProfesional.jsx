@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ModalPortal from '@/Components/ModalPortal';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { X, UserCheck, Briefcase, User, FileText, AlertCircle, Sparkles } from 'lucide-react';
 
 export default function ModalDerivarProfesional({
@@ -62,13 +63,15 @@ export default function ModalDerivarProfesional({
                                 </p>
                             </div>
                         </div>
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
-                        >
-                            <X className="w-5 h-5" />
-                        </button>
+                        <Tooltip text="Cerrar ventana sin derivar la solicitud." position="left">
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </Tooltip>
                     </div>
 
                     {/* Resumen del prospecto */}
@@ -94,9 +97,12 @@ export default function ModalDerivarProfesional({
                         )}
 
                         <div>
-                            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                                Seleccionar Profesional Responsable *
-                            </label>
+                            <div className="flex items-center gap-1.5 mb-2">
+                                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    Seleccionar Profesional Responsable *
+                                </label>
+                                <IconoAyuda text="Elija el profesional que asumirá el seguimiento de esta consulta. Se destacan quienes pertenecen a la misma área técnica." />
+                            </div>
                             {profesionales.length > 0 ? (
                                 <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                                     {profesionales.map((prof) => {
@@ -156,36 +162,53 @@ export default function ModalDerivarProfesional({
                         </div>
 
                         <div>
-                            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                                <FileText className="w-3.5 h-3.5 text-gray-400" />
-                                Nota u Observación de Derivación (Opcional)
-                            </label>
+                            <div className="flex items-center gap-1.5 mb-1.5">
+                                <label htmlFor="derivar_observacion" className="block text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1.5">
+                                    <FileText className="w-3.5 h-3.5 text-gray-400" />
+                                    Nota u Observación de Derivación (Opcional)
+                                </label>
+                                <IconoAyuda text="Agregue indicaciones internas, nivel de urgencia o contexto relevante para el profesional asignado." />
+                            </div>
                             <textarea
+                                id="derivar_observacion"
                                 rows={3}
                                 value={observacion}
                                 onChange={(e) => setObservacion(e.target.value)}
-                                placeholder="Ej: Se deriva para análisis de encuadre tributario urgente antes del vencimiento mensual..."
+                                placeholder=""
                                 className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 focus:outline-none placeholder-gray-400"
                             />
                         </div>
 
                         {/* Footer */}
                         <div className="pt-3 border-t border-gray-100 flex items-center justify-end gap-2.5">
-                            <button
-                                type="button"
-                                onClick={onClose}
-                                className="px-4 py-2 text-xs font-semibold text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-colors"
+                            <Tooltip text="Descartar cambios y cerrar esta ventana." position="top">
+                                <button
+                                    type="button"
+                                    onClick={onClose}
+                                    className="px-4 py-2 text-xs font-semibold text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-colors"
+                                >
+                                    Cancelar
+                                </button>
+                            </Tooltip>
+                            <Tooltip
+                                text={
+                                    profesionales.length === 0
+                                        ? 'No es posible derivar: no hay profesionales activos disponibles.'
+                                        : enviando
+                                        ? 'Registrando derivación...'
+                                        : 'Confirmar y asignar esta solicitud al profesional seleccionado.'
+                                }
+                                position="top"
                             >
-                                Cancelar
-                            </button>
-                            <button
-                                type="submit"
-                                disabled={enviando || profesionales.length === 0}
-                                className="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-xl shadow-sm transition-all flex items-center gap-2"
-                            >
-                                <UserCheck className="w-4 h-4" />
-                                <span>{enviando ? 'Derivando...' : 'Confirmar Derivación'}</span>
-                            </button>
+                                <button
+                                    type="submit"
+                                    disabled={enviando || profesionales.length === 0}
+                                    className="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-xl shadow-sm transition-all flex items-center gap-2"
+                                >
+                                    <UserCheck className="w-4 h-4" />
+                                    <span>{enviando ? 'Derivando...' : 'Confirmar Derivación'}</span>
+                                </button>
+                            </Tooltip>
                         </div>
                     </form>
                 </div>

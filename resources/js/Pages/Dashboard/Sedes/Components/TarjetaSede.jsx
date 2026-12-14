@@ -1,5 +1,6 @@
 import React from 'react';
 import { MapPin, Phone, Mail, Users, MoreVertical, ChevronRight, CheckCircle2, Clock, Building2, Crown } from 'lucide-react';
+import Tooltip from '@/Components/Tooltip';
 
 export default function TarjetaSede({ sede, onEdit, onManage }) {
     const isActive = !!sede.estado;
@@ -40,12 +41,14 @@ export default function TarjetaSede({ sede, onEdit, onManage }) {
                             {sede.provincia}
                         </div>
                     </div>
-                    <button 
-                        onClick={() => onEdit(sede)}
-                        className="p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
-                    >
-                        <MoreVertical className="w-5 h-5" />
-                    </button>
+                    <Tooltip text="Editar datos, dirección, imagen y estado de esta sede." position="left">
+                        <button
+                            onClick={() => onEdit(sede)}
+                            className="p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                        >
+                            <MoreVertical className="w-5 h-5" />
+                        </button>
+                    </Tooltip>
                 </div>
 
                 <div className="space-y-3 mb-6 mt-2">
@@ -84,13 +87,19 @@ export default function TarjetaSede({ sede, onEdit, onManage }) {
                     </div>
                 </div>
 
-                <button 
-                    onClick={() => onManage(sede)}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-700 text-sm font-semibold rounded-lg transition-colors border border-slate-200"
+                <Tooltip
+                    text="Vincular profesionales a esta sede y designar a su director."
+                    position="top"
+                    className="w-full"
                 >
-                    Gestionar Jurisdicción
-                    <ChevronRight className="w-4 h-4 text-slate-400" />
-                </button>
+                    <button
+                        onClick={() => onManage(sede)}
+                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-700 text-sm font-semibold rounded-lg transition-colors border border-slate-200"
+                    >
+                        Gestionar Jurisdicción
+                        <ChevronRight className="w-4 h-4 text-slate-400" />
+                    </button>
+                </Tooltip>
             </div>
         </div>
     );

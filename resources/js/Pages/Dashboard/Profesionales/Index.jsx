@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Head, useForm, usePage } from '@inertiajs/react';
 import DashboardLayout from '@/Layouts/DashboardLayout';
 import InputError from '@/Components/InputError';
+import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { toastError, toastExito, toastInfo } from '@/composables/useToast';
 import {
     ArrowDown,
@@ -463,25 +464,36 @@ export default function Index({ perfil = null, profesional = null }) {
                             </div>
 
                             {/* Interruptor Táctil (Toggle Switch) */}
-                            <button
-                                type="button"
-                                tabIndex={-1}
-                                disabled={!tieneAreaAsignada}
-                                aria-label="Alternar visibilidad pública del perfil"
-                                className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-300 ease-in-out focus:outline-none ${
+                            <Tooltip
+                                text={
                                     !tieneAreaAsignada
-                                        ? 'bg-amber-200/80 opacity-75 cursor-not-allowed'
+                                        ? 'Bloqueado: requiere tener un área técnica asignada por un administrador para publicar su perfil.'
                                         : data.activo
-                                            ? 'bg-emerald-600'
-                                            : 'bg-slate-300'
-                                }`}
+                                        ? 'Ocultar perfil del directorio web público (modo borrador).'
+                                        : 'Activar visibilidad pública del perfil en el directorio web.'
+                                }
+                                position="left"
                             >
-                                <span
-                                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition-transform duration-300 ease-in-out ${
-                                        tieneAreaAsignada && data.activo ? 'translate-x-6' : 'translate-x-1'
+                                <button
+                                    type="button"
+                                    tabIndex={-1}
+                                    disabled={!tieneAreaAsignada}
+                                    aria-label="Alternar visibilidad pública del perfil"
+                                    className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-300 ease-in-out focus:outline-none ${
+                                        !tieneAreaAsignada
+                                            ? 'bg-amber-200/80 opacity-75 cursor-not-allowed'
+                                            : data.activo
+                                                ? 'bg-emerald-600'
+                                                : 'bg-slate-300'
                                     }`}
-                                />
-                            </button>
+                                >
+                                    <span
+                                        className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition-transform duration-300 ease-in-out ${
+                                            tieneAreaAsignada && data.activo ? 'translate-x-6' : 'translate-x-1'
+                                        }`}
+                                    />
+                                </button>
+                            </Tooltip>
                         </div>
                     </div>
 
@@ -543,14 +555,19 @@ export default function Index({ perfil = null, profesional = null }) {
                                     </div>
                                 )}
 
-                                <button
-                                    type="button"
-                                    onClick={() => fileInputRef.current?.click()}
-                                    className="absolute -bottom-2 -right-2 p-2.5 rounded-xl bg-blue-600 text-white shadow-md hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-                                    title="Subir nueva fotografía"
+                                <Tooltip
+                                    text="Seleccionar una fotografía desde su equipo (JPG, PNG o WebP hasta 5 MB)."
+                                    position="top"
+                                    className="absolute -bottom-2 -right-2"
                                 >
-                                    <Camera className="w-4 h-4" />
-                                </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => fileInputRef.current?.click()}
+                                        className="p-2.5 rounded-xl bg-blue-600 text-white shadow-md hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                                    >
+                                        <Camera className="w-4 h-4" />
+                                    </button>
+                                </Tooltip>
                             </div>
 
                             <div className="flex-1 text-center sm:text-left space-y-3">
@@ -572,24 +589,34 @@ export default function Index({ perfil = null, profesional = null }) {
                                 />
 
                                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-1">
-                                    <button
-                                        type="button"
-                                        onClick={() => fileInputRef.current?.click()}
-                                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 hover:border-slate-400 transition-all shadow-2xs"
+                                    <Tooltip
+                                        text="Cargar o reemplazar la fotografía oficial de su ficha profesional (máx. 5 MB)."
+                                        position="top"
                                     >
-                                        <Upload className="w-3.5 h-3.5 text-blue-600" />
-                                        <span>{fotoPreview ? 'Cambiar foto' : 'Subir nueva foto'}</span>
-                                    </button>
-
-                                    {data.foto && (
                                         <button
                                             type="button"
-                                            onClick={handleDescartarFotoNueva}
-                                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-700 hover:bg-amber-100 transition-colors"
+                                            onClick={() => fileInputRef.current?.click()}
+                                            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 hover:border-slate-400 transition-all shadow-2xs"
                                         >
-                                            <RotateCcw className="w-3.5 h-3.5" />
-                                            <span>Descartar selección</span>
+                                            <Upload className="w-3.5 h-3.5 text-blue-600" />
+                                            <span>{fotoPreview ? 'Cambiar foto' : 'Subir nueva foto'}</span>
                                         </button>
+                                    </Tooltip>
+
+                                    {data.foto && (
+                                        <Tooltip
+                                            text="Descartar la imagen seleccionada y restaurar la fotografía guardada."
+                                            position="top"
+                                        >
+                                            <button
+                                                type="button"
+                                                onClick={handleDescartarFotoNueva}
+                                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-700 hover:bg-amber-100 transition-colors"
+                                            >
+                                                <RotateCcw className="w-3.5 h-3.5" />
+                                                <span>Descartar selección</span>
+                                            </button>
+                                        </Tooltip>
                                     )}
                                 </div>
 
@@ -603,12 +630,15 @@ export default function Index({ perfil = null, profesional = null }) {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {/* Nombre */}
                             <div>
-                                <label
-                                    htmlFor="name"
-                                    className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2"
-                                >
-                                    Nombre <span className="text-red-500">*</span>
-                                </label>
+                                <div className="flex items-center gap-1.5 mb-2">
+                                    <label
+                                        htmlFor="name"
+                                        className="block text-xs font-bold text-slate-700 uppercase tracking-wider"
+                                    >
+                                        Nombre <span className="text-red-500">*</span>
+                                    </label>
+                                    <IconoAyuda text="Ingrese su nombre profesional tal como desea que figure en el directorio institucional." />
+                                </div>
                                 <div className="relative">
                                     <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                                     <input
@@ -617,7 +647,7 @@ export default function Index({ perfil = null, profesional = null }) {
                                         required
                                         value={data.name}
                                         onChange={(e) => setData('name', e.target.value)}
-                                        placeholder="Ej. Ricardo"
+                                        placeholder=""
                                         className="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all"
                                     />
                                 </div>
@@ -626,12 +656,15 @@ export default function Index({ perfil = null, profesional = null }) {
 
                             {/* Apellido */}
                             <div>
-                                <label
-                                    htmlFor="apellido"
-                                    className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2"
-                                >
-                                    Apellido <span className="text-red-500">*</span>
-                                </label>
+                                <div className="flex items-center gap-1.5 mb-2">
+                                    <label
+                                        htmlFor="apellido"
+                                        className="block text-xs font-bold text-slate-700 uppercase tracking-wider"
+                                    >
+                                        Apellido <span className="text-red-500">*</span>
+                                    </label>
+                                    <IconoAyuda text="Ingrese su apellido completo para su presentación oficial ante clientes." />
+                                </div>
                                 <div className="relative">
                                     <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                                     <input
@@ -640,7 +673,7 @@ export default function Index({ perfil = null, profesional = null }) {
                                         required
                                         value={data.apellido}
                                         onChange={(e) => setData('apellido', e.target.value)}
-                                        placeholder="Ej. Alarcón de la Vega"
+                                        placeholder=""
                                         className="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all"
                                     />
                                 </div>
@@ -649,12 +682,15 @@ export default function Index({ perfil = null, profesional = null }) {
 
                             {/* Teléfono Directo Institucional */}
                             <div>
-                                <label
-                                    htmlFor="telefono"
-                                    className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2"
-                                >
-                                    Teléfono Directo Institucional
-                                </label>
+                                <div className="flex items-center gap-1.5 mb-2">
+                                    <label
+                                        htmlFor="telefono"
+                                        className="block text-xs font-bold text-slate-700 uppercase tracking-wider"
+                                    >
+                                        Teléfono Directo Institucional
+                                    </label>
+                                    <IconoAyuda text="Número de contacto directo laboral con código de área y, si aplica, interno telefónico." />
+                                </div>
                                 <div className="relative">
                                     <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                                     <input
@@ -662,7 +698,7 @@ export default function Index({ perfil = null, profesional = null }) {
                                         type="text"
                                         value={data.telefono}
                                         onChange={(e) => setData('telefono', e.target.value)}
-                                        placeholder="Ej. +54 11 4567-8901 (Int. 204)"
+                                        placeholder=""
                                         className="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all"
                                     />
                                 </div>
@@ -672,12 +708,15 @@ export default function Index({ perfil = null, profesional = null }) {
                             {/* Correo Corporativo (Solo Lectura) */}
                             <div>
                                 <div className="flex items-center justify-between mb-2">
-                                    <label
-                                        htmlFor="email"
-                                        className="block text-xs font-bold text-slate-700 uppercase tracking-wider"
-                                    >
-                                        Correo Corporativo
-                                    </label>
+                                    <div className="flex items-center gap-1.5">
+                                        <label
+                                            htmlFor="email"
+                                            className="block text-xs font-bold text-slate-700 uppercase tracking-wider"
+                                        >
+                                            Correo Corporativo
+                                        </label>
+                                        <IconoAyuda text="Este correo es administrado por el área de sistemas y no puede editarse desde aquí." />
+                                    </div>
                                     <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
                                         <Lock className="w-3 h-3 text-slate-400" />
                                         Solo lectura
@@ -726,13 +765,16 @@ export default function Index({ perfil = null, profesional = null }) {
                         {/* Descripción Profesional */}
                         <div>
                             <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                                <label
-                                    htmlFor="descripcion"
-                                    className="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wider"
-                                >
-                                    <FileText className="w-4 h-4 text-blue-600" />
-                                    <span>Sobre mí (Descripción Profesional)</span>
-                                </label>
+                                <div className="flex items-center gap-2">
+                                    <label
+                                        htmlFor="descripcion"
+                                        className="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wider"
+                                    >
+                                        <FileText className="w-4 h-4 text-blue-600" />
+                                        <span>Sobre mí (Descripción Profesional)</span>
+                                    </label>
+                                    <IconoAyuda text="Redacte una síntesis ejecutiva sobre su formación, enfoque de trabajo, años de experiencia y especialización dentro de la consultora." />
+                                </div>
                                 <span className="text-[11px] font-medium text-slate-400">
                                     {(data.descripcion || '').length} / 5000 caracteres
                                 </span>
@@ -743,26 +785,25 @@ export default function Index({ perfil = null, profesional = null }) {
                                 maxLength={5000}
                                 value={data.descripcion}
                                 onChange={(e) => setData('descripcion', e.target.value)}
-                                placeholder="Redacte una síntesis ejecutiva sobre su perfil profesional, enfoque estratégico, años de experiencia y especialización dentro de la consultora..."
+                                placeholder=""
                                 className="w-full p-4 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all"
                             />
-                            <p className="text-[11px] text-slate-500 mt-1.5 flex items-center gap-1.5">
-                                <Info className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                                <span>Resumen biográfico principal visible en su presentación institucional ante clientes corporativos.</span>
-                            </p>
                             <InputError message={errors.descripcion} className="mt-1.5" />
                         </div>
 
                         {/* Servicios Ofrecidos */}
                         <div className="pt-2 border-t border-slate-100">
                             <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                                <label
-                                    htmlFor="servicios_ofrecidos"
-                                    className="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wider"
-                                >
-                                    <ListChecks className="w-4 h-4 text-blue-600" />
-                                    <span>Servicios que ofrece (Texto libre / Viñetas)</span>
-                                </label>
+                                <div className="flex items-center gap-2">
+                                    <label
+                                        htmlFor="servicios_ofrecidos"
+                                        className="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wider"
+                                    >
+                                        <ListChecks className="w-4 h-4 text-blue-600" />
+                                        <span>Servicios que ofrece (Texto libre / Viñetas)</span>
+                                    </label>
+                                    <IconoAyuda text="Enumere las prestaciones, asesorías o dictámenes en los que interviene (una por línea). Presione Enter para generar una nueva viñeta automáticamente." />
+                                </div>
                                 <span className="text-[11px] font-medium text-slate-400">
                                     Presione Enter para insertar una nueva viñeta (•)
                                 </span>
@@ -773,14 +814,9 @@ export default function Index({ perfil = null, profesional = null }) {
                                 value={data.servicios_ofrecidos}
                                 onChange={handleServiciosChange}
                                 onKeyDown={handleServiciosKeyDown}
-                                placeholder={
-                                    "• Auditoría y blindaje patrimonial corporativo\n• Estructuración de contratos comerciales y societarios\n• Consultoría impositiva y planificación fiscal estratégica"
-                                }
+                                placeholder=""
                                 className="w-full p-4 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all"
                             />
-                            <p className="text-[11px] text-slate-500 mt-1.5">
-                                Liste las prestaciones específicas, asesorías o dictámenes técnicos en los que interviene directamente.
-                            </p>
                             <InputError message={errors.servicios_ofrecidos} className="mt-1.5" />
                         </div>
                     </div>
@@ -800,14 +836,16 @@ export default function Index({ perfil = null, profesional = null }) {
                             </p>
                         </div>
 
-                        <button
-                            type="button"
-                            onClick={agregarExperiencia}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition-colors shadow-xs"
-                        >
-                            <Plus className="w-4 h-4" />
-                            <span>Agregar experiencia</span>
-                        </button>
+                        <Tooltip text="Añadir un nuevo bloque cronológico vacío a su trayectoria." position="left">
+                            <button
+                                type="button"
+                                onClick={agregarExperiencia}
+                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition-colors shadow-xs"
+                            >
+                                <Plus className="w-4 h-4" />
+                                <span>Agregar experiencia</span>
+                            </button>
+                        </Tooltip>
                     </div>
 
                     <div className="p-6 sm:p-8 space-y-4">
@@ -824,14 +862,16 @@ export default function Index({ perfil = null, profesional = null }) {
                                         Agregue bloques cronológicos con período, cargo, institución y descripción de responsabilidades.
                                     </p>
                                 </div>
-                                <button
-                                    type="button"
-                                    onClick={agregarExperiencia}
-                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors"
-                                >
-                                    <Plus className="w-3.5 h-3.5 text-blue-600" />
-                                    <span>Agregar primer antecedente</span>
-                                </button>
+                                <Tooltip text="Crear el primer bloque vacío de experiencia profesional." position="top">
+                                    <button
+                                        type="button"
+                                        onClick={agregarExperiencia}
+                                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors"
+                                    >
+                                        <Plus className="w-3.5 h-3.5 text-blue-600" />
+                                        <span>Agregar primer antecedente</span>
+                                    </button>
+                                </Tooltip>
                             </div>
                         ) : (
                             <div className="space-y-4">
@@ -847,94 +887,123 @@ export default function Index({ perfil = null, profesional = null }) {
                                             </div>
 
                                             <div className="flex items-center gap-1.5">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => moverExperiencia(indice, -1)}
-                                                    disabled={indice === 0}
-                                                    className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40"
-                                                    title="Subir"
+                                                <Tooltip
+                                                    text={
+                                                        indice === 0
+                                                            ? 'Este antecedente ya se encuentra en la primera posición.'
+                                                            : 'Mover este antecedente una posición hacia arriba.'
+                                                    }
+                                                    position="top"
                                                 >
-                                                    <ArrowUp className="w-3.5 h-3.5" />
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => moverExperiencia(indice, 1)}
-                                                    disabled={indice === data.experiencia_cronologica.length - 1}
-                                                    className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40"
-                                                    title="Bajar"
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => moverExperiencia(indice, -1)}
+                                                        disabled={indice === 0}
+                                                        className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40"
+                                                    >
+                                                        <ArrowUp className="w-3.5 h-3.5" />
+                                                    </button>
+                                                </Tooltip>
+                                                <Tooltip
+                                                    text={
+                                                        indice === data.experiencia_cronologica.length - 1
+                                                            ? 'Este antecedente ya se encuentra en la última posición.'
+                                                            : 'Mover este antecedente una posición hacia abajo.'
+                                                    }
+                                                    position="top"
                                                 >
-                                                    <ArrowDown className="w-3.5 h-3.5" />
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => eliminarExperiencia(indice)}
-                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 border border-red-200 text-xs font-bold text-red-600 hover:bg-red-100 transition-colors"
-                                                    title="Eliminar antecedente"
-                                                >
-                                                    <Trash2 className="w-3.5 h-3.5" />
-                                                    <span>Quitar</span>
-                                                </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => moverExperiencia(indice, 1)}
+                                                        disabled={indice === data.experiencia_cronologica.length - 1}
+                                                        className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40"
+                                                    >
+                                                        <ArrowDown className="w-3.5 h-3.5" />
+                                                    </button>
+                                                </Tooltip>
+                                                <Tooltip text="Eliminar este bloque de experiencia de su perfil." position="top">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => eliminarExperiencia(indice)}
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 border border-red-200 text-xs font-bold text-red-600 hover:bg-red-100 transition-colors"
+                                                    >
+                                                        <Trash2 className="w-3.5 h-3.5" />
+                                                        <span>Quitar</span>
+                                                    </button>
+                                                </Tooltip>
                                             </div>
                                         </div>
 
                                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                             <div>
-                                                <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">
-                                                    Período
-                                                </label>
+                                                <div className="flex items-center gap-1.5 mb-1.5">
+                                                    <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                                                        Período
+                                                    </label>
+                                                    <IconoAyuda text="Rango de años o fechas en que desempeñó el cargo (por ejemplo, año de inicio y fin o vigencia actual)." />
+                                                </div>
                                                 <input
                                                     type="text"
                                                     value={item.periodo}
                                                     onChange={(e) =>
                                                         actualizarCampoExperiencia(indice, 'periodo', e.target.value)
                                                     }
-                                                    placeholder="Ej. 2020 - Presente"
+                                                    placeholder=""
                                                     className="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                                                 />
                                             </div>
 
                                             <div>
-                                                <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">
-                                                    Cargo / Rol
-                                                </label>
+                                                <div className="flex items-center gap-1.5 mb-1.5">
+                                                    <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                                                        Cargo / Rol
+                                                    </label>
+                                                    <IconoAyuda text="Título del puesto, jerarquía o función principal ejercida en ese período." />
+                                                </div>
                                                 <input
                                                     type="text"
                                                     value={item.cargo}
                                                     onChange={(e) =>
                                                         actualizarCampoExperiencia(indice, 'cargo', e.target.value)
                                                     }
-                                                    placeholder="Ej. Consultor Senior"
+                                                    placeholder=""
                                                     className="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                                                 />
                                             </div>
 
                                             <div>
-                                                <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">
-                                                    Institución / Empresa
-                                                </label>
+                                                <div className="flex items-center gap-1.5 mb-1.5">
+                                                    <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                                                        Institución / Empresa
+                                                    </label>
+                                                    <IconoAyuda text="Nombre de la firma, organismo público, empresa o institución académica." />
+                                                </div>
                                                 <input
                                                     type="text"
                                                     value={item.institucion}
                                                     onChange={(e) =>
                                                         actualizarCampoExperiencia(indice, 'institucion', e.target.value)
                                                     }
-                                                    placeholder="Ej. SEJ Consultora"
+                                                    placeholder=""
                                                     className="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                                                 />
                                             </div>
                                         </div>
 
                                         <div>
-                                            <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">
-                                                Responsabilidades y logros
-                                            </label>
+                                            <div className="flex items-center gap-1.5 mb-1.5">
+                                                <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                                                    Responsabilidades y logros
+                                                </label>
+                                                <IconoAyuda text="Sintetice las funciones clave, proyectos relevantes y resultados alcanzados en este rol." />
+                                            </div>
                                             <textarea
                                                 rows={2}
                                                 value={item.detalle}
                                                 onChange={(e) =>
                                                     actualizarCampoExperiencia(indice, 'detalle', e.target.value)
                                                 }
-                                                placeholder="Describa brevemente las funciones desempeñadas y resultados principales..."
+                                                placeholder=""
                                                 className="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                                             />
                                         </div>
@@ -966,33 +1035,46 @@ export default function Index({ perfil = null, profesional = null }) {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-end">
-                        <button
-                            type="button"
-                            onClick={handleCancelar}
-                            disabled={processing}
-                            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-400 transition-all disabled:opacity-50"
-                        >
-                            <RotateCcw className="w-4 h-4 text-slate-500" />
-                            <span>Cancelar</span>
-                        </button>
+                        <Tooltip text="Descartar cambios no guardados y restablecer los últimos datos guardados." position="top">
+                            <button
+                                type="button"
+                                onClick={handleCancelar}
+                                disabled={processing}
+                                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-400 transition-all disabled:opacity-50"
+                            >
+                                <RotateCcw className="w-4 h-4 text-slate-500" />
+                                <span>Cancelar</span>
+                            </button>
+                        </Tooltip>
 
-                        <button
-                            type="button"
-                            onClick={() => setMostrarVistaPrevia(true)}
-                            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-amber-500/60 bg-amber-50/50 text-xs sm:text-sm font-medium text-slate-900 hover:bg-amber-100/70 transition-all cursor-pointer"
-                        >
-                            <Eye className="w-4 h-4 text-amber-600" />
-                            <span>Vista Previa</span>
-                        </button>
+                        <Tooltip text="Previsualizar cómo verán su perfil los clientes en el portal público." position="top">
+                            <button
+                                type="button"
+                                onClick={() => setMostrarVistaPrevia(true)}
+                                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-amber-500/60 bg-amber-50/50 text-xs sm:text-sm font-medium text-slate-900 hover:bg-amber-100/70 transition-all cursor-pointer"
+                            >
+                                <Eye className="w-4 h-4 text-amber-600" />
+                                <span>Vista Previa</span>
+                            </button>
+                        </Tooltip>
 
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all disabled:opacity-60"
+                        <Tooltip
+                            text={
+                                processing
+                                    ? 'Guardando los cambios de su perfil profesional...'
+                                    : 'Guardar toda la información de su ficha profesional.'
+                            }
+                            position="top"
                         >
-                            <Save className="w-4 h-4" />
-                            <span>{processing ? 'Guardando cambios...' : 'Guardar Cambios'}</span>
-                        </button>
+                            <button
+                                type="submit"
+                                disabled={processing}
+                                className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all disabled:opacity-60"
+                            >
+                                <Save className="w-4 h-4" />
+                                <span>{processing ? 'Guardando cambios...' : 'Guardar Cambios'}</span>
+                            </button>
+                        </Tooltip>
                     </div>
                 </div>
             </form>
@@ -1024,14 +1106,16 @@ export default function Index({ perfil = null, profesional = null }) {
                                 VISTA PREVIA DEL PERFIL PÚBLICO
                             </span>
                         </div>
-                        <button
-                            type="button"
-                            onClick={() => setMostrarVistaPrevia(false)}
-                            className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-                            aria-label="Cerrar vista previa"
-                        >
-                            <X className="w-4 h-4" />
-                        </button>
+                        <Tooltip text="Cerrar la vista previa del perfil." position="left">
+                            <button
+                                type="button"
+                                onClick={() => setMostrarVistaPrevia(false)}
+                                className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                                aria-label="Cerrar vista previa"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+                        </Tooltip>
                     </div>
 
                     {/* Contenido del Modal con scroll interno si es necesario */}
