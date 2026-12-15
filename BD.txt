@@ -112,14 +112,6 @@ CREATE TABLE usuario_perfil (
 -- =====================================================================
 -- 4. PÁGINA PÚBLICA Y ADMISIÓN
 -- =====================================================================
-CREATE TABLE contenido_institucional (
-    id SERIAL PRIMARY KEY,
-    seccion VARCHAR(50) UNIQUE NOT NULL,
-    titulo VARCHAR(200),
-    contenido TEXT,
-    imagen_url VARCHAR(255)
-);
-
 CREATE TABLE solicitudes_contacto (
     id SERIAL PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
@@ -131,47 +123,4 @@ CREATE TABLE solicitudes_contacto (
     motivo_consulta TEXT NOT NULL,
     estado VARCHAR(50) DEFAULT 'Pendiente',
     fecha_solicitud TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
--- =====================================================================
--- 5. SERVICIOS Y PAQUETES
--- =====================================================================
-CREATE TABLE paquetes_atencion (
-    id SERIAL PRIMARY KEY,
-    nombre VARCHAR(100) NOT NULL,
-    descripcion TEXT,
-    honorario_base NUMERIC(12,2),
-    estado BOOLEAN DEFAULT TRUE
-);
-
-CREATE TABLE servicios (
-    id SERIAL PRIMARY KEY,
-    area_id INT REFERENCES areas(id) ON DELETE CASCADE,
-    nombre VARCHAR(150) NOT NULL,
-    descripcion TEXT,
-    arancel NUMERIC(12,2),
-    estado BOOLEAN DEFAULT TRUE
-);
-
--- =====================================================================
--- 6. CLIENTES Y PRESUPUESTOS
--- =====================================================================
-CREATE TABLE clientes (
-    id SERIAL PRIMARY KEY,
-    razon_social VARCHAR(200) NOT NULL,
-    cuit VARCHAR(20) UNIQUE NOT NULL,
-    regimen_fiscal VARCHAR(100) NOT NULL,
-    estado VARCHAR(50) DEFAULT 'Activo',
-    motivo_baja TEXT,
-    profesional_asignado_id INT REFERENCES users(id) ON DELETE SET NULL,
-    fecha_alta TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE presupuestos (
-    id SERIAL PRIMARY KEY,
-    cliente_id INT REFERENCES clientes(id) ON DELETE CASCADE,
-    fecha_emision DATE NOT NULL,
-    monto_total NUMERIC(12,2),
-    estado VARCHAR(50) DEFAULT 'Entregado',
-    archivo_pdf_url VARCHAR(255)
 );
