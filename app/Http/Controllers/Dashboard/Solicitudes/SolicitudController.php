@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class SolicitudController extends Controller
@@ -52,6 +53,35 @@ class SolicitudController extends Controller
         } catch (\Throwable $e) {
             // Silencioso ante contingencias de permisos DDL
         }
+    }
+
+    /**
+     * Verifica si ya existe una solicitud de contacto activa (nueva o en revisión)
+     * registrada con el mismo CUIT/CUIL, ignorando guiones, espacios y puntos.
+     */
+    private function existeSolicitudActivaConCuit(?string $cuit): bool
+    {
+        $cuitLimpio = trim((string) $cuit);
+        if ($cuitLimpio === '' || strtoupper($cuitLimpio) === 'S/D') {
+            return false;
+        }
+
+        $soloDigitos = preg_replace('/\D+/', '', $cuitLimpio);
+
+        $query = SolicitudContacto::query()
+            ->whereRaw("LOWER(TRIM(COALESCE(estado, ''))) IN ('nuevas', 'en_revision', 'pendiente')");
+
+        if ($soloDigitos !== '') {
+            if (DB::getDriverName() === 'pgsql') {
+                $query->whereRaw("REGEXP_REPLACE(COALESCE(cuit_cuil, ''), '[^0-9]', '', 'g') = ?", [$soloDigitos]);
+            } else {
+                $query->whereRaw("REPLACE(REPLACE(REPLACE(TRIM(COALESCE(cuit_cuil, '')), '-', ''), ' ', ''), '.', '') = ?", [$soloDigitos]);
+            }
+        } else {
+            $query->whereRaw('LOWER(TRIM(cuit_cuil)) = ?', [mb_strtolower($cuitLimpio)]);
+        }
+
+        return $query->exists();
     }
 
     /**
@@ -466,6 +496,15 @@ class SolicitudController extends Controller
             'estado' => 'nullable|string|in:nuevas,en_revision,respondidas,convertidas',
         ]);
 
+        $cuitIngresado = trim((string) ($validated['cuit_cuil'] ?? ''));
+        $estadoNuevo = $validated['estado'] ?? 'nuevas';
+
+        if (in_array($estadoNuevo, ['nuevas', 'en_revision'], true) && $this->existeSolicitudActivaConCuit($cuitIngresado)) {
+            throw ValidationException::withMessages([
+                'cuit_cuil' => 'Ya existe una solicitud activa (nueva o en revisión) registrada con este CUIT/CUIL.',
+            ]);
+        }
+
         $usuario = $request->user();
         $areaNombre = $validated['area'] ?? ($usuario?->area?->nombre ?? 'Contable y Tributaria');
         $areaModel = Area::whereRaw('LOWER(TRIM(nombre)) = ?', [mb_strtolower(trim($areaNombre))])->first();
@@ -474,7 +513,7 @@ class SolicitudController extends Controller
         $solicitudData = [
             'nombre' => $validated['nombre'],
             'apellido' => $validated['apellido'] ?? '',
-            'cuit_cuil' => $validated['cuit_cuil'] ?? 'S/D',
+            'cuit_cuil' => $cuitIngresado !== '' ? $cuitIngresado : 'S/D',
             'telefono' => $validated['telefono'],
             'correo' => $validated['correo'],
             'servicio_interes' => $validated['servicio_interes'] ?? 'Asesoría General',
@@ -834,7 +873,16 @@ class SolicitudController extends Controller
             $profesionalDestino = $profesionalQuery->first();
         }
 
-        $cuit = !empty($validated['cuit']) ? $validated['cuit'] : (!empty($validated['cuit_cuil']) ? $validated['cuit_cuil'] : 'S/D');
+        $cuit = trim((string) (!empty($validated['cuit']) ? $validated['cuit'] : (!empty($validated['cuit_cuil']) ? $validated['cuit_cuil'] : 'S/D')));
+
+        if ($this->existeSolicitudActivaConCuit($cuit)) {
+            $campoError = $request->has('cuit') ? 'cuit' : 'cuit_cuil';
+
+            throw ValidationException::withMessages([
+                $campoError => 'Ya existe una solicitud de contacto pendiente o en revisión con este CUIT/CUIL. Aguarde nuestra respuesta antes de enviar una nueva consulta.',
+            ]);
+        }
+
         $areaTexto = trim((string) ($validated['area'] ?? ''));
 
         if ($profesionalDestino) {

@@ -438,11 +438,23 @@ export default function Contact({ auth, sedes = [], areas = [], profesionalSelec
                                                 id="contact_cuit"
                                                 type="text"
                                                 required
+                                                aria-required="true"
+                                                aria-invalid={Boolean(errors.cuit || errors.cuit_cuil)}
                                                 value={formData.cuit}
-                                                onChange={(e) => setData('cuit', e.target.value)}
+                                                onChange={(e) => {
+                                                    setData('cuit', e.target.value);
+                                                    if (errors.cuit || errors.cuit_cuil) clearErrors('cuit', 'cuit_cuil');
+                                                }}
                                                 placeholder=""
-                                                className="w-full rounded-xl border border-gray-200 focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm"
+                                                className={`w-full rounded-xl border focus:ring-2 focus:ring-sej-highlight focus:border-sej-highlight py-3 px-4 text-sm ${
+                                                    (errors.cuit || errors.cuit_cuil) ? 'border-red-500 ring-1 ring-red-400 bg-red-50/20' : 'border-gray-200'
+                                                }`}
                                             />
+                                            {(errors.cuit || errors.cuit_cuil) && (
+                                                <p className="mt-1.5 text-xs text-red-600 font-medium">
+                                                    {errors.cuit || errors.cuit_cuil}
+                                                </p>
+                                            )}
                                         </div>
 
                                         {/* Área a mandar el correo (solo para consultas generales, oculto al contactar a un profesional específico) */}
