@@ -28,6 +28,7 @@ import TarjetasSolicitudes from './Components/TarjetasSolicitudes';
 import ModalDetalleSolicitud from './Components/ModalDetalleSolicitud';
 import ModalDerivarProfesional from './Components/ModalDerivarProfesional';
 import ModalEnviarCorreo from './Components/ModalEnviarCorreo';
+import ModalDeConfirmacion from '@/Components/ModalDeConfirmacion';
 import SelectorPicker from '@/Components/SelectorPicker';
 import CalendarioPicker from '@/Components/CalendarioPicker';
 import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
@@ -95,6 +96,8 @@ export default function Index({
     const [isModalDerivarOpen, setIsModalDerivarOpen] = useState(false);
     const [isModalCorreoOpen, setIsModalCorreoOpen] = useState(false);
     const [solicitudSeleccionada, setSolicitudSeleccionada] = useState(null);
+    const [confirmacion, setConfirmacion] = useState(null);
+    const [procesandoConfirmacion, setProcesandoConfirmacion] = useState(false);
 
     // Cambio de pestaña entre Bandeja General y Mis Consultas
     const handleCambiarBandeja = (nuevaBandeja) => {
@@ -255,18 +258,9 @@ export default function Index({
 
     // 3. Convertir a Cliente formal
     const handleConvertir = (solicitud) => {
-        if (!confirm(`¿Confirma convertir a "${solicitud.nombre}" en Cliente formal de SEJ Consultora?`)) {
-            return;
-        }
-
-        router.post(route('admision.convertir', solicitud.id), {}, {
-            preserveScroll: true,
-            onSuccess: () => {
-                toastExito(`¡${solicitud.nombre} convertida a Cliente formal!`, 'Conversión Exitosa');
-            },
-            onError: () => {
-                toastError('No se pudo convertir la solicitud a cliente', 'Error');
-            }
+        setConfirmacion({
+            tipo: 'convertir',
+            solicitud,
         });
     };
 
@@ -278,19 +272,52 @@ export default function Index({
 
     // 5. Eliminar / Descartar
     const handleEliminar = (id) => {
-        if (!confirm('¿Está seguro de descartar y eliminar esta solicitud? Esta acción no se puede deshacer.')) {
+        const solicitud = listaSolicitudes.find((item) => item.id === id) || null;
+        setConfirmacion({
+            tipo: 'eliminar',
+            id,
+            solicitud,
+        });
+    };
+
+    const handleEjecutarConfirmacion = () => {
+        if (!confirmacion) return;
+
+        setProcesandoConfirmacion(true);
+
+        if (confirmacion.tipo === 'convertir' && confirmacion.solicitud) {
+            const solicitud = confirmacion.solicitud;
+            router.post(route('admision.convertir', solicitud.id), {}, {
+                preserveScroll: true,
+                onSuccess: () => {
+                    toastExito(`¡${solicitud.nombre} convertida a Cliente formal!`, 'Conversión Exitosa');
+                },
+                onError: () => {
+                    toastError('No se pudo convertir la solicitud a cliente', 'Error');
+                },
+                onFinish: () => {
+                    setProcesandoConfirmacion(false);
+                    setConfirmacion(null);
+                },
+            });
             return;
         }
 
-        router.delete(route('admision.deshabilitar', id), {
-            preserveScroll: true,
-            onSuccess: () => {
-                toastInfo('Solicitud eliminada', 'Bandeja de Solicitudes');
-            },
-            onError: () => {
-                toastError('Error al intentar eliminar la solicitud', 'Error');
-            }
-        });
+        if (confirmacion.tipo === 'eliminar') {
+            router.delete(route('admision.deshabilitar', confirmacion.id), {
+                preserveScroll: true,
+                onSuccess: () => {
+                    toastInfo('Solicitud eliminada', 'Bandeja de Solicitudes');
+                },
+                onError: () => {
+                    toastError('Error al intentar eliminar la solicitud', 'Error');
+                },
+                onFinish: () => {
+                    setProcesandoConfirmacion(false);
+                    setConfirmacion(null);
+                },
+            });
+        }
     };
 
     return (
@@ -790,6 +817,49 @@ export default function Index({
                     onEnviar={handleConfirmarEnviarCorreo}
                 />
             )}
+
+            {/* Modal de Confirmación de Acciones */}
+            <ModalDeConfirmacion
+                isOpen={Boolean(confirmacion)}
+                onClose={() => setConfirmacion(null)}
+                onConfirm={handleEjecutarConfirmacion}
+                procesando={procesandoConfirmacion}
+                variante={confirmacion?.tipo === 'eliminar' ? 'peligro' : 'exito'}
+                titulo={
+                    confirmacion?.tipo === 'eliminar'
+                        ? 'Descartar solicitud'
+                        : 'Convertir a cliente formal'
+                }
+                mensaje={
+                    confirmacion?.tipo === 'eliminar' ? (
+                        confirmacion?.solicitud?.nombre ? (
+                            <>
+                                ¿Está seguro de descartar y eliminar la solicitud de{' '}
+                                <span className="font-semibold text-slate-900">
+                                    {confirmacion.solicitud.nombre}
+                                </span>
+                                ?
+                            </>
+                        ) : (
+                            '¿Está seguro de descartar y eliminar esta solicitud?'
+                        )
+                    ) : confirmacion?.solicitud ? (
+                        <>
+                            ¿Confirma convertir a{' '}
+                            <span className="font-semibold text-slate-900">
+                                {confirmacion.solicitud.nombre}
+                            </span>{' '}
+                            en Cliente formal de SEJ Consultora?
+                        </>
+                    ) : ''
+                }
+                detalle={
+                    confirmacion?.tipo === 'eliminar'
+                        ? 'Esta acción no se puede deshacer.'
+                        : 'Los datos de la solicitud quedarán registrados como cliente formal.'
+                }
+                textoConfirmar={confirmacion?.tipo === 'eliminar' ? 'Eliminar' : 'Convertir'}
+            />
         </>
     );
 }

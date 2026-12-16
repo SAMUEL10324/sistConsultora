@@ -4,6 +4,7 @@ import { Head, usePage, router } from '@inertiajs/react';
 import BarraFiltros from './Components/BarraFiltros';
 import TablaUsuarios from './Components/TablaUsuarios';
 import ModalFormularioUsuario from './Components/ModalFormularioUsuario';
+import ModalDeConfirmacion from '@/Components/ModalDeConfirmacion';
 import Tooltip from '@/Components/Tooltip';
 import { toastError, toastExito, toastInfo } from '@/composables/useToast';
 
@@ -11,6 +12,8 @@ export default function Index({ auth }) {
     const { usuarios, filters, sedes, areas, perfiles, flash } = usePage().props;
     const [isFormModalOpen, setIsFormModalOpen] = useState(false);
     const [selectedUser, setSelectedUser] = useState(null);
+    const [usuarioAConfirmar, setUsuarioAConfirmar] = useState(null);
+    const [procesandoEstado, setProcesandoEstado] = useState(false);
     const usuarioAutenticadoId = auth?.user?.id;
 
     useEffect(() => {
@@ -39,11 +42,20 @@ export default function Index({ auth }) {
             return;
         }
 
-        if (confirm(`¿Está seguro de cambiar el estado de ${usuario.name}?`)) {
-            router.patch(route('admin.usuarios.cambiar_estado', usuario.id), {}, {
-                preserveScroll: true
-            });
-        }
+        setUsuarioAConfirmar(usuario);
+    };
+
+    const handleConfirmarCambioEstado = () => {
+        if (!usuarioAConfirmar) return;
+
+        setProcesandoEstado(true);
+        router.patch(route('admin.usuarios.cambiar_estado', usuarioAConfirmar.id), {}, {
+            preserveScroll: true,
+            onFinish: () => {
+                setProcesandoEstado(false);
+                setUsuarioAConfirmar(null);
+            },
+        });
     };
 
     return (
@@ -93,6 +105,32 @@ export default function Index({ auth }) {
                 sedes={sedes}
                 areas={areas}
                 perfiles={perfiles}
+            />
+
+            <ModalDeConfirmacion
+                isOpen={Boolean(usuarioAConfirmar)}
+                onClose={() => setUsuarioAConfirmar(null)}
+                onConfirm={handleConfirmarCambioEstado}
+                procesando={procesandoEstado}
+                variante={usuarioAConfirmar?.estado ? 'peligro' : 'exito'}
+                titulo={usuarioAConfirmar?.estado ? 'Deshabilitar usuario' : 'Reactivar usuario'}
+                mensaje={
+                    usuarioAConfirmar ? (
+                        <>
+                            ¿Está seguro de {usuarioAConfirmar.estado ? 'deshabilitar' : 'reactivar'} a{' '}
+                            <span className="font-semibold text-slate-900">
+                                {usuarioAConfirmar.name} {usuarioAConfirmar.apellido}
+                            </span>
+                            ?
+                        </>
+                    ) : ''
+                }
+                detalle={
+                    usuarioAConfirmar?.estado
+                        ? 'Se suspenderá su acceso al sistema sin eliminar su registro ni su historial.'
+                        : 'El usuario volverá a tener acceso al sistema con sus perfiles asignados.'
+                }
+                textoConfirmar={usuarioAConfirmar?.estado ? 'Deshabilitar' : 'Reactivar'}
             />
         </>
     );

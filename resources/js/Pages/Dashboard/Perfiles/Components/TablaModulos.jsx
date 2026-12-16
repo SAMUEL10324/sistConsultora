@@ -1,13 +1,28 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Settings, Trash2, RotateCcw } from 'lucide-react';
 import { router } from '@inertiajs/react';
 import Tooltip from '@/Components/Tooltip';
+import ModalDeConfirmacion from '@/Components/ModalDeConfirmacion';
 
 export default function TablaModulos({ modules = [], onNew, onEdit }) {
+    const [moduloAConfirmar, setModuloAConfirmar] = useState(null);
+    const [procesando, setProcesando] = useState(false);
+
     const handleDisable = (item) => {
-        if (confirm(`¿Estás seguro de que deseas deshabilitar el módulo "${item.nombre}"?`)) {
-            router.delete(route('admin.modulos.deshabilitar', item.id));
-        }
+        setModuloAConfirmar(item);
+    };
+
+    const handleConfirmarDeshabilitar = () => {
+        if (!moduloAConfirmar) return;
+
+        setProcesando(true);
+        router.delete(route('admin.modulos.deshabilitar', moduloAConfirmar.id), {
+            preserveScroll: true,
+            onFinish: () => {
+                setProcesando(false);
+                setModuloAConfirmar(null);
+            },
+        });
     };
 
     const getInitials = (nombre) => {
@@ -132,6 +147,25 @@ export default function TablaModulos({ modules = [], onNew, onEdit }) {
                     </tbody>
                 </table>
             </div>
+
+            <ModalDeConfirmacion
+                isOpen={Boolean(moduloAConfirmar)}
+                onClose={() => setModuloAConfirmar(null)}
+                onConfirm={handleConfirmarDeshabilitar}
+                procesando={procesando}
+                variante="peligro"
+                titulo="Deshabilitar módulo"
+                mensaje={
+                    moduloAConfirmar ? (
+                        <>
+                            ¿Está seguro de que desea deshabilitar el módulo{' '}
+                            <span className="font-semibold text-slate-900">"{moduloAConfirmar.nombre}"</span>?
+                        </>
+                    ) : ''
+                }
+                detalle="El módulo dejará de estar activo sin eliminar su historial ni su configuración."
+                textoConfirmar="Deshabilitar"
+            />
         </div>
     );
 }

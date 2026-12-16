@@ -5,6 +5,7 @@ import HeaderAreas from './Components/HeaderAreas';
 import GridAreas from './Components/GridAreas';
 import ModalArea from './Components/ModalArea';
 import ModalIntegracionCatalogos from './Components/ModalIntegracionCatalogos';
+import ModalDeConfirmacion from '@/Components/ModalDeConfirmacion';
 
 export default function Index({ auth, areas = [], profesionales = [] }) {
     const pageProps = usePage().props;
@@ -18,6 +19,8 @@ export default function Index({ auth, areas = [], profesionales = [] }) {
     // Selected Area States (separados para evitar datos residuales entre modales)
     const [editingArea, setEditingArea] = useState(null);
     const [selectedArea, setSelectedArea] = useState(null);
+    const [areaAConfirmar, setAreaAConfirmar] = useState(null);
+    const [procesandoEstado, setProcesandoEstado] = useState(false);
 
     // Handlers
     const handleOpenCreateModal = () => {
@@ -36,12 +39,32 @@ export default function Index({ auth, areas = [], profesionales = [] }) {
     };
 
     const handleToggleStatus = (area) => {
-        if (area.estado === 'ACTIVO' || area.estado === true) {
-            router.delete(route('dashboard.areas.deshabilitar', area.id));
+        setAreaAConfirmar(area);
+    };
+
+    const handleConfirmarCambioEstado = () => {
+        if (!areaAConfirmar) return;
+
+        const estaActiva = areaAConfirmar.estado === 'ACTIVO' || areaAConfirmar.estado === true;
+        setProcesandoEstado(true);
+        const opciones = {
+            preserveScroll: true,
+            onFinish: () => {
+                setProcesandoEstado(false);
+                setAreaAConfirmar(null);
+            },
+        };
+
+        if (estaActiva) {
+            router.delete(route('dashboard.areas.deshabilitar', areaAConfirmar.id), opciones);
         } else {
-            router.patch(route('dashboard.areas.activar', area.id));
+            router.patch(route('dashboard.areas.activar', areaAConfirmar.id), {}, opciones);
         }
     };
+
+    const areaConfirmActiva = Boolean(
+        areaAConfirmar && (areaAConfirmar.estado === 'ACTIVO' || areaAConfirmar.estado === true)
+    );
 
     const handleOpenCatalogos = (area) => {
         setSelectedArea(area);
@@ -89,6 +112,29 @@ export default function Index({ auth, areas = [], profesionales = [] }) {
                 onClose={() => setIsModalCatalogosOpen(false)} 
                 area={selectedArea}
                 profesionales={listaProfesionales}
+            />
+
+            <ModalDeConfirmacion
+                isOpen={Boolean(areaAConfirmar)}
+                onClose={() => setAreaAConfirmar(null)}
+                onConfirm={handleConfirmarCambioEstado}
+                procesando={procesandoEstado}
+                variante={areaConfirmActiva ? 'peligro' : 'exito'}
+                titulo={areaConfirmActiva ? 'Deshabilitar área técnica' : 'Reactivar área técnica'}
+                mensaje={
+                    areaAConfirmar ? (
+                        <>
+                            ¿Está seguro de {areaConfirmActiva ? 'deshabilitar' : 'reactivar'} el área{' '}
+                            <span className="font-semibold text-slate-900">"{areaAConfirmar.nombre}"</span>?
+                        </>
+                    ) : ''
+                }
+                detalle={
+                    areaConfirmActiva
+                        ? 'El área dejará de estar disponible para nuevas asignaciones sin perder sus registros históricos.'
+                        : 'El área volverá a estar habilitada en el sistema.'
+                }
+                textoConfirmar={areaConfirmActiva ? 'Deshabilitar' : 'Reactivar'}
             />
         </DashboardLayout>
     );

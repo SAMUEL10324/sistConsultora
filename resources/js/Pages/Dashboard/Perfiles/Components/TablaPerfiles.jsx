@@ -1,20 +1,47 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Settings, Trash2, RotateCcw } from 'lucide-react';
 import { router } from '@inertiajs/react';
 import Tooltip from '@/Components/Tooltip';
+import ModalDeConfirmacion from '@/Components/ModalDeConfirmacion';
 
 export default function TablaPerfiles({ profiles = [], onNew, onEdit, onConfig }) {
+    const [perfilAConfirmar, setPerfilAConfirmar] = useState(null);
+    const [procesando, setProcesando] = useState(false);
+
     const handleToggleState = (item) => {
-        if (item.estado) {
-            if (confirm(`¿Estás seguro de que deseas deshabilitar el perfil "${item.nombre}"?`)) {
-                router.delete(route('admin.perfiles.deshabilitar', item.id));
-            }
+        setPerfilAConfirmar(item);
+    };
+
+    const handleConfirmarToggle = () => {
+        if (!perfilAConfirmar) return;
+
+        const estaActivo =
+            perfilAConfirmar.estado === true ||
+            perfilAConfirmar.estado === 1 ||
+            perfilAConfirmar.estado === 'Activo';
+
+        setProcesando(true);
+        const opciones = {
+            preserveScroll: true,
+            onFinish: () => {
+                setProcesando(false);
+                setPerfilAConfirmar(null);
+            },
+        };
+
+        if (estaActivo) {
+            router.delete(route('admin.perfiles.deshabilitar', perfilAConfirmar.id), opciones);
         } else {
-            if (confirm(`¿Estás seguro de que deseas reactivar el perfil "${item.nombre}"?`)) {
-                router.patch(route('admin.perfiles.reactivar', item.id));
-            }
+            router.patch(route('admin.perfiles.reactivar', perfilAConfirmar.id), {}, opciones);
         }
     };
+
+    const perfilConfirmActivo = Boolean(
+        perfilAConfirmar &&
+            (perfilAConfirmar.estado === true ||
+                perfilAConfirmar.estado === 1 ||
+                perfilAConfirmar.estado === 'Activo')
+    );
 
     // Helper para iniciales de 2 letras (ej. Titular -> TI, Contador -> CO, Responsable -> RE, Auditor -> AU)
     const getInitials = (nombre) => {
@@ -153,6 +180,29 @@ export default function TablaPerfiles({ profiles = [], onNew, onEdit, onConfig }
                     </tbody>
                 </table>
             </div>
+
+            <ModalDeConfirmacion
+                isOpen={Boolean(perfilAConfirmar)}
+                onClose={() => setPerfilAConfirmar(null)}
+                onConfirm={handleConfirmarToggle}
+                procesando={procesando}
+                variante={perfilConfirmActivo ? 'peligro' : 'exito'}
+                titulo={perfilConfirmActivo ? 'Deshabilitar perfil' : 'Reactivar perfil'}
+                mensaje={
+                    perfilAConfirmar ? (
+                        <>
+                            ¿Está seguro de que desea {perfilConfirmActivo ? 'deshabilitar' : 'reactivar'} el perfil{' '}
+                            <span className="font-semibold text-slate-900">"{perfilAConfirmar.nombre}"</span>?
+                        </>
+                    ) : ''
+                }
+                detalle={
+                    perfilConfirmActivo
+                        ? 'El perfil quedará inactivo sin eliminar su registro histórico.'
+                        : 'El perfil volverá a estar disponible para ser asignado a usuarios.'
+                }
+                textoConfirmar={perfilConfirmActivo ? 'Deshabilitar' : 'Reactivar'}
+            />
         </div>
     );
 }
