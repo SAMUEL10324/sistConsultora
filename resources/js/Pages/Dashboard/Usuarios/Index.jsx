@@ -1,15 +1,27 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import DashboardLayout from '@/Layouts/DashboardLayout';
 import { Head, usePage, router } from '@inertiajs/react';
 import BarraFiltros from './Components/BarraFiltros';
 import TablaUsuarios from './Components/TablaUsuarios';
 import ModalFormularioUsuario from './Components/ModalFormularioUsuario';
 import Tooltip from '@/Components/Tooltip';
+import { toastError, toastExito, toastInfo } from '@/composables/useToast';
 
 export default function Index({ auth }) {
-    const { usuarios, filters, sedes, areas, perfiles } = usePage().props;
+    const { usuarios, filters, sedes, areas, perfiles, flash } = usePage().props;
     const [isFormModalOpen, setIsFormModalOpen] = useState(false);
     const [selectedUser, setSelectedUser] = useState(null);
+    const usuarioAutenticadoId = auth?.user?.id;
+
+    useEffect(() => {
+        if (flash?.error) {
+            toastError(flash.error, 'Gestión de Usuarios');
+        } else if (flash?.warning) {
+            toastInfo(flash.warning, 'Aviso');
+        } else if (flash?.success) {
+            toastExito(flash.success, 'Gestión de Usuarios');
+        }
+    }, [flash]);
 
     const handleCreate = () => {
         setSelectedUser(null);
@@ -22,6 +34,11 @@ export default function Index({ auth }) {
     };
 
     const handleToggleStatus = (usuario) => {
+        if (Number(usuario.id) === Number(usuarioAutenticadoId)) {
+            toastError('No puede deshabilitar su propia cuenta mientras se encuentra en sesión.', 'Acción no permitida');
+            return;
+        }
+
         if (confirm(`¿Está seguro de cambiar el estado de ${usuario.name}?`)) {
             router.patch(route('admin.usuarios.cambiar_estado', usuario.id), {}, {
                 preserveScroll: true
@@ -64,6 +81,7 @@ export default function Index({ auth }) {
                         usuarios={usuarios}
                         onEdit={handleEdit}
                         onToggleStatus={handleToggleStatus}
+                        usuarioAutenticadoId={usuarioAutenticadoId}
                     />
                 </div>
             </div>

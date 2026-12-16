@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Http\Middleware\VerificarUsuarioActivo;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -42,13 +43,29 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $credenciales = $this->only('email', 'password');
+        $proveedor = Auth::guard('web')->getProvider();
+        $usuario = $proveedor->retrieveByCredentials($credenciales);
+
+        if (! $usuario || ! $proveedor->validateCredentials($usuario, $credenciales)) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
             ]);
         }
+
+        if (! $usuario->estado) {
+            RateLimiter::hit($this->throttleKey());
+
+            throw ValidationException::withMessages([
+                'cuenta' => VerificarUsuarioActivo::MENSAJE_CUENTA_DESHABILITADA,
+            ]);
+        }
+
+        $proveedor->rehashPasswordIfRequired($usuario, $credenciales);
+
+        Auth::guard('web')->login($usuario, $this->boolean('remember'));
 
         RateLimiter::clear($this->throttleKey());
     }

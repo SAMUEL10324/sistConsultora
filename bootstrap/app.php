@@ -21,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'permission' => \App\Http\Middleware\CheckPermission::class,
+            'usuario.activo' => \App\Http\Middleware\VerificarUsuarioActivo::class,
             'forzar.cambio.contrasena' => \App\Http\Middleware\ForzarCambioContrasena::class,
         ]);
     })

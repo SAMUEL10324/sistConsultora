@@ -109,9 +109,26 @@ class UserController extends Controller
     /**
      * Activa o desactiva lógicamente al usuario.
      */
-    public function cambiarEstado(User $usuario)
+    public function cambiarEstado(Request $request, User $usuario)
     {
-        $usuario->estado = !$usuario->estado;
+        if ((int) $request->user()?->id === (int) $usuario->id) {
+            $mensaje = 'No puede deshabilitar su propia cuenta mientras se encuentra en sesión.';
+
+            if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+                return response()->json([
+                    'message' => $mensaje,
+                ], 422);
+            }
+
+            return redirect()->back()->with('error', $mensaje);
+        }
+
+        $usuario->estado = ! $usuario->estado;
+
+        if (! $usuario->estado) {
+            $usuario->setRememberToken(null);
+        }
+
         $usuario->save();
 
         $statusMessage = $usuario->estado ? 'activado' : 'desactivado';

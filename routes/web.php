@@ -310,10 +310,10 @@ Route::get('/dashboard', function () {
 
     // 4. Vista general del Dashboard
     return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified', 'forzar.cambio.contrasena'])->name('dashboard');
+})->middleware(['auth', 'usuario.activo', 'verified', 'forzar.cambio.contrasena'])->name('dashboard');
 
 // Bandeja de Solicitud (RF-5 / Admisión)
-Route::middleware(['auth', 'verified', 'forzar.cambio.contrasena'])->prefix('dashboard/admision')->name('admision.')->group(function () {
+Route::middleware(['auth', 'usuario.activo', 'verified', 'forzar.cambio.contrasena'])->prefix('dashboard/admision')->name('admision.')->group(function () {
     Route::get('/', [SolicitudController::class, 'ver'])
         ->middleware('permission:admision.solicitudes.ver|admision.bandeja_profesional.ver')
         ->name('ver');
@@ -345,14 +345,14 @@ Route::middleware(['auth', 'verified', 'forzar.cambio.contrasena'])->prefix('das
 
 
 // Rutas de Perfil (Breeze)
-Route::middleware(['auth', 'forzar.cambio.contrasena'])->group(function () {
+Route::middleware(['auth', 'usuario.activo', 'forzar.cambio.contrasena'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
 // Grupo de Rutas Administrativas
-Route::middleware(['auth', 'verified', 'forzar.cambio.contrasena'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'usuario.activo', 'verified', 'forzar.cambio.contrasena'])->prefix('admin')->name('admin.')->group(function () {
 
     // --------------------------------------------------------
     // Seguridad: Perfiles, Módulos y Permisos
@@ -424,7 +424,7 @@ Route::middleware(['auth', 'verified', 'forzar.cambio.contrasena'])->prefix('adm
 });
 
 // Grupo de Rutas del Dashboard (Módulos Operativos)
-Route::middleware(['auth', 'verified', 'forzar.cambio.contrasena'])->prefix('dashboard')->name('dashboard.')->group(function () {
+Route::middleware(['auth', 'usuario.activo', 'verified', 'forzar.cambio.contrasena'])->prefix('dashboard')->name('dashboard.')->group(function () {
     // --------------------------------------------------------
     // Gestión de Sedes Provinciales
     // --------------------------------------------------------

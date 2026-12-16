@@ -3,7 +3,7 @@ import { MapPin, Mail, Phone, ChevronLeft, ChevronRight, Edit, Ban, CheckCircle 
 import { Link } from '@inertiajs/react';
 import Tooltip from '@/Components/Tooltip';
 
-export default function TablaUsuarios({ usuarios, onEdit, onToggleStatus }) {
+export default function TablaUsuarios({ usuarios, onEdit, onToggleStatus, usuarioAutenticadoId }) {
     return (
         <div className="border border-gray-200 rounded-xl bg-white shadow-sm overflow-hidden flex flex-col">
             <div className="table-wrap flex-1">
@@ -20,7 +20,10 @@ export default function TablaUsuarios({ usuarios, onEdit, onToggleStatus }) {
                         </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-100">
-                        {usuarios.data && usuarios.data.map((usuario) => (
+                        {usuarios.data && usuarios.data.map((usuario) => {
+                            const esUsuarioActual = Number(usuario.id) === Number(usuarioAutenticadoId);
+
+                            return (
                             <tr key={usuario.id} className="hover:bg-gray-50/50 transition-colors">
                                 <td className="px-6 py-4 whitespace-nowrap">
                                     <div className="flex items-center">
@@ -79,15 +82,26 @@ export default function TablaUsuarios({ usuarios, onEdit, onToggleStatus }) {
                                         </Tooltip>
                                         <Tooltip
                                             text={
-                                                usuario.estado
-                                                    ? 'Deshabilitar acceso del usuario sin eliminar su registro.'
-                                                    : 'Reactivar acceso del usuario al sistema.'
+                                                esUsuarioActual
+                                                    ? 'No puede deshabilitar su propia cuenta mientras se encuentra en sesión.'
+                                                    : usuario.estado
+                                                        ? 'Deshabilitar acceso del usuario sin eliminar su registro.'
+                                                        : 'Reactivar acceso del usuario al sistema.'
                                             }
                                             position="top"
                                         >
                                             <button
-                                                onClick={() => onToggleStatus(usuario)}
-                                                className={`p-1.5 border border-gray-200 rounded-lg transition-colors focus:outline-none ${usuario.estado ? 'text-red-500 hover:bg-red-50' : 'text-green-500 hover:bg-green-50'}`}
+                                                type="button"
+                                                disabled={esUsuarioActual}
+                                                aria-disabled={esUsuarioActual}
+                                                onClick={() => !esUsuarioActual && onToggleStatus(usuario)}
+                                                className={`p-1.5 border border-gray-200 rounded-lg transition-colors focus:outline-none ${
+                                                    esUsuarioActual
+                                                        ? 'bg-gray-100 text-gray-300 cursor-not-allowed'
+                                                        : usuario.estado
+                                                            ? 'text-red-500 hover:bg-red-50'
+                                                            : 'text-green-500 hover:bg-green-50'
+                                                }`}
                                             >
                                                 {usuario.estado ? <Ban className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
                                             </button>
@@ -95,7 +109,8 @@ export default function TablaUsuarios({ usuarios, onEdit, onToggleStatus }) {
                                     </div>
                                 </td>
                             </tr>
-                        ))}
+                            );
+                        })}
                         {(!usuarios.data || usuarios.data.length === 0) && (
                             <tr>
                                 <td colSpan="7" className="px-6 py-8 text-center text-gray-500 text-sm">

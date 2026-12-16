@@ -1,17 +1,24 @@
 import { useState } from 'react';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import AuthSplitLayout from '@/Layouts/AuthSplitLayout';
 import InputError from '@/Components/InputError';
 import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
 import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, ShieldAlert } from 'lucide-react';
 
 export default function Login({ status, canResetPassword }) {
+    const { props } = usePage();
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
         password: '',
     });
 
     const [showPassword, setShowPassword] = useState(false);
+
+    const mensajeThrottle = errors.throttle || props.errors?.throttle;
+    const mensajeCuentaDeshabilitada =
+        errors.cuenta ||
+        props.errors?.cuenta ||
+        (!mensajeThrottle ? props.flash?.error : null);
 
     const submit = (e) => {
         e.preventDefault();
@@ -54,8 +61,26 @@ export default function Login({ status, canResetPassword }) {
                 </div>
             )}
 
+            {/* Alerta de Cuenta Deshabilitada (Expulsión o Bloqueo en Login) */}
+            {mensajeCuentaDeshabilitada && (
+                <div
+                    role="alert"
+                    className="mb-6 rounded-xl bg-red-50 border border-red-200 border-l-4 border-l-red-600 p-4 text-sm text-red-800 animate-fade-in-up-stagger flex items-start gap-3 shadow-sm"
+                >
+                    <ShieldAlert className="w-5 h-5 text-red-600 mt-0.5 shrink-0 stroke-[2]" />
+                    <div>
+                        <strong className="block font-semibold text-red-900 mb-0.5">
+                            Cuenta deshabilitada
+                        </strong>
+                        <span className="text-red-700 text-sm font-normal leading-relaxed">
+                            {mensajeCuentaDeshabilitada}
+                        </span>
+                    </div>
+                </div>
+            )}
+
             {/* Alerta de Límite de Intentos (Rate Limiting) */}
-            {errors.throttle && (
+            {mensajeThrottle && (
                 <div
                     role="alert"
                     className="mb-6 rounded-xl bg-red-50 border border-red-200 border-l-4 border-l-red-600 p-4 text-sm text-red-800 animate-fade-in-up-stagger flex items-start gap-3 shadow-sm"
@@ -66,7 +91,7 @@ export default function Login({ status, canResetPassword }) {
                             Límite de intentos alcanzado
                         </strong>
                         <span className="text-red-700 text-sm font-normal leading-relaxed">
-                            {errors.throttle}
+                            {mensajeThrottle}
                         </span>
                     </div>
                 </div>

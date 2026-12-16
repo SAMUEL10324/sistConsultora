@@ -40,34 +40,36 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    Route::get('verify-email', EmailVerificationPromptController::class)
-        ->name('verification.notice');
+    Route::middleware('usuario.activo')->group(function () {
+        Route::get('verify-email', EmailVerificationPromptController::class)
+            ->name('verification.notice');
 
-    Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
-        ->middleware(['signed', 'throttle:6,1'])
-        ->name('verification.verify');
+        Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
+            ->middleware(['signed', 'throttle:6,1'])
+            ->name('verification.verify');
 
-    Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
-        ->middleware('throttle:6,1')
-        ->name('verification.send');
+        Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
+            ->middleware('throttle:6,1')
+            ->name('verification.send');
 
-    Route::get('cambiar-contrasena-obligatorio', [CambioContrasenaObligatorioController::class, 'mostrar'])
-        ->name('password.force.show');
+        Route::get('cambiar-contrasena-obligatorio', [CambioContrasenaObligatorioController::class, 'mostrar'])
+            ->name('password.force.show');
 
-    Route::put('cambiar-contrasena-obligatorio', [CambioContrasenaObligatorioController::class, 'actualizar'])
-        ->middleware('throttle:auth-cambio-contrasena-obligatorio')
-        ->name('password.force.update');
+        Route::put('cambiar-contrasena-obligatorio', [CambioContrasenaObligatorioController::class, 'actualizar'])
+            ->middleware('throttle:auth-cambio-contrasena-obligatorio')
+            ->name('password.force.update');
 
-    Route::get('confirm-password', [ConfirmablePasswordController::class, 'show'])
-        ->middleware('forzar.cambio.contrasena')
-        ->name('password.confirm');
+        Route::get('confirm-password', [ConfirmablePasswordController::class, 'show'])
+            ->middleware('forzar.cambio.contrasena')
+            ->name('password.confirm');
 
-    Route::post('confirm-password', [ConfirmablePasswordController::class, 'store'])
-        ->middleware('forzar.cambio.contrasena');
+        Route::post('confirm-password', [ConfirmablePasswordController::class, 'store'])
+            ->middleware('forzar.cambio.contrasena');
 
-    Route::put('password', [PasswordController::class, 'update'])
-        ->middleware('forzar.cambio.contrasena')
-        ->name('password.update');
+        Route::put('password', [PasswordController::class, 'update'])
+            ->middleware('forzar.cambio.contrasena')
+            ->name('password.update');
+    });
 
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
