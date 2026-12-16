@@ -80,6 +80,24 @@ export default function CambiarContrasenaObligatorio() {
                 </p>
             </div>
 
+            {/* Alerta de Límite de Intentos (Rate Limiting) */}
+            {errors.throttle && (
+                <div
+                    role="alert"
+                    className="mb-6 rounded-xl bg-red-50 border border-red-200 border-l-4 border-l-red-600 p-4 text-sm text-red-800 animate-fade-in-up-stagger flex items-start gap-3 shadow-sm"
+                >
+                    <ShieldAlert className="w-5 h-5 text-red-600 mt-0.5 shrink-0 stroke-[2]" />
+                    <div>
+                        <strong className="block font-semibold text-red-900 mb-0.5">
+                            Límite de intentos alcanzado
+                        </strong>
+                        <span className="text-red-700 text-sm font-normal leading-relaxed">
+                            {errors.throttle}
+                        </span>
+                    </div>
+                </div>
+            )}
+
             {/* Tarjeta del Formulario */}
             <div className="rounded-xl bg-[#f5f7fb]/60 border border-slate-200/80 p-6 shadow-lg animate-fade-in-up-stagger animation-delay-150">
                 <form onSubmit={submit} className="space-y-5">

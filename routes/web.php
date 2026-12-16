@@ -18,7 +18,6 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use App\Http\Controllers\Dashboard\Profesionales\PerfilProfesionalController;
-use App\Http\Controllers\Dashboard\Profesionales\ProfesionalesController;
 
 $obtenerProfesionalesPublicosActivos = function (): array {
     try {
@@ -487,14 +486,11 @@ Route::middleware(['auth', 'verified', 'forzar.cambio.contrasena'])->prefix('das
     });
 
     // --------------------------------------------------------
-    // Profesionales (Autogestión RF-14) y Perfil Profesional (RF-13.1)
+    // Perfil Profesional (RF-13.1)
     // --------------------------------------------------------
     Route::prefix('profesionales')->group(function () {
-        Route::get('/', [ProfesionalesController::class, 'editar'])
-            ->name('profesionales.editar');
-
-        Route::match(['post', 'put', 'patch'], '/', [ProfesionalesController::class, 'actualizar'])
-            ->name('profesionales.actualizar');
+        Route::redirect('/', '/dashboard/profesionales/perfil')
+            ->name('profesionales.inicio');
 
         Route::get('/perfil', [PerfilProfesionalController::class, 'inicio'])
             ->middleware('permission:profesionales.perfil.ver')

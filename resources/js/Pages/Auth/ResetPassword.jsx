@@ -3,7 +3,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import AuthSplitLayout from '@/Layouts/AuthSplitLayout';
 import InputError from '@/Components/InputError';
 import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail, ShieldAlert } from 'lucide-react';
 
 export default function ResetPassword({ token, email }) {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -51,6 +51,24 @@ export default function ResetPassword({ token, email }) {
                     Ingresá tu correo electrónico y elegí una nueva contraseña para tu cuenta.
                 </p>
             </div>
+
+            {/* Alerta de Límite de Intentos (Rate Limiting) */}
+            {errors.throttle && (
+                <div
+                    role="alert"
+                    className="mb-6 rounded-xl bg-red-50 border border-red-200 border-l-4 border-l-red-600 p-4 text-sm text-red-800 animate-fade-in-up-stagger flex items-start gap-3 shadow-sm"
+                >
+                    <ShieldAlert className="w-5 h-5 text-red-600 mt-0.5 shrink-0 stroke-[2]" />
+                    <div>
+                        <strong className="block font-semibold text-red-900 mb-0.5">
+                            Límite de intentos alcanzado
+                        </strong>
+                        <span className="text-red-700 text-sm font-normal leading-relaxed">
+                            {errors.throttle}
+                        </span>
+                    </div>
+                </div>
+            )}
 
             {/* Formulario */}
             <form onSubmit={submit} className="space-y-5">

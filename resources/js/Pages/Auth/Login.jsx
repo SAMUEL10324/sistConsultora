@@ -3,7 +3,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import AuthSplitLayout from '@/Layouts/AuthSplitLayout';
 import InputError from '@/Components/InputError';
 import Tooltip, { IconoAyuda } from '@/Components/Tooltip';
-import { ArrowRight, CheckCircle2, Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, ShieldAlert } from 'lucide-react';
 
 export default function Login({ status, canResetPassword }) {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -49,6 +49,24 @@ export default function Login({ status, canResetPassword }) {
                         <strong className="block font-semibold text-emerald-900 mb-0.5">Contraseña Actualizada</strong>
                         <span className="text-emerald-700 text-sm font-normal">
                             {status === 'passwords.reset' ? '¡Tu contraseña ha sido restablecida con éxito! Ya podés ingresar al sistema.' : status}
+                        </span>
+                    </div>
+                </div>
+            )}
+
+            {/* Alerta de Límite de Intentos (Rate Limiting) */}
+            {errors.throttle && (
+                <div
+                    role="alert"
+                    className="mb-6 rounded-xl bg-red-50 border border-red-200 border-l-4 border-l-red-600 p-4 text-sm text-red-800 animate-fade-in-up-stagger flex items-start gap-3 shadow-sm"
+                >
+                    <ShieldAlert className="w-5 h-5 text-red-600 mt-0.5 shrink-0 stroke-[2]" />
+                    <div>
+                        <strong className="block font-semibold text-red-900 mb-0.5">
+                            Límite de intentos alcanzado
+                        </strong>
+                        <span className="text-red-700 text-sm font-normal leading-relaxed">
+                            {errors.throttle}
                         </span>
                     </div>
                 </div>
@@ -167,6 +185,17 @@ export default function Login({ status, canResetPassword }) {
                         )}
                     </button>
                 </Tooltip>
+
+                {/* Regresar al inicio */}
+                <div className="pt-2 text-center animate-fade-in-up-stagger animation-delay-300">
+                    <Link
+                        href="/"
+                        className="group inline-flex items-center gap-2 text-sm font-semibold text-gray-500 hover:text-[#0A2342] transition-colors"
+                    >
+                        <ArrowLeft className="w-4 h-4 stroke-[2] transition-transform duration-200 group-hover:-translate-x-1" />
+                        <span>Regresar al inicio</span>
+                    </Link>
+                </div>
             </form>
 
 
