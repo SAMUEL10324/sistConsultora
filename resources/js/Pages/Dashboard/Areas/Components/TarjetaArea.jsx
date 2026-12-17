@@ -6,11 +6,11 @@ export default function TarjetaArea({ area, onOpenCatalogos, onEditArea, onToggl
     const isActivo = area.estado === 'ACTIVO' || area.estado === true;
 
     return (
-        <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between h-full">
+        <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-100 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between h-full">
             {/* Header Tarjeta */}
             <div>
                 <div className="flex items-start justify-between gap-3 mb-3">
-                    <h3 className="text-xl font-bold text-slate-900 tracking-tight leading-snug">
+                    <h3 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-snug">
                         {area.nombre}
                     </h3>
                     <span
@@ -30,7 +30,7 @@ export default function TarjetaArea({ area, onOpenCatalogos, onEditArea, onToggl
                 </div>
 
                 {/* Contenido / Descripción */}
-                <p className="text-sm text-slate-500 font-normal leading-relaxed line-clamp-3 mb-6 min-h-[4rem]">
+                <p className="text-sm text-slate-500 font-normal leading-relaxed line-clamp-3 mb-5 sm:mb-6 sm:min-h-[4rem]">
                     {area.descripcion || 'Sin descripción disponible.'}
                 </p>
             </div>
@@ -47,7 +47,7 @@ export default function TarjetaArea({ area, onOpenCatalogos, onEditArea, onToggl
                 </div>
 
                 {/* Footer de Acciones */}
-                <div className="flex items-center justify-between pt-3 border-t border-slate-100 mt-auto">
+                <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 mt-auto">
                     <Tooltip text="Gestionar y vincular profesionales asignados a esta área." position="top">
                         <button
                             type="button"

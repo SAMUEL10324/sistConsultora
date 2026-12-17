@@ -48,8 +48,8 @@ export default function DeleteUserForm({ className = '' }) {
     };
 
     return (
-        <section className={`flex items-center justify-between ${className}`}>
-            <div className="flex items-center gap-4">
+        <section className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${className}`}>
+            <div className="flex items-start sm:items-center gap-4">
                 <div className="flex-shrink-0 p-3 bg-red-50 text-red-600 rounded-lg">
                     <AlertCircle size={24} />
                 </div>
@@ -63,11 +63,11 @@ export default function DeleteUserForm({ className = '' }) {
                 </div>
             </div>
 
-            <Tooltip text="Iniciar el proceso irreversible para eliminar esta cuenta." position="left">
+            <Tooltip text="Iniciar el proceso irreversible para eliminar esta cuenta." position="left" className="self-end sm:self-auto shrink-0">
                 <button
                     type="button"
                     onClick={confirmUserDeletion}
-                    className="text-red-600 font-semibold text-sm hover:text-red-800 transition-colors"
+                    className="text-red-600 font-semibold text-sm hover:text-red-800 transition-colors whitespace-nowrap"
                 >
                     Solicitar baja
                 </button>
@@ -102,7 +102,7 @@ export default function DeleteUserForm({ className = '' }) {
                             onChange={(e) =>
                                 setData('password', e.target.value)
                             }
-                            className="mt-1 block w-3/4"
+                            className="mt-1 block w-full sm:w-3/4"
                             isFocused
                             placeholder=""
                         />

@@ -386,7 +386,7 @@ export default function ModalSede({ isOpen, onClose, sede }) {
 
     return (
         <ModalPortal isOpen={isOpen}>
-            <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-0">
+            <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6">
                 {/* Overlay */}
                 <div
                     className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
@@ -394,9 +394,9 @@ export default function ModalSede({ isOpen, onClose, sede }) {
                 ></div>
 
                 {/* Modal Panel */}
-                <div className="relative bg-white rounded-xl shadow-2xl w-full max-w-xl mx-auto overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-200 flex flex-col max-h-[92vh]">
+                <div className="relative bg-white rounded-xl shadow-2xl w-full max-w-xl mx-auto overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-200 flex flex-col max-h-[90dvh]">
                     {/* Header */}
-                    <div className="flex items-start justify-between p-6 pb-4 border-b border-slate-100 shrink-0">
+                    <div className="flex items-start justify-between p-4 sm:p-6 pb-3.5 sm:pb-4 border-b border-slate-100 shrink-0">
                         <div className="flex gap-4">
                             <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center shrink-0 border border-slate-200/60">
                                 <Building className="w-5 h-5 text-slate-600" />
@@ -422,8 +422,8 @@ export default function ModalSede({ isOpen, onClose, sede }) {
                     </div>
 
                     {/* Body */}
-                    <form onSubmit={handleSubmit} className="overflow-y-auto sleek-scrollbar flex-1">
-                        <div className="p-6 space-y-5">
+                    <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+                        <div className="p-4 sm:p-6 space-y-5 overflow-y-auto sleek-scrollbar flex-1">
                             {/* Subida de Imagen */}
                             <div>
                                 <div className="flex items-center gap-1.5 mb-2">
@@ -550,7 +550,7 @@ export default function ModalSede({ isOpen, onClose, sede }) {
 
                                 {/* Integración del Mapa de Leaflet con detección por click y drag */}
                                 <div className="space-y-1.5">
-                                    <div className="h-64 rounded-xl border border-slate-200 shadow-inner overflow-hidden relative z-0 cursor-crosshair group bg-[#aad3df]">
+                                    <div className="h-52 sm:h-64 rounded-xl border border-slate-200 shadow-inner overflow-hidden relative z-0 cursor-crosshair group bg-[#aad3df]">
                                         <MapContainer
                                             key="modal-sede-map-v3"
                                             center={hasValidCoords ? [parsedLat, parsedLng] : DEFAULT_CENTER}
@@ -622,7 +622,7 @@ export default function ModalSede({ isOpen, onClose, sede }) {
                                     </div>
 
                                     {/* Pie informativo del mapa con feedback en tiempo real */}
-                                    <div className="flex items-center justify-between px-1 text-[11px] text-slate-500 font-medium">
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 px-1 text-[11px] text-slate-500 font-medium">
                                         {isSearching ? (
                                             <span className="text-blue-600 font-medium inline-flex items-center gap-1.5 animate-pulse">
                                                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -774,7 +774,7 @@ export default function ModalSede({ isOpen, onClose, sede }) {
                             </div>
 
                             {/* Estado de Operación */}
-                            <div className="flex items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-lg">
+                            <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 sm:p-4 bg-slate-50 border border-slate-200 rounded-lg">
                                 <div>
                                     <div className="flex items-center gap-1.5">
                                         <p className="text-[13px] font-bold text-slate-800">ESTADO DE OPERACIÓN</p>
@@ -808,12 +808,12 @@ export default function ModalSede({ isOpen, onClose, sede }) {
                         </div>
 
                         {/* Footer */}
-                        <div className="px-6 py-4 bg-slate-50 border-t border-slate-200/60 flex items-center justify-end gap-3 shrink-0">
-                            <Tooltip text="Descartar cambios y cerrar este formulario." position="top">
+                        <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-slate-50 border-t border-slate-200/60 flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3 shrink-0">
+                            <Tooltip text="Descartar cambios y cerrar este formulario." position="top" className="w-full sm:w-auto">
                                 <button
                                     type="button"
                                     onClick={onClose}
-                                    className="px-4 py-2.5 bg-white border border-slate-200 text-slate-700 text-[14px] font-semibold rounded-lg hover:bg-slate-50 transition-colors shadow-sm"
+                                    className="w-full sm:w-auto px-4 py-2.5 bg-white border border-slate-200 text-slate-700 text-[14px] font-semibold rounded-lg hover:bg-slate-50 transition-colors shadow-sm"
                                     disabled={processing}
                                 >
                                     Cancelar
@@ -828,11 +828,12 @@ export default function ModalSede({ isOpen, onClose, sede }) {
                                         : 'Registrar la nueva sede en el sistema.'
                                 }
                                 position="top"
+                                className="w-full sm:w-auto"
                             >
                                 <button
                                     type="submit"
                                     disabled={processing}
-                                    className="px-5 py-2.5 bg-[#1e293b] text-white text-[14px] font-semibold rounded-lg hover:bg-[#0f172a] transition-all active:scale-95 shadow-sm inline-flex items-center gap-2 disabled:opacity-50"
+                                    className="w-full sm:w-auto justify-center px-5 py-2.5 bg-[#1e293b] text-white text-[14px] font-semibold rounded-lg hover:bg-[#0f172a] transition-all active:scale-95 shadow-sm inline-flex items-center gap-2 disabled:opacity-50"
                                 >
                                     {processing ? 'Guardando...' : 'Guardar Sede'}
                                 </button>

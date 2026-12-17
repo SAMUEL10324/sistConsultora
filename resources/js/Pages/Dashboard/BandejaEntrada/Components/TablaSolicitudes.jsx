@@ -126,8 +126,8 @@ export default function TablaSolicitudes({
 
     return (
         <div className="bg-white rounded-2xl border border-gray-200/90 shadow-sm overflow-hidden">
-            <div className="overflow-x-auto min-h-[350px]">
-                <table className="w-full text-left border-collapse">
+            <div className="overflow-x-auto sleek-scrollbar min-h-[350px]">
+                <table className="w-full min-w-[720px] text-left border-collapse">
                     <thead>
                         <tr className="bg-slate-50/90 border-b border-gray-200 text-[11px] font-extrabold text-gray-500 uppercase tracking-wider">
                             <th className="py-3.5 px-4 pl-6">Fecha</th>
@@ -330,10 +330,10 @@ export default function TablaSolicitudes({
             </div>
 
             {/* Pie de Tabla con Información y Resumen */}
-            <div className="px-6 py-3.5 bg-slate-50/80 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
-                <div className="flex items-center gap-2">
+            <div className="px-4 sm:px-6 py-3.5 bg-slate-50/80 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3 text-xs text-gray-500">
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-1 text-center sm:text-left">
                     <span>Mostrando <strong className="text-gray-900 font-bold">{solicitudes.length}</strong> solicitudes en total</span>
-                    <span className="text-gray-300">•</span>
+                    <span className="text-gray-300 hidden sm:inline">•</span>
                     <span className="text-slate-600 font-medium">
                         {bandejaActiva === 'personal' ? 'Mis Consultas Asignadas' : 'Bandeja General de Solicitudes'}
                     </span>

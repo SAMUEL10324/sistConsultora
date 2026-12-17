@@ -99,13 +99,13 @@ export default function ModalFormularioPerfil({ isOpen, onClose, perfil = null, 
 
     return (
         <ModalPortal isOpen={isOpen}>
-            <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+            <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4">
                 <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onClick={onClose}></div>
 
-                <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl h-[85vh] overflow-hidden transform transition-all border border-gray-100 flex flex-col">
+                <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl h-[88dvh] sm:h-[85vh] overflow-hidden transform transition-all border border-gray-100 flex flex-col">
                     <form onSubmit={handleSubmit} className="flex flex-col h-full">
-                        <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100 shrink-0">
-                            <h2 className="text-xl font-bold text-gray-900 m-0">
+                        <div className="flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 border-b border-gray-100 shrink-0">
+                            <h2 className="text-lg sm:text-xl font-bold text-gray-900 m-0">
                                 {isEdit ? 'Editar perfil' : 'Nuevo perfil'}
                             </h2>
                             <Tooltip text="Cerrar formulario sin guardar cambios." position="left">
@@ -115,7 +115,7 @@ export default function ModalFormularioPerfil({ isOpen, onClose, perfil = null, 
                             </Tooltip>
                         </div>
 
-                        <div className="p-6 space-y-6 overflow-y-auto sleek-scrollbar flex-1">
+                        <div className="p-4 sm:p-6 space-y-5 sm:space-y-6 overflow-y-auto sleek-scrollbar flex-1">
                         <div>
                             <div className="flex items-center gap-1.5 mb-2">
                                 <label htmlFor="perfil_nombre" className="block text-sm font-semibold text-gray-700">Nombre del perfil</label>
@@ -226,9 +226,9 @@ export default function ModalFormularioPerfil({ isOpen, onClose, perfil = null, 
                         </div>
                     </div>
 
-                    <div className="px-6 py-4 bg-gray-50/50 border-t border-gray-100 flex justify-end gap-3 shrink-0">
-                        <Tooltip text="Descartar cambios y cerrar esta ventana." position="top">
-                            <button type="button" onClick={onClose} className="px-5 py-2.5 text-sm font-bold text-gray-900 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 focus:outline-none transition-colors">
+                    <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-gray-50/50 border-t border-gray-100 flex flex-col-reverse sm:flex-row justify-end gap-2.5 sm:gap-3 shrink-0">
+                        <Tooltip text="Descartar cambios y cerrar esta ventana." position="top" className="w-full sm:w-auto">
+                            <button type="button" onClick={onClose} className="w-full sm:w-auto px-5 py-2.5 text-sm font-bold text-gray-900 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 focus:outline-none transition-colors">
                                 Cancelar
                             </button>
                         </Tooltip>
@@ -241,8 +241,9 @@ export default function ModalFormularioPerfil({ isOpen, onClose, perfil = null, 
                                     : 'Crear el nuevo perfil con los permisos seleccionados.'
                             }
                             position="top"
+                            className="w-full sm:w-auto"
                         >
-                            <button type="submit" disabled={processing} className={`px-5 py-2.5 text-sm font-bold text-gray-900 bg-[#E8B931] rounded-xl hover:bg-[#d6a928] focus:outline-none shadow-sm transition-colors ${processing ? 'opacity-70 cursor-not-allowed' : ''}`}>
+                            <button type="submit" disabled={processing} className={`w-full sm:w-auto px-5 py-2.5 text-sm font-bold text-gray-900 bg-[#E8B931] rounded-xl hover:bg-[#d6a928] focus:outline-none shadow-sm transition-colors ${processing ? 'opacity-70 cursor-not-allowed' : ''}`}>
                                 {processing ? 'Guardando...' : (isEdit ? 'Guardar cambios' : 'Crear perfil')}
                             </button>
                         </Tooltip>

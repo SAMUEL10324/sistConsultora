@@ -51,9 +51,89 @@ export default function TablaPerfiles({ profiles = [], onNew, onEdit, onConfig }
     };
 
     return (
-        <div className="bg-white rounded-2xl border border-gray-200/90 shadow-xs overflow-hidden mt-6">
-            <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
+        <div className="bg-white rounded-2xl border border-gray-200/90 shadow-xs overflow-hidden mt-4 sm:mt-6">
+            {/* Vista Mobile en Tarjetas (< md) */}
+            <div className="md:hidden divide-y divide-gray-100">
+                {profiles.length === 0 ? (
+                    <div className="px-4 py-10 text-center text-gray-500 text-sm">
+                        No se encontraron perfiles registrados o coincidentes con la búsqueda.
+                    </div>
+                ) : (
+                    profiles.map((item, index) => {
+                        const activo = item.estado === true || item.estado === 1 || item.estado === 'Activo';
+                        const initials = getInitials(item.nombre);
+                        const cantUsuarios = item.usuarios_count ?? (item.usuarios ? item.usuarios.length : 0);
+
+                        return (
+                            <div key={item.id || index} className="p-4 space-y-3 hover:bg-slate-50/50 transition-colors">
+                                <div className="flex items-start justify-between gap-3">
+                                    <div className="flex items-center gap-3 min-w-0">
+                                        <div
+                                            className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm tracking-wider shrink-0 ${
+                                                activo
+                                                    ? 'bg-[#0052cc] text-white shadow-xs'
+                                                    : 'bg-slate-100 text-slate-500 border border-slate-200'
+                                            }`}
+                                        >
+                                            {initials}
+                                        </div>
+                                        <div className="min-w-0">
+                                            <div className="text-sm font-bold text-slate-900 truncate">
+                                                {item.nombre}
+                                            </div>
+                                            <div className="text-xs text-slate-500 mt-0.5">
+                                                <span className="font-bold text-[#0052cc]">{cantUsuarios}</span>{' '}
+                                                {cantUsuarios === 1 ? 'usuario asignado' : 'usuarios asignados'}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <span
+                                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase shrink-0 ${
+                                            activo
+                                                ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
+                                                : 'bg-slate-100 text-slate-500 border border-slate-200'
+                                        }`}
+                                    >
+                                        {activo ? 'ACTIVO' : 'INACTIVO'}
+                                    </span>
+                                </div>
+
+                                <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">
+                                    {item.descripcion || 'Sin descripción asignada.'}
+                                </p>
+
+                                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                                    <button
+                                        type="button"
+                                        onClick={() => (onConfig ? onConfig(item) : onEdit(item))}
+                                        className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs transition cursor-pointer"
+                                    >
+                                        <Settings className="w-3.5 h-3.5 text-slate-500" />
+                                        <span>Configurar Permisos</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleToggleState(item)}
+                                        className="p-2 border border-slate-200 text-slate-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition cursor-pointer"
+                                        aria-label={activo ? 'Deshabilitar perfil' : 'Reactivar perfil'}
+                                    >
+                                        {activo ? (
+                                            <Trash2 className="w-4 h-4" />
+                                        ) : (
+                                            <RotateCcw className="w-4 h-4 text-emerald-600" />
+                                        )}
+                                    </button>
+                                </div>
+                            </div>
+                        );
+                    })
+                )}
+            </div>
+
+            {/* Vista Tablet / Escritorio en Tabla (>= md) */}
+            <div className="hidden md:block overflow-x-auto sleek-scrollbar">
+                <table className="w-full min-w-[680px] text-left border-collapse">
                     <thead>
                         <tr className="bg-slate-50/70 border-b border-gray-100">
                             <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider w-[26%]">

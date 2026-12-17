@@ -38,8 +38,8 @@ export default function BarraFiltros({ filters, sedes, areas }) {
     };
 
     return (
-        <div className="flex flex-col lg:flex-row gap-4 mb-6 items-center">
-            <div className="flex items-center gap-2 flex-1 w-full lg:max-w-md">
+        <div className="flex flex-col xl:flex-row gap-3 sm:gap-4 mb-5 sm:mb-6 items-stretch xl:items-center">
+            <div className="flex items-center gap-2 flex-1 w-full xl:max-w-md">
                 <div className="relative flex-1">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <Search className="h-4 w-4 text-gray-400" />
@@ -58,15 +58,15 @@ export default function BarraFiltros({ filters, sedes, areas }) {
                 />
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto lg:ml-auto items-center">
+            <div className="grid grid-cols-1 sm:grid-cols-3 xl:flex gap-2.5 sm:gap-3 w-full xl:w-auto xl:ml-auto items-center">
                 <IconoAyuda
                     text="Filtre el listado por sede provincial, área técnica o estado de la cuenta."
                     position="top"
-                    className="hidden sm:inline-flex"
+                    className="hidden xl:inline-flex"
                 />
                 <SelectorPicker
-                    width="100%"
-                    className="sm:w-48"
+                    width=""
+                    className="w-full xl:w-48"
                     icon={<MapPin className="h-4 w-4 text-gray-500" />}
                     value={sedeId}
                     onChange={(val) => handleSelectChange('sede_id', val)}
@@ -79,8 +79,8 @@ export default function BarraFiltros({ filters, sedes, areas }) {
                 />
 
                 <SelectorPicker
-                    width="100%"
-                    className="sm:w-48"
+                    width=""
+                    className="w-full xl:w-48"
                     icon={<LayoutGrid className="h-4 w-4 text-gray-500" />}
                     value={areaId}
                     onChange={(val) => handleSelectChange('area_id', val)}
@@ -93,8 +93,8 @@ export default function BarraFiltros({ filters, sedes, areas }) {
                 />
 
                 <SelectorPicker
-                    width="100%"
-                    className="sm:w-36"
+                    width=""
+                    className="w-full xl:w-36"
                     icon={<Filter className="h-4 w-4 text-gray-500" />}
                     value=""
                     placeholder="Todos"

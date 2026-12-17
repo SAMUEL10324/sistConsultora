@@ -62,23 +62,24 @@ export default function Index({ auth }) {
         <>
             <Head title="Gestión de Usuarios" />
 
-            <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+            <div className="max-w-7xl mx-auto space-y-5">
 
                 {/* Header de la Página */}
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 sm:p-6 rounded-xl border border-gray-100 shadow-sm">
                     <div>
-                        <h2 className="text-3xl font-bold text-gray-900 tracking-tight">Gestión de Usuarios</h2>
-                        <p className="mt-1.5 text-sm text-gray-500 font-medium">
+                        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">Gestión de Usuarios</h2>
+                        <p className="mt-1 text-xs sm:text-sm text-gray-500 font-medium">
                             Administre el personal interno, asigne perfiles técnicos y controle el acceso por sedes.
                         </p>
                     </div>
                     <Tooltip
                         text="Abrir formulario para dar de alta a un nuevo usuario interno de la consultora."
                         position="bottom"
+                        className="w-full sm:w-auto shrink-0"
                     >
                         <button
                             onClick={handleCreate}
-                            className="mt-5 md:mt-0 flex items-center justify-center rounded-lg bg-[#0056b3] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 transition-all hover:-translate-y-0.5"
+                            className="w-full sm:w-auto flex items-center justify-center rounded-lg bg-[#0056b3] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 transition-all sm:hover:-translate-y-0.5"
                         >
                             + Nuevo usuario
                         </button>
@@ -86,7 +87,7 @@ export default function Index({ auth }) {
                 </div>
 
                 {/* Contenido Principal */}
-                <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                <div className="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100">
                     <BarraFiltros filters={filters} sedes={sedes} areas={areas} />
 
                     <TablaUsuarios

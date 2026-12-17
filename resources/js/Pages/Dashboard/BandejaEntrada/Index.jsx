@@ -327,7 +327,7 @@ export default function Index({
             <div className="max-w-[1440px] mx-auto space-y-5">
 
                 {/* Cabecera Principal del Módulo + Navegación por Pestañas (Pills) */}
-                <div className="bg-white p-5 sm:p-6 rounded-xl border border-gray-200/90 shadow-sm space-y-4">
+                <div className="bg-white p-4 sm:p-6 rounded-xl border border-gray-200/90 shadow-sm space-y-4">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
                             <div className="flex items-center gap-2 text-[#0B192C] font-extrabold text-xs uppercase tracking-wider mb-1">
@@ -352,23 +352,23 @@ export default function Index({
 
                         {/* Pestañas estilo Pills (solo si el usuario tiene acceso a ambas bandejas) */}
                         {mostrarTabsBandeja && (
-                            <div className="inline-flex items-center gap-1.5 bg-slate-100/90 p-1.5 rounded-xl border border-slate-200/80 self-start md:self-center shrink-0">
+                            <div className="flex sm:inline-flex items-center gap-1.5 bg-slate-100/90 p-1.5 rounded-xl border border-slate-200/80 w-full sm:w-auto self-start md:self-center shrink-0">
                                 {puedeVerGeneral && (
-                                    <Tooltip text="Ver todas las solicitudes recibidas en las áreas habilitadas." position="bottom">
+                                    <Tooltip text="Ver todas las solicitudes recibidas en las áreas habilitadas." position="bottom" className="flex-1 sm:flex-initial">
                                         <button
                                             type="button"
                                             onClick={() => handleCambiarBandeja('general')}
-                                            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                                            className={`w-full sm:w-auto justify-center px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all duration-200 cursor-pointer whitespace-nowrap ${
                                                 !esBandejaPersonal
                                                     ? 'bg-[#0B192C] text-white shadow-sm'
                                                     : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
                                             }`}
                                         >
-                                            <Inbox className={`w-4 h-4 ${!esBandejaPersonal ? 'text-amber-400' : 'text-slate-400'}`} />
+                                            <Inbox className={`w-4 h-4 shrink-0 ${!esBandejaPersonal ? 'text-amber-400' : 'text-slate-400'}`} />
                                             <span>Bandeja General</span>
                                             {(contadoresBandejas?.general ?? 0) > 0 && (
                                                 <span
-                                                    className={`text-[11px] px-2 py-0.5 rounded-full font-extrabold ${
+                                                    className={`text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full font-extrabold ${
                                                         !esBandejaPersonal
                                                             ? 'bg-white/15 text-amber-300'
                                                             : 'bg-slate-200 text-slate-700'
@@ -382,21 +382,21 @@ export default function Index({
                                 )}
 
                                 {puedeVerPersonal && (
-                                    <Tooltip text="Ver únicamente las consultas derivadas o dirigidas a su perfil." position="bottom">
+                                    <Tooltip text="Ver únicamente las consultas derivadas o dirigidas a su perfil." position="bottom" className="flex-1 sm:flex-initial">
                                         <button
                                             type="button"
                                             onClick={() => handleCambiarBandeja('personal')}
-                                            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                                            className={`w-full sm:w-auto justify-center px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all duration-200 cursor-pointer whitespace-nowrap ${
                                                 esBandejaPersonal
                                                     ? 'bg-[#0B192C] text-white shadow-sm'
                                                     : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
                                             }`}
                                         >
-                                            <UserCheck className={`w-4 h-4 ${esBandejaPersonal ? 'text-amber-400' : 'text-slate-400'}`} />
+                                            <UserCheck className={`w-4 h-4 shrink-0 ${esBandejaPersonal ? 'text-amber-400' : 'text-slate-400'}`} />
                                             <span>Mis Consultas</span>
                                             {(contadoresBandejas?.personal ?? 0) > 0 && (
                                                 <span
-                                                    className={`text-[11px] px-2 py-0.5 rounded-full font-extrabold ${
+                                                    className={`text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full font-extrabold ${
                                                         esBandejaPersonal
                                                             ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
                                                             : 'bg-amber-100 text-amber-800 border border-amber-200'
@@ -548,11 +548,11 @@ export default function Index({
                 <div className="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200/90 shadow-2xs space-y-3.5">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-2 text-xs font-bold text-gray-700 uppercase tracking-wider">
-                            <SlidersHorizontal className="w-4 h-4 text-blue-600" />
+                            <SlidersHorizontal className="w-4 h-4 text-blue-600 shrink-0" />
                             <span>Filtros de Búsqueda y Segmentación</span>
                         </div>
 
-                        <div className="flex items-center gap-2.5 self-end sm:self-auto">
+                        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 w-full sm:w-auto">
                             {hayFiltrosActivos && (
                                 <Tooltip text="Limpiar todos los filtros aplicados y mostrar el listado completo." position="top">
                                     <button
@@ -700,7 +700,7 @@ export default function Index({
                         )}
 
                         {/* 4. Rango de Fechas: Desde y Hasta */}
-                        <div className={`${esBandejaPersonal ? 'lg:col-span-4' : 'lg:col-span-3'} grid grid-cols-2 gap-2`}>
+                        <div className={`${esBandejaPersonal ? 'sm:col-span-2 lg:col-span-4' : 'lg:col-span-3'} grid grid-cols-1 sm:grid-cols-2 gap-2`}>
                             <div>
                                 <div className="flex items-center gap-1.5 mb-1">
                                     <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">

@@ -29,8 +29,8 @@ export default function GridAreas({ areas = [], onOpenCatalogos, onEditArea, onT
     return (
         <div className="space-y-6">
             {/* Barra de Búsqueda y Filtro */}
-            <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="flex items-center gap-2 w-full sm:w-96">
+            <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
+                <div className="flex items-center gap-2 w-full sm:max-w-sm md:w-96">
                     <div className="relative flex-1">
                         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                         <input
@@ -47,7 +47,7 @@ export default function GridAreas({ areas = [], onOpenCatalogos, onEditArea, onT
                     />
                 </div>
 
-                <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+                <div className="flex items-center justify-between sm:justify-end gap-2.5 w-full sm:w-auto">
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 whitespace-nowrap">
                         Filtrar estado:
                         <IconoAyuda
@@ -63,7 +63,8 @@ export default function GridAreas({ areas = [], onOpenCatalogos, onEditArea, onT
                             { value: 'ACTIVO', label: 'Activos' },
                             { value: 'INACTIVO', label: 'Inactivos' },
                         ]}
-                        width="170px"
+                        width=""
+                        className="flex-1 sm:flex-initial sm:w-44"
                         triggerClassName="py-2 px-3 text-sm rounded-xl border-slate-200 bg-white"
                     />
                 </div>
@@ -71,7 +72,7 @@ export default function GridAreas({ areas = [], onOpenCatalogos, onEditArea, onT
 
             {/* Grid de Tarjetas */}
             {filteredAreas.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
                     {filteredAreas.map((area) => (
                         <TarjetaArea
                             key={area.id}

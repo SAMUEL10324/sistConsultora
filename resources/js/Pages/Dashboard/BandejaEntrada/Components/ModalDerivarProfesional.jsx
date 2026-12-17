@@ -69,16 +69,16 @@ export default function ModalDerivarProfesional({
 
     return (
         <ModalPortal isOpen={isOpen}>
-            <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
                 <div
                     className="fixed inset-0"
                     onClick={() => {
                         if (!enviando) onClose();
                     }}
                 />
-                <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-gray-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200 relative z-10 my-auto">
+                <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-gray-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200 relative z-10 my-auto max-h-[90dvh] flex flex-col">
                     {/* Cabecera */}
-                    <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-blue-50/80 to-indigo-50/50">
+                    <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-gray-100 flex items-center justify-between gap-3 bg-gradient-to-r from-blue-50/80 to-indigo-50/50 shrink-0">
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-[#0B192C] text-amber-300 flex items-center justify-center shadow-md shadow-slate-900/15">
                                 {tipoDestino === 'area' ? (
@@ -109,7 +109,7 @@ export default function ModalDerivarProfesional({
                     </div>
 
                     {/* Resumen del prospecto */}
-                    <div className="px-6 py-3.5 bg-slate-50 border-b border-gray-100 text-xs text-gray-600 flex flex-wrap items-center justify-between gap-2">
+                    <div className="px-4 sm:px-6 py-3 bg-slate-50 border-b border-gray-100 text-xs text-gray-600 flex flex-wrap items-center justify-between gap-2 shrink-0">
                         <div>
                             <span className="font-semibold text-gray-800">Solicitante:</span> {solicitud.nombre}
                         </div>
@@ -119,7 +119,7 @@ export default function ModalDerivarProfesional({
                     </div>
 
                     {/* Formulario */}
-                    <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                    <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 overflow-y-auto sleek-scrollbar flex-1 min-h-0">
                         {error && (
                             <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-center gap-2">
                                 <AlertCircle className="w-4 h-4 shrink-0" />

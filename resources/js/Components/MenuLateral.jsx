@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { MAPA_DOMINIOS } from '../config/mapaModulos';
-import { User, Globe, LogOut, ChevronUp } from 'lucide-react';
+import { User, Globe, LogOut, ChevronUp, X } from 'lucide-react';
 
-export default function MenuLateral({ user, userPermissions = [], open = false }) {
+export default function MenuLateral({ user, userPermissions = [], open = false, onClose = () => {} }) {
     const { url } = usePage();
 
     // Comprueba si el usuario tiene el permiso del dominio (ej: "ver_usuarios")
@@ -13,6 +13,13 @@ export default function MenuLateral({ user, userPermissions = [], open = false }
 
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
     const userMenuRef = useRef(null);
+
+    // Cerrar popover de usuario cuando se cierra el drawer móvil
+    useEffect(() => {
+        if (!open) {
+            setIsUserMenuOpen(false);
+        }
+    }, [open]);
 
     // Cerrar menú si se hace click fuera
     useEffect(() => {
@@ -38,18 +45,31 @@ export default function MenuLateral({ user, userPermissions = [], open = false }
     ];
 
     return (
-        <aside className="w-64 bg-slate-900 text-white h-screen max-h-screen flex flex-col shadow-2xl sticky top-0 shrink-0 self-start z-30">
+        <aside
+            aria-label="Menú lateral de módulos"
+            className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-slate-900 text-white h-screen supports-[height:100dvh]:h-[100dvh] max-h-screen supports-[height:100dvh]:max-h-[100dvh] flex flex-col shadow-2xl transform transition-transform duration-300 ease-in-out lg:static lg:z-30 lg:w-64 lg:max-w-none lg:translate-x-0 lg:shrink-0 lg:self-start ${
+                open ? 'translate-x-0' : '-translate-x-full'
+            }`}
+        >
             {/* Header del Sidebar */}
-            <div className="py-4 px-6 border-b border-slate-800 shrink-0 flex items-center justify-center">
+            <div className="relative py-4 px-6 border-b border-slate-800 shrink-0 flex items-center justify-center">
                 <img
                     src="/images/logo-sej.png"
                     alt="SEJ Consultora"
-                    className="w-20 h-20 mx-auto rounded-full object-cover shadow-lg"
+                    className="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-full object-cover shadow-lg"
                 />
+                <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="Cerrar menú lateral"
+                    className="lg:hidden absolute right-3 top-3 w-9 h-9 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/90 active:scale-95 flex items-center justify-center transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                >
+                    <X className="w-5 h-5" />
+                </button>
             </div>
 
             {/* Navegación basada en MAPA_DOMINIOS */}
-            <nav className="flex-1 px-4 py-6 overflow-y-auto custom-scrollbar">
+            <nav className="flex-1 px-4 py-5 sm:py-6 overflow-y-auto custom-scrollbar">
                 {sidebarStructure.map((grupo) => {
                     // Filtramos los dominios que el usuario sí puede ver en esta sección
                     const dominiosPermitidos = grupo.dominios.filter(dominio => hasPermission(dominio));
@@ -79,7 +99,8 @@ export default function MenuLateral({ user, userPermissions = [], open = false }
                                         <Link
                                             key={dominioCode}
                                             href={moduloInfo.ruta}
-                                            className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 ${isActive
+                                            onClick={() => onClose?.()}
+                                            className={`flex items-center gap-3 px-3 py-2.5 lg:py-2 rounded-lg transition-all duration-200 ${isActive
                                                 ? 'bg-blue-600/15 text-blue-400 font-medium'
                                                 : 'text-slate-300 hover:bg-slate-800 hover:text-white'
                                                 }`}
@@ -94,7 +115,7 @@ export default function MenuLateral({ user, userPermissions = [], open = false }
                                                 className="w-5 h-5 shrink-0"
                                                 dangerouslySetInnerHTML={{ __html: moduloInfo.icono }}
                                             />
-                                            <span className="text-sm">{moduloInfo.label}</span>
+                                            <span className="text-sm leading-snug">{moduloInfo.label}</span>
                                         </Link>
                                     );
                                 })}
@@ -119,7 +140,10 @@ export default function MenuLateral({ user, userPermissions = [], open = false }
                             <Link
                                 href="/profile"
                                 className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                                onClick={() => setIsUserMenuOpen(false)}
+                                onClick={() => {
+                                    setIsUserMenuOpen(false);
+                                    onClose?.();
+                                }}
                             >
                                 <User className="w-4 h-4 text-gray-500" />
                                 Mi cuenta
@@ -127,7 +151,10 @@ export default function MenuLateral({ user, userPermissions = [], open = false }
                             <Link
                                 href="/"
                                 className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                                onClick={() => setIsUserMenuOpen(false)}
+                                onClick={() => {
+                                    setIsUserMenuOpen(false);
+                                    onClose?.();
+                                }}
                             >
                                 <Globe className="w-4 h-4 text-gray-500" />
                                 Ir al sitio
@@ -149,6 +176,7 @@ export default function MenuLateral({ user, userPermissions = [], open = false }
 
                 {/* Botón de Perfil */}
                 <button
+                    type="button"
                     onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
                     className="w-full flex items-center gap-3 p-2 -m-2 rounded-xl hover:bg-slate-800/80 transition-colors focus:outline-none"
                 >
@@ -171,7 +199,7 @@ export default function MenuLateral({ user, userPermissions = [], open = false }
                                 : 'Sin perfil'}
                         </p>
                     </div>
-                    <ChevronUp className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${isUserMenuOpen ? 'rotate-180' : ''}`} />
+                    <ChevronUp className={`w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ${isUserMenuOpen ? 'rotate-180' : ''}`} />
                 </button>
             </div>
         </aside>

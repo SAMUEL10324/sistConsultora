@@ -98,7 +98,7 @@ export default function ModalArea({ isOpen, onClose, areaToEdit = null }) {
 
     return (
         <ModalPortal isOpen={isOpen}>
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
                 {/* Backdrop global */}
                 <div 
                     className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity animate-in fade-in duration-200" 
@@ -108,10 +108,10 @@ export default function ModalArea({ isOpen, onClose, areaToEdit = null }) {
                 {/* Modal Content */}
                 <form 
                     onSubmit={handleSubmit} 
-                    className="bg-white rounded-2xl shadow-2xl w-full max-w-lg relative z-10 overflow-hidden flex flex-col max-h-[90vh] my-auto animate-in fade-in zoom-in-95 duration-200 border border-slate-100"
+                    className="bg-white rounded-2xl shadow-2xl w-full max-w-lg relative z-10 overflow-hidden flex flex-col max-h-[90dvh] my-auto animate-in fade-in zoom-in-95 duration-200 border border-slate-100"
                 >
                     {/* Header Modal */}
-                    <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center shrink-0">
+                    <div className="px-4 sm:px-6 py-4 border-b border-slate-100 flex justify-between items-center shrink-0">
                         <div className="flex gap-3.5 items-center">
                             <div className="bg-slate-900 text-white p-2.5 rounded-xl shadow-sm">
                                 <Layers className="w-5 h-5" />
@@ -135,7 +135,7 @@ export default function ModalArea({ isOpen, onClose, areaToEdit = null }) {
                     </div>
 
                     {/* Body Modal */}
-                    <div className="p-6 overflow-y-auto flex-1 min-h-0 sleek-scrollbar">
+                    <div className="p-4 sm:p-6 overflow-y-auto flex-1 min-h-0 sleek-scrollbar">
                         <div className="space-y-4">
                             
                             {/* Input Nombre */}
@@ -291,12 +291,12 @@ export default function ModalArea({ isOpen, onClose, areaToEdit = null }) {
                     </div>
 
                     {/* Footer Modal */}
-                    <div className="px-6 py-4 bg-white border-t border-slate-100 flex justify-end gap-3 mt-auto shrink-0">
-                        <Tooltip text="Descartar cambios y cerrar este formulario." position="top">
+                    <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-white border-t border-slate-100 flex flex-col-reverse sm:flex-row justify-end gap-2.5 sm:gap-3 mt-auto shrink-0">
+                        <Tooltip text="Descartar cambios y cerrar este formulario." position="top" className="w-full sm:w-auto">
                             <button
                                 type="button"
                                 onClick={handleClose}
-                                className="px-5 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-800 hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors"
+                                className="w-full sm:w-auto px-5 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-800 hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors"
                             >
                                 Cancelar
                             </button>
@@ -310,11 +310,12 @@ export default function ModalArea({ isOpen, onClose, areaToEdit = null }) {
                                     : 'Registrar la nueva área en el sistema.'
                             }
                             position="top"
+                            className="w-full sm:w-auto"
                         >
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="px-5 py-2.5 text-xs font-bold bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-xl shadow-xs transition-colors flex gap-2 items-center disabled:opacity-75 disabled:cursor-not-allowed"
+                                className="w-full sm:w-auto px-5 py-2.5 text-xs font-bold bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-xl shadow-xs transition-colors flex justify-center gap-2 items-center disabled:opacity-75 disabled:cursor-not-allowed"
                             >
                                 <Layers className="w-4 h-4" />
                                 {processing ? 'Guardando...' : 'Guardar'}

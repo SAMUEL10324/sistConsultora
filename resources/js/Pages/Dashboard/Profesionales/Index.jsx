@@ -380,19 +380,19 @@ export default function Index({ perfil = null, profesional = null }) {
                 {/* =========================================================
                     ENCABEZADO PRINCIPAL + TOGGLE DE VISIBILIDAD PÚBLICA
                 ========================================================= */}
-                <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 sm:p-8 relative overflow-hidden">
+                <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-6 lg:p-8 relative overflow-hidden">
                     <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-slate-900 via-blue-700 to-blue-500" />
 
-                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 lg:gap-6">
                         <div className="space-y-1.5">
-                            <div className="flex items-center gap-2 text-blue-700 font-extrabold text-xs uppercase tracking-widest">
-                                <ShieldCheck className="w-4 h-4" />
+                            <div className="flex items-center gap-2 text-blue-700 font-extrabold text-[11px] sm:text-xs uppercase tracking-widest">
+                                <ShieldCheck className="w-4 h-4 shrink-0" />
                                 <span>Módulo de Profesionales — Autogestión Institucional</span>
                             </div>
                             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                                 Mi Perfil Profesional
                             </h1>
-                            <p className="text-sm text-slate-500 max-w-2xl leading-relaxed">
+                            <p className="text-xs sm:text-sm text-slate-500 max-w-2xl leading-relaxed">
                                 Gestione y edite su ficha institucional, datos de contacto y trayectoria curricular para el directorio oficial de SEJ Consultora.
                             </p>
                         </div>
@@ -410,7 +410,7 @@ export default function Index({ perfil = null, profesional = null }) {
                                     handleAlternarActivo();
                                 }
                             }}
-                            className={`flex items-center justify-between gap-4 p-4 rounded-2xl border transition-all duration-300 select-none shrink-0 sm:min-w-[330px] ${
+                            className={`flex items-center justify-between gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-2xl border transition-all duration-300 select-none shrink-0 w-full lg:w-auto sm:min-w-[330px] ${
                                 !tieneAreaAsignada
                                     ? 'bg-amber-50/70 border-amber-200/90 cursor-not-allowed'
                                     : data.activo
@@ -519,7 +519,7 @@ export default function Index({ perfil = null, profesional = null }) {
                     SECCIÓN 01: DATOS GENERALES Y UBICACIÓN
                 ========================================================= */}
                 <section className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
-                    <div className="px-6 sm:px-8 py-5 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between">
+                    <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-5 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between">
                         <div>
                             <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
                                 Datos Generales y Ubicación
@@ -534,7 +534,7 @@ export default function Index({ perfil = null, profesional = null }) {
                         </span>
                     </div>
 
-                    <div className="p-6 sm:p-8 space-y-8">
+                    <div className="p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8">
                         {/* Bloque de Fotografía Oficial de Identidad */}
                         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 p-5 rounded-2xl bg-slate-50/70 border border-slate-200/80">
                             <div className="relative group shrink-0">
@@ -746,7 +746,7 @@ export default function Index({ perfil = null, profesional = null }) {
                     SECCIÓN 02: PERFIL Y SERVICIOS OFRECIDOS
                 ========================================================= */}
                 <section className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
-                    <div className="px-6 sm:px-8 py-5 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between">
+                    <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-5 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between">
                         <div>
                             <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
                                 Perfil y Servicios Ofrecidos
@@ -761,7 +761,7 @@ export default function Index({ perfil = null, profesional = null }) {
                         </span>
                     </div>
 
-                    <div className="p-6 sm:p-8 space-y-7">
+                    <div className="p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-7">
                         {/* Descripción Profesional */}
                         <div>
                             <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -826,7 +826,7 @@ export default function Index({ perfil = null, profesional = null }) {
                     SECCIÓN 03: EXPERIENCIA CRONOLÓGICA (JSONB)
                 ========================================================= */}
                 <section className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
-                    <div className="px-6 sm:px-8 py-5 border-b border-slate-100 bg-slate-50/60 flex flex-wrap items-center justify-between gap-3">
+                    <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-5 border-b border-slate-100 bg-slate-50/60 flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
                                 Experiencia Profesional
@@ -836,11 +836,11 @@ export default function Index({ perfil = null, profesional = null }) {
                             </p>
                         </div>
 
-                        <Tooltip text="Añadir un nuevo bloque cronológico vacío a su trayectoria." position="left">
+                        <Tooltip text="Añadir un nuevo bloque cronológico vacío a su trayectoria." position="left" className="w-full sm:w-auto">
                             <button
                                 type="button"
                                 onClick={agregarExperiencia}
-                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition-colors shadow-xs"
+                                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition-colors shadow-xs"
                             >
                                 <Plus className="w-4 h-4" />
                                 <span>Agregar experiencia</span>
@@ -848,7 +848,7 @@ export default function Index({ perfil = null, profesional = null }) {
                         </Tooltip>
                     </div>
 
-                    <div className="p-6 sm:p-8 space-y-4">
+                    <div className="p-4 sm:p-6 lg:p-8 space-y-4">
                         {data.experiencia_cronologica.length === 0 ? (
                             <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-8 text-center space-y-3">
                                 <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
@@ -1019,39 +1019,39 @@ export default function Index({ perfil = null, profesional = null }) {
                 {/* =========================================================
                     ACCIONES INFERIORES Y ESTADO DE GUARDADO
                 ========================================================= */}
-                <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs px-6 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-2.5 text-xs text-slate-500">
                         <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
                             <Clock className="w-4 h-4" />
                         </div>
-                        <div>
+                        <div className="min-w-0">
                             <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
                                 Estado del Registro
                             </span>
-                            <span className="font-semibold text-slate-700">
+                            <span className="font-semibold text-slate-700 block truncate">
                                 Última modificación: {formatearUltimaModificacion(perfil?.updated_at ?? datosUsuario?.updated_at)}
                             </span>
                         </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-end">
-                        <Tooltip text="Descartar cambios no guardados y restablecer los últimos datos guardados." position="top">
+                    <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto sm:justify-end">
+                        <Tooltip text="Descartar cambios no guardados y restablecer los últimos datos guardados." position="top" className="w-full sm:w-auto">
                             <button
                                 type="button"
                                 onClick={handleCancelar}
                                 disabled={processing}
-                                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-400 transition-all disabled:opacity-50"
+                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-400 transition-all disabled:opacity-50"
                             >
                                 <RotateCcw className="w-4 h-4 text-slate-500" />
                                 <span>Cancelar</span>
                             </button>
                         </Tooltip>
 
-                        <Tooltip text="Previsualizar cómo verán su perfil los clientes en el portal público." position="top">
+                        <Tooltip text="Previsualizar cómo verán su perfil los clientes en el portal público." position="top" className="w-full sm:w-auto">
                             <button
                                 type="button"
                                 onClick={() => setMostrarVistaPrevia(true)}
-                                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-amber-500/60 bg-amber-50/50 text-xs sm:text-sm font-medium text-slate-900 hover:bg-amber-100/70 transition-all cursor-pointer"
+                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl border border-amber-500/60 bg-amber-50/50 text-xs sm:text-sm font-medium text-slate-900 hover:bg-amber-100/70 transition-all cursor-pointer"
                             >
                                 <Eye className="w-4 h-4 text-amber-600" />
                                 <span>Vista Previa</span>
@@ -1065,11 +1065,12 @@ export default function Index({ perfil = null, profesional = null }) {
                                     : 'Guardar toda la información de su ficha profesional.'
                             }
                             position="top"
+                            className="col-span-2 w-full sm:w-auto"
                         >
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all disabled:opacity-60"
+                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all disabled:opacity-60"
                             >
                                 <Save className="w-4 h-4" />
                                 <span>{processing ? 'Guardando cambios...' : 'Guardar Cambios'}</span>
@@ -1099,10 +1100,10 @@ export default function Index({ perfil = null, profesional = null }) {
                         }`}
                 >
                     {/* Encabezado Superior en Azul Marino Institucional */}
-                    <div className="bg-[#0B192C] px-6 py-4 flex items-center justify-between border-b border-amber-500/25">
-                        <div className="flex items-center gap-2.5">
-                            <span className="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]" />
-                            <span className="text-xs font-bold tracking-[0.18em] uppercase text-amber-400">
+                    <div className="bg-[#0B192C] px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-3 border-b border-amber-500/25">
+                        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                            <span className="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24] shrink-0" />
+                            <span className="text-[11px] sm:text-xs font-bold tracking-[0.14em] sm:tracking-[0.18em] uppercase text-amber-400 truncate">
                                 VISTA PREVIA DEL PERFIL PÚBLICO
                             </span>
                         </div>
@@ -1119,9 +1120,9 @@ export default function Index({ perfil = null, profesional = null }) {
                     </div>
 
                     {/* Contenido del Modal con scroll interno si es necesario */}
-                    <div className="p-6 sm:p-8 max-h-[82vh] overflow-y-auto space-y-6 bg-slate-50/50">
+                    <div className="p-4 sm:p-6 lg:p-8 max-h-[82dvh] overflow-y-auto sleek-scrollbar space-y-5 sm:space-y-6 bg-slate-50/50">
                         {/* Cabecera del Profesional */}
-                        <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6">
+                        <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-center sm:items-start justify-between gap-5 sm:gap-6">
                             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
                                 {fotoPreview ? (
                                     <img
@@ -1168,11 +1169,11 @@ export default function Index({ perfil = null, profesional = null }) {
                                 </div>
                             </div>
 
-                            <div className="shrink-0">
+                            <div className="shrink-0 w-full sm:w-auto">
                                 <button
                                     type="button"
                                     onClick={() => toastInfo('Botón de demostración en modo Vista Previa.', 'Vista Previa')}
-                                    className="px-5 py-2.5 rounded-xl bg-[#0B192C] hover:bg-slate-800 text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer whitespace-nowrap"
+                                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#0B192C] hover:bg-slate-800 text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer whitespace-nowrap"
                                 >
                                     Contactar Profesional
                                 </button>

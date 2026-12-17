@@ -1,0 +1,1 @@
+import{c as e,t}from"./app-DoRlXN3W.js";import{t as n}from"./TarjetaSede-Clt66fmq.js";e();var r=t();function i({sedes:e,onEdit:t,onManage:i}){return(0,r.jsx)(`div`,{className:`grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6`,children:e.map(e=>(0,r.jsx)(n,{sede:e,onEdit:()=>t(e),onManage:()=>i(e)},e.id))})}export{i as default};

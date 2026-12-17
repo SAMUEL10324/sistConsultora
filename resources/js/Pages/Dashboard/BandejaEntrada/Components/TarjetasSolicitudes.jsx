@@ -157,11 +157,11 @@ export default function TarjetasSolicitudes({
     return (
         <div className="space-y-4">
             {/* Grid de Tarjetas */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {solicitudes.map((item) => (
                     <div
                         key={item.id}
-                        className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-2xs hover:shadow-md hover:border-blue-200 transition-all duration-200 flex flex-col justify-between group"
+                        className="bg-white rounded-2xl border border-gray-200/90 p-4 sm:p-5 shadow-2xs hover:shadow-md hover:border-blue-200 transition-all duration-200 flex flex-col justify-between group"
                     >
                         {/* Cabecera de la Tarjeta */}
                         <div>
@@ -264,8 +264,8 @@ export default function TarjetasSolicitudes({
                         </div>
 
                         {/* Footer de Acciones Rápidas */}
-                        <div className="pt-3.5 mt-3.5 border-t border-gray-100 flex items-center justify-between gap-1.5">
-                            <div className="flex items-center gap-1.5">
+                        <div className="pt-3.5 mt-3.5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-1.5">
                                 {/* Botón: Marcar Revisada (si es 'nuevas') o Redactar Correo (una vez revisada) */}
                                 {puedeEditar && item.estado === 'nuevas' && (
                                     <Tooltip text="Marcar solicitud como revisada para iniciar seguimiento." position="top">
@@ -373,10 +373,10 @@ export default function TarjetasSolicitudes({
             </div>
 
             {/* Pie de Vista de Tarjetas */}
-            <div className="px-6 py-3.5 bg-white rounded-2xl border border-gray-200/90 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500 shadow-2xs">
-                <div className="flex items-center gap-2">
+            <div className="px-4 sm:px-6 py-3.5 bg-white rounded-2xl border border-gray-200/90 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3 text-xs text-gray-500 shadow-2xs">
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-1 text-center sm:text-left">
                     <span>Mostrando <strong className="text-gray-900 font-bold">{solicitudes.length}</strong> solicitudes en total</span>
-                    <span className="text-gray-300">•</span>
+                    <span className="text-gray-300 hidden sm:inline">•</span>
                     <span className="text-slate-600 font-medium">
                         {bandejaActiva === 'personal' ? 'Mis Consultas Asignadas' : 'Bandeja General de Solicitudes'}
                     </span>

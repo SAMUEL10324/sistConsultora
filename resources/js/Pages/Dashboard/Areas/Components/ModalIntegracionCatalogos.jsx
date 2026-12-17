@@ -88,7 +88,7 @@ export default function ModalIntegracionCatalogos({ isOpen, onClose, area, profe
 
     return (
         <ModalPortal isOpen={isOpen}>
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
                 {/* Backdrop */}
                 <div
                     className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
@@ -96,9 +96,9 @@ export default function ModalIntegracionCatalogos({ isOpen, onClose, area, profe
                 />
 
                 {/* Floating Modal Panel */}
-                <div className="w-full max-w-xl bg-white rounded-2xl shadow-2xl relative z-10 overflow-hidden flex flex-col max-h-[90vh] my-auto animate-in fade-in zoom-in-95 duration-200 border border-slate-100">
+                <div className="w-full max-w-xl bg-white rounded-2xl shadow-2xl relative z-10 overflow-hidden flex flex-col max-h-[90dvh] my-auto animate-in fade-in zoom-in-95 duration-200 border border-slate-100">
                     {/* Header */}
-                    <div className="p-6 border-b border-slate-100 bg-white shrink-0">
+                    <div className="p-4 sm:p-6 border-b border-slate-100 bg-white shrink-0">
                         <div className="flex justify-between items-start mb-2">
                             <div className="flex items-center gap-3">
                                 <div className="bg-slate-50 border border-slate-100 p-2.5 rounded-xl">
@@ -129,7 +129,7 @@ export default function ModalIntegracionCatalogos({ isOpen, onClose, area, profe
                     </div>
 
                     {/* Search */}
-                    <div className="p-6 border-b border-slate-100 bg-slate-50/50 shrink-0">
+                    <div className="p-4 sm:p-6 border-b border-slate-100 bg-slate-50/50 shrink-0">
                         <div className="flex items-center gap-2">
                             <div className="relative flex-1">
                                 <Search className="w-5 h-5 absolute left-3.5 top-3 text-slate-400" />
@@ -149,7 +149,7 @@ export default function ModalIntegracionCatalogos({ isOpen, onClose, area, profe
                     </div>
 
                     {/* List Content */}
-                    <div className="flex-1 overflow-y-auto p-6 bg-slate-50/30 sleek-scrollbar min-h-0">
+                    <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-50/30 sleek-scrollbar min-h-0">
                         <div>
                             <div className="flex justify-between items-center mb-5">
                                     <div className="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full">
@@ -274,8 +274,8 @@ export default function ModalIntegracionCatalogos({ isOpen, onClose, area, profe
                     </div>
 
                     {/* Footer Actions */}
-                    <div className="p-6 border-t border-slate-100 bg-white shrink-0">
-                        <div className="bg-slate-900 text-white rounded-2xl p-4 flex gap-3.5 mb-5 shadow-lg">
+                    <div className="p-4 sm:p-6 border-t border-slate-100 bg-white shrink-0">
+                        <div className="bg-slate-900 text-white rounded-2xl p-3 sm:p-4 flex gap-3 mb-3.5 sm:mb-5 shadow-lg">
                             <Info className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
                             <p className="text-xs font-medium leading-relaxed text-slate-300">
                                 Al guardar, se actualizarán los profesionales asignados a este departamento técnico en tiempo real.

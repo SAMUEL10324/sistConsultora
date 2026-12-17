@@ -163,7 +163,7 @@ export default function ModalVincularProfesionales({
 
     return (
         <ModalPortal isOpen={isOpen}>
-            <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-0">
+            <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6">
                 {/* Overlay */}
                 <div
                     className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
@@ -171,9 +171,9 @@ export default function ModalVincularProfesionales({
                 ></div>
 
                 {/* Modal Panel */}
-                <div className="relative bg-white rounded-xl shadow-2xl w-full max-w-[600px] mx-auto overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-200 flex flex-col max-h-[90vh]">
+                <div className="relative bg-white rounded-xl shadow-2xl w-full max-w-[600px] mx-auto overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-200 flex flex-col max-h-[90dvh]">
                     {/* Header */}
-                    <div className="flex items-start justify-between p-6 pb-4 border-b border-slate-100 shrink-0">
+                    <div className="flex items-start justify-between p-4 sm:p-6 pb-3.5 sm:pb-4 border-b border-slate-100 shrink-0">
                         <div className="flex gap-4">
                             <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center shrink-0 border border-slate-200/60">
                                 <UserPlus className="w-5 h-5 text-slate-600" />
@@ -201,7 +201,7 @@ export default function ModalVincularProfesionales({
                     </div>
 
                     {/* Body */}
-                    <div className="p-6 overflow-y-auto sleek-scrollbar space-y-5">
+                    <div className="p-4 sm:p-6 overflow-y-auto sleek-scrollbar space-y-4 sm:space-y-5 flex-1 min-h-0">
                         {/* Resumen del Director de la Sede */}
                         <div
                             className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 transition-colors ${
@@ -482,7 +482,7 @@ export default function ModalVincularProfesionales({
                     </div>
 
                     {/* Footer */}
-                    <div className="px-6 py-4 bg-slate-50 border-t border-slate-200/60 flex items-center justify-between rounded-b-xl shrink-0">
+                    <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-slate-50 border-t border-slate-200/60 flex items-center justify-between gap-3 rounded-b-xl shrink-0">
                         <Tooltip text="Cerrar sin guardar las modificaciones de vinculación." position="top">
                             <button
                                 type="button"

@@ -60,11 +60,11 @@ export default function ModalFormularioUsuario({ isOpen, onClose, usuario, sedes
                 <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onClick={onClose}></div>
 
                 {/* Modal Panel */}
-                <div className="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
-                <div className="relative transform overflow-hidden rounded-xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl">
+                <div className="flex min-h-full items-center justify-center p-3 sm:p-6 text-center">
+                <div className="relative transform overflow-hidden rounded-xl bg-white text-left shadow-2xl transition-all w-full max-w-2xl max-h-[90dvh] flex flex-col">
                     
                     {/* Header */}
-                    <div className="bg-white px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                    <div className="bg-white px-4 sm:px-6 py-4 border-b border-gray-100 flex items-center justify-between shrink-0">
                         <h3 className="text-lg font-bold text-gray-900 tracking-tight">
                             {isEditing ? 'Editar usuario interno' : 'Nuevo usuario interno'}
                         </h3>
@@ -80,9 +80,9 @@ export default function ModalFormularioUsuario({ isOpen, onClose, usuario, sedes
                         </Tooltip>
                     </div>
 
-                    <form onSubmit={handleSubmit}>
+                    <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
                         {/* Body */}
-                        <div className="px-6 py-6">
+                        <div className="px-4 sm:px-6 py-5 sm:py-6 overflow-y-auto sleek-scrollbar flex-1">
                             
                             <h4 className="text-[11px] font-bold text-gray-500 uppercase tracking-widest mb-5 border-b border-gray-100 pb-2">
                                 Datos Personales
@@ -197,11 +197,11 @@ export default function ModalFormularioUsuario({ isOpen, onClose, usuario, sedes
                         </div>
 
                         {/* Footer */}
-                        <div className="bg-gray-50/50 px-6 py-4 flex items-center justify-end gap-3 border-t border-gray-100 rounded-b-xl">
-                            <Tooltip text="Descartar cambios y cerrar esta ventana." position="top">
+                        <div className="bg-gray-50/50 px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3 border-t border-gray-100 rounded-b-xl shrink-0">
+                            <Tooltip text="Descartar cambios y cerrar esta ventana." position="top" className="w-full sm:w-auto">
                                 <button
                                     type="button"
-                                    className="rounded-lg bg-white px-5 py-2 text-[13px] font-bold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition-colors"
+                                    className="w-full sm:w-auto rounded-lg bg-white px-5 py-2 text-[13px] font-bold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition-colors"
                                     onClick={onClose}
                                     disabled={processing}
                                 >
@@ -217,10 +217,11 @@ export default function ModalFormularioUsuario({ isOpen, onClose, usuario, sedes
                                         : 'Dar de alta el nuevo usuario con los datos ingresados.'
                                 }
                                 position="top"
+                                className="w-full sm:w-auto"
                             >
                                 <button
                                     type="submit"
-                                    className="rounded-lg bg-[#f5b025] px-5 py-2 text-[13px] font-bold text-gray-900 shadow-sm hover:bg-[#dca021] transition-colors disabled:opacity-50"
+                                    className="w-full sm:w-auto rounded-lg bg-[#f5b025] px-5 py-2 text-[13px] font-bold text-gray-900 shadow-sm hover:bg-[#dca021] transition-colors disabled:opacity-50"
                                     disabled={processing}
                                 >
                                     {isEditing ? 'Guardar cambios' : 'Crear usuario'}

@@ -66,9 +66,9 @@ export default function PerfilesIndex({ auth }) {
         <>
             <Head title="Perfiles y Permisos" />
 
-            <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+            <div className="max-w-7xl mx-auto space-y-5">
                 {/* Cabecera Principal */}
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
                         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                             Perfiles y Permisos
@@ -80,6 +80,7 @@ export default function PerfilesIndex({ auth }) {
                             <Tooltip
                                 text="Crear un nuevo perfil de rol con permisos específicos por módulo."
                                 position="bottom"
+                                className="w-full sm:w-auto"
                             >
                                 <button
                                     type="button"
@@ -98,6 +99,7 @@ export default function PerfilesIndex({ auth }) {
                             <Tooltip
                                 text="Registrar un nuevo módulo del sistema y asociarle funcionalidades."
                                 position="bottom"
+                                className="w-full sm:w-auto"
                             >
                                 <button
                                     type="button"
@@ -117,7 +119,7 @@ export default function PerfilesIndex({ auth }) {
 
                 {/* Pestañas de Navegación */}
                 <div className="border-b border-gray-200">
-                    <div className="flex items-center gap-6 sm:gap-8 overflow-x-auto w-full -mb-px">
+                    <div className="flex items-center gap-5 sm:gap-8 overflow-x-auto no-scrollbar w-full -mb-px">
                         {[
                             { id: 'profiles', label: 'Perfiles de Rol' },
                             { id: 'modules', label: 'Módulos del Sistema' },

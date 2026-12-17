@@ -87,9 +87,9 @@ export default function ModalDinamico({ type, onClose, item = null, profiles = [
     if (isAssign) {
         return (
             <ModalPortal isOpen={!!type}>
-                <div className="modal-backdrop z-[60] flex items-center justify-center fixed inset-0 bg-slate-900/60 backdrop-blur-sm">
-                    <form onSubmit={handleSubmit} className="custom-modal assign-modal bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all border border-gray-100 flex flex-col max-h-[90vh]">
-                        <div className="modal-head flex items-center justify-between px-6 py-5 border-b border-gray-100">
+                <div className="modal-backdrop z-[60] flex items-center justify-center fixed inset-0 bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
+                    <form onSubmit={handleSubmit} className="custom-modal assign-modal bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all border border-gray-100 flex flex-col max-h-[90dvh]">
+                        <div className="modal-head flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 border-b border-gray-100 shrink-0">
                             <div>
                                 <span className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1">ASIGNACIÓN DE PERFILES</span>
                                 <h2 className="text-lg font-bold text-sej-primary m-0">Gestionar perfiles</h2>
@@ -101,15 +101,15 @@ export default function ModalDinamico({ type, onClose, item = null, profiles = [
                             </Tooltip>
                         </div>
                         
-                        <div className="p-6 overflow-y-auto sleek-scrollbar">
+                        <div className="p-4 sm:p-6 overflow-y-auto sleek-scrollbar flex-1 min-h-0">
                             {item && (
-                                <div className="selected-user flex items-center p-4 bg-gray-50 rounded-xl mb-6">
+                                <div className="selected-user flex items-center p-3.5 sm:p-4 bg-gray-50 rounded-xl mb-5 sm:mb-6">
                                     <div className="flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-xl font-bold text-white shadow-sm bg-[#0056b3]">
                                         {item.name ? item.name.substring(0, 2).toUpperCase() : 'US'}
                                     </div>
-                                    <div className="ml-4">
-                                        <b className="block text-sm font-bold text-gray-900">{item.name} {item.apellido}</b>
-                                        <span className="block text-sm text-gray-500">{item.email}</span>
+                                    <div className="ml-3.5 min-w-0">
+                                        <b className="block text-sm font-bold text-gray-900 truncate">{item.name} {item.apellido}</b>
+                                        <span className="block text-xs sm:text-sm text-gray-500 truncate">{item.email}</span>
                                     </div>
                                 </div>
                             )}
@@ -141,15 +141,16 @@ export default function ModalDinamico({ type, onClose, item = null, profiles = [
                             <p className="hint text-xs text-gray-500 mt-4 italic">Los cambios se aplican al próximo inicio de sesión del usuario.</p>
                         </div>
 
-                        <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-3">
-                            <Tooltip text="Cancelar y cerrar sin modificar los perfiles asignados." position="top">
-                                <button type="button" className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none transition-colors" onClick={onClose}>Cancelar</button>
+                        <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-gray-50 border-t border-gray-100 flex flex-col-reverse sm:flex-row justify-end gap-2.5 sm:gap-3 shrink-0">
+                            <Tooltip text="Cancelar y cerrar sin modificar los perfiles asignados." position="top" className="w-full sm:w-auto">
+                                <button type="button" className="w-full sm:w-auto px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none transition-colors" onClick={onClose}>Cancelar</button>
                             </Tooltip>
                             <Tooltip
                                 text={processing ? 'Guardando asignación de perfiles...' : 'Aplicar los perfiles seleccionados a este usuario.'}
                                 position="top"
+                                className="w-full sm:w-auto"
                             >
-                                <button type="submit" disabled={processing} className={`px-4 py-2 text-sm font-medium text-white bg-sej-accent rounded-lg hover:bg-sej-accentHover focus:outline-none shadow-sm transition-colors ${processing ? 'opacity-70 cursor-not-allowed' : ''}`}>
+                                <button type="submit" disabled={processing} className={`w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-sej-accent rounded-lg hover:bg-sej-accentHover focus:outline-none shadow-sm transition-colors ${processing ? 'opacity-70 cursor-not-allowed' : ''}`}>
                                     {processing ? 'Guardando...' : 'Guardar cambios'}
                                 </button>
                             </Tooltip>
@@ -162,10 +163,10 @@ export default function ModalDinamico({ type, onClose, item = null, profiles = [
 
     return (
         <ModalPortal isOpen={!!type}>
-            <div className="modal-backdrop z-[60] flex items-center justify-center fixed inset-0 bg-slate-900/60 backdrop-blur-sm p-4">
-                <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden transform transition-all border border-gray-100 flex flex-col max-h-[90vh]">
-                    <div className="modal-head flex items-center justify-between px-6 py-5 border-b border-gray-100">
-                        <h2 className="text-xl font-bold text-gray-900 m-0">{isEdit ? 'Editar módulo' : 'Nuevo módulo'}</h2>
+            <div className="modal-backdrop z-[60] flex items-center justify-center fixed inset-0 bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
+                <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden transform transition-all border border-gray-100 flex flex-col max-h-[90dvh]">
+                    <div className="modal-head flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 border-b border-gray-100 shrink-0">
+                        <h2 className="text-lg sm:text-xl font-bold text-gray-900 m-0">{isEdit ? 'Editar módulo' : 'Nuevo módulo'}</h2>
                         <Tooltip text="Cerrar formulario sin guardar cambios." position="left">
                             <button type="button" onClick={onClose} className="text-gray-500 hover:text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 p-1.5 rounded-lg transition-colors">
                                 <X className="w-4 h-4" />
@@ -173,7 +174,7 @@ export default function ModalDinamico({ type, onClose, item = null, profiles = [
                         </Tooltip>
                     </div>
 
-                    <div className="p-6 overflow-y-auto sleek-scrollbar space-y-6">
+                    <div className="p-4 sm:p-6 overflow-y-auto sleek-scrollbar space-y-5 sm:space-y-6 flex-1 min-h-0">
                     <div>
                         <div className="flex items-center gap-1.5 mb-2">
                             <label htmlFor="modulo_nombre" className="block text-sm font-semibold text-gray-700">Nombre del módulo</label>
@@ -205,7 +206,7 @@ export default function ModalDinamico({ type, onClose, item = null, profiles = [
                         {errors.descripcion && <p className="mt-1.5 text-sm text-red-600">{errors.descripcion}</p>}
                     </div>
 
-                    <div className="grid grid-cols-2 gap-6 pt-2 pb-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 pt-2 pb-2">
                         <div className="flex items-center gap-3">
                             <Tooltip text={data.estado ? 'Desactivar módulo' : 'Activar módulo'} position="top">
                                 <label className="relative inline-flex items-center cursor-pointer">
@@ -223,13 +224,14 @@ export default function ModalDinamico({ type, onClose, item = null, profiles = [
                                 <IconoAyuda text="Controla si el módulo está habilitado para ser asignado en perfiles y mostrado en el menú." />
                             </span>
                         </div>
-                        <div className="flex items-center gap-3 justify-end">
+                        <div className="flex items-center gap-3 justify-between sm:justify-end">
                             <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-700 whitespace-nowrap">
                                 Sección en el menú
                                 <IconoAyuda text="Indica en qué grupo del menú lateral se ubicará este módulo." />
                             </span>
                             <SelectorPicker
-                                width="160px"
+                                width=""
+                                className="flex-1 sm:flex-initial sm:w-40 max-w-[190px]"
                                 value={data.seccion || 'Principal'}
                                 onChange={(val) => setData('seccion', val)}
                                 options={[
@@ -299,9 +301,9 @@ export default function ModalDinamico({ type, onClose, item = null, profiles = [
                     </div>
                 </div>
 
-                <div className="px-6 py-4 bg-gray-50/50 border-t border-gray-100 flex justify-end gap-3">
-                    <Tooltip text="Descartar cambios y cerrar esta ventana." position="top">
-                        <button type="button" className="px-5 py-2.5 text-sm font-bold text-gray-900 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 focus:outline-none transition-colors" onClick={onClose}>Cancelar</button>
+                <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-gray-50/50 border-t border-gray-100 flex flex-col-reverse sm:flex-row justify-end gap-2.5 sm:gap-3 shrink-0">
+                    <Tooltip text="Descartar cambios y cerrar esta ventana." position="top" className="w-full sm:w-auto">
+                        <button type="button" className="w-full sm:w-auto px-5 py-2.5 text-sm font-bold text-gray-900 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 focus:outline-none transition-colors" onClick={onClose}>Cancelar</button>
                     </Tooltip>
                     <Tooltip
                         text={
@@ -312,8 +314,9 @@ export default function ModalDinamico({ type, onClose, item = null, profiles = [
                                 : 'Crear el nuevo módulo con las funcionalidades seleccionadas.'
                         }
                         position="top"
+                        className="w-full sm:w-auto"
                     >
-                        <button type="submit" disabled={processing} className={`px-5 py-2.5 text-sm font-bold text-gray-900 bg-[#E8B931] rounded-xl hover:bg-[#d6a928] focus:outline-none shadow-sm transition-colors ${processing ? 'opacity-70 cursor-not-allowed' : ''}`}>
+                        <button type="submit" disabled={processing} className={`w-full sm:w-auto px-5 py-2.5 text-sm font-bold text-gray-900 bg-[#E8B931] rounded-xl hover:bg-[#d6a928] focus:outline-none shadow-sm transition-colors ${processing ? 'opacity-70 cursor-not-allowed' : ''}`}>
                             {processing ? 'Guardando...' : (isEdit ? 'Guardar Cambios' : 'Crear módulo')}
                         </button>
                     </Tooltip>

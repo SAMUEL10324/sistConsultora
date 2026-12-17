@@ -107,12 +107,12 @@ export default function ModalDetalleSolicitud({
 
     return (
         <ModalPortal isOpen={isOpen && !!solicitud}>
-            <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
                 <div className="fixed inset-0" onClick={onClose}></div>
-                <div className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200 relative z-10 my-auto">
+                <div className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200 relative z-10 my-auto max-h-[90dvh] flex flex-col">
 
                     {/* Cabecera */}
-                    <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-slate-50/80">
+                    <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-gray-100 flex items-center justify-between gap-3 bg-slate-50/80 shrink-0">
                         <div className="flex items-center gap-3">
                             <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 text-blue-700 flex items-center justify-center font-bold text-base shadow-xs">
                                 {solicitud.nombre ? solicitud.nombre.charAt(0).toUpperCase() : <User className="w-5 h-5" />}
@@ -146,7 +146,7 @@ export default function ModalDetalleSolicitud({
                     </div>
 
                     {/* Contenido */}
-                    <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto sleek-scrollbar">
+                    <div className="p-4 sm:p-6 space-y-4 flex-1 min-h-0 overflow-y-auto sleek-scrollbar">
 
                     {/* Tarjetas de estado y prioridad */}
                     <div className="grid grid-cols-2 gap-3">
@@ -243,12 +243,12 @@ export default function ModalDetalleSolicitud({
                         </div>
 
                         {/* Correo y Teléfono */}
-                        <div className="flex items-center justify-between py-1 border-b border-gray-100">
-                            <span className="font-semibold text-gray-500 flex items-center gap-2">
+                        <div className="flex items-center justify-between gap-3 py-1 border-b border-gray-100">
+                            <span className="font-semibold text-gray-500 flex items-center gap-2 shrink-0">
                                 <Mail className="w-3.5 h-3.5 text-gray-400" />
                                 Correo:
                             </span>
-                            <span className="text-blue-600 font-medium select-all">
+                            <span className="text-blue-600 font-medium select-all break-all text-right">
                                 {solicitud.email || 'No registrado'}
                             </span>
                         </div>
@@ -278,7 +278,7 @@ export default function ModalDetalleSolicitud({
                 </div>
 
                 {/* Footer de Acciones Rápidas */}
-                <div className="px-6 py-4 bg-gray-50/80 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
+                <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-gray-50/80 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
                     <Tooltip text="Cerrar esta ventana." position="top">
                         <button
                             type="button"
@@ -289,7 +289,7 @@ export default function ModalDetalleSolicitud({
                         </button>
                     </Tooltip>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center justify-end gap-2">
                         {/* Botón Marcar Revisada (si es 'nuevas') o Enviar Correo (una vez revisada) */}
                         {puedeEditar && solicitud.estado === 'nuevas' && (
                             <Tooltip text="Cambiar estado a 'En Revisión' para iniciar la atención." position="top">

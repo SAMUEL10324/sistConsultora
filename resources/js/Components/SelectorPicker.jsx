@@ -57,11 +57,22 @@ export default function SelectorPicker({
     const calcularPosicion = useCallback(() => {
         if (!rootEl.current) return;
         const rect = rootEl.current.getBoundingClientRect();
+        const rawWidth = popoverWidth ? (parseInt(popoverWidth, 10) || rect.width) : rect.width;
+        const clampedWidth = Math.min(rawWidth, window.innerWidth - 16);
+        let left = rect.left;
+        if (left + clampedWidth > window.innerWidth - 8) {
+            left = Math.max(8, window.innerWidth - clampedWidth - 8);
+        }
+        const espacioAbajo = window.innerHeight - rect.bottom;
+        const abrirArriba = espacioAbajo < 240 && rect.top > espacioAbajo;
+
         setPopStyle({
             position: 'fixed',
-            top: `${rect.bottom + 5}px`,
-            left: `${rect.left}px`,
-            width: popoverWidth ?? `${rect.width}px`,
+            ...(abrirArriba
+                ? { bottom: `${window.innerHeight - rect.top + 5}px`, top: 'auto' }
+                : { top: `${rect.bottom + 5}px`, bottom: 'auto' }),
+            left: `${left}px`,
+            width: popoverWidth ? `${clampedWidth}px` : `${clampedWidth}px`,
             zIndex: 9999,
         });
     }, [popoverWidth]);

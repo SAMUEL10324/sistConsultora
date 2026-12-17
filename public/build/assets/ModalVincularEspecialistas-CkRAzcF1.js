@@ -1,0 +1,1 @@
+import e from"./ModalVincularProfesionales-BS_zw_Ez.js";export{e as default};

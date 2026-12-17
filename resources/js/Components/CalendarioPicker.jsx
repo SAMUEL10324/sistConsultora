@@ -150,12 +150,17 @@ export default function CalendarioPicker({
             left = Math.max(10, window.innerWidth - finalWidth - 10);
         }
 
+        const espacioAbajo = window.innerHeight - rect.bottom;
+        const abrirArriba = espacioAbajo < 275 && rect.top > espacioAbajo;
+
         setPopStyle({
             position: 'fixed',
-            top: `${rect.bottom + offsetY}px`,
+            ...(abrirArriba
+                ? { bottom: `${window.innerHeight - rect.top + offsetY}px`, top: 'auto' }
+                : { top: `${rect.bottom + offsetY}px`, bottom: 'auto' }),
             left: `${left}px`,
             zIndex: 9999,
-            width: `${finalWidth}px`,
+            width: `${Math.min(finalWidth, window.innerWidth - 20)}px`,
         });
     }, [offsetY, width]);
 

@@ -4,21 +4,22 @@ import Tooltip from '@/Components/Tooltip';
 
 export default function HeaderSedes({ metrics, onRegisterClick }) {
     return (
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 md:p-8">
-            <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-8">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 md:p-8">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6 sm:mb-8">
                 <div>
-                    <h1 className="text-3xl font-extrabold text-[#1e293b] mb-2 tracking-tight">Sedes Provinciales</h1>
-                    <p className="text-slate-500 max-w-2xl text-[15px] leading-relaxed">
+                    <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1e293b] mb-1.5 sm:mb-2 tracking-tight">Sedes Provinciales</h1>
+                    <p className="text-slate-500 max-w-2xl text-xs sm:text-[15px] leading-relaxed">
                         Administración centralizada de jurisdicciones físicas, control de recursos humanos y vinculación de profesionales locales.
                     </p>
                 </div>
                 <Tooltip
                     text="Abrir formulario para registrar una nueva sede provincial y fijar su ubicación."
                     position="bottom"
+                    className="w-full sm:w-auto shrink-0"
                 >
                     <button
                         onClick={onRegisterClick}
-                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#1e293b] text-white text-sm font-semibold rounded-lg hover:bg-[#0f172a] transition-all shadow-sm active:scale-95 whitespace-nowrap"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#1e293b] text-white text-sm font-semibold rounded-lg hover:bg-[#0f172a] transition-all shadow-sm active:scale-95 whitespace-nowrap"
                     >
                         <Plus className="w-4 h-4" strokeWidth={2.5} />
                         Registrar Nueva Sede
@@ -26,7 +27,7 @@ export default function HeaderSedes({ metrics, onRegisterClick }) {
                 </Tooltip>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
                 <MetricCard 
                     icon={<Building2 className="w-5 h-5 text-slate-600" />} 
                     label="TOTAL SEDES" 

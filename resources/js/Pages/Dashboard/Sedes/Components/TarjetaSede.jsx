@@ -32,38 +32,38 @@ export default function TarjetaSede({ sede, onEdit, onManage }) {
             </div>
 
             {/* Content */}
-            <div className="p-6 flex-1 flex flex-col">
-                <div className="flex justify-between items-start mb-4">
-                    <div>
-                        <h3 className="text-[19px] font-bold text-slate-900 mb-1 leading-tight">{sede.nombre}</h3>
+            <div className="p-4 sm:p-6 flex-1 flex flex-col">
+                <div className="flex justify-between items-start gap-2 mb-4">
+                    <div className="min-w-0">
+                        <h3 className="text-lg sm:text-[19px] font-bold text-slate-900 mb-1 leading-tight truncate">{sede.nombre}</h3>
                         <div className="flex items-center gap-1.5 text-[13px] text-slate-500 font-medium">
-                            <MapPin className="w-4 h-4 text-slate-400" />
-                            {sede.provincia}
+                            <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
+                            <span className="truncate">{sede.provincia}</span>
                         </div>
                     </div>
                     <Tooltip text="Editar datos, dirección, imagen y estado de esta sede." position="left">
                         <button
                             onClick={() => onEdit(sede)}
-                            className="p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                            className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors shrink-0"
                         >
                             <MoreVertical className="w-5 h-5" />
                         </button>
                     </Tooltip>
                 </div>
 
-                <div className="space-y-3 mb-6 mt-2">
+                <div className="space-y-2.5 sm:space-y-3 mb-5 sm:mb-6 mt-1 sm:mt-2">
                     <div className="flex items-center gap-3 text-sm text-slate-600 font-medium">
-                        <Phone className="w-4 h-4 text-slate-400" />
-                        {sede.telefono_contacto || 'Sin teléfono'}
+                        <Phone className="w-4 h-4 text-slate-400 shrink-0" />
+                        <span className="truncate">{sede.telefono_contacto || 'Sin teléfono'}</span>
                     </div>
                     <div className="flex items-center gap-3 text-sm text-slate-600 font-medium">
-                        <Mail className="w-4 h-4 text-slate-400" />
+                        <Mail className="w-4 h-4 text-slate-400 shrink-0" />
                         <span className="truncate">{sede.email || 'Sin email asignado'}</span>
                     </div>
                 </div>
 
                 {/* Divider */}
-                <div className="h-px bg-slate-100 -mx-6 mb-5 mt-auto"></div>
+                <div className="h-px bg-slate-100 -mx-4 sm:-mx-6 mb-4 sm:mb-5 mt-auto"></div>
 
                 {/* Footer Info */}
                 <div className="flex items-center justify-between mb-5">

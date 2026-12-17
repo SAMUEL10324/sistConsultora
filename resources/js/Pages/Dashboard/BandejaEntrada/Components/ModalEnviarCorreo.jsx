@@ -68,7 +68,7 @@ export default function ModalEnviarCorreo({
 
     return (
         <ModalPortal isOpen={isOpen}>
-            <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
                 <div
                     className="fixed inset-0"
                     onClick={() => {
@@ -76,9 +76,9 @@ export default function ModalEnviarCorreo({
                     }}
                 />
 
-                <div className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200 relative z-10 my-auto">
+                <div className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200 relative z-10 my-auto max-h-[90dvh] flex flex-col">
                     {/* Cabecera Corporativa */}
-                    <div className="px-6 py-5 bg-[#0B192C] border-b border-amber-500/30 flex items-center justify-between">
+                    <div className="px-4 sm:px-6 py-4 sm:py-5 bg-[#0B192C] border-b border-amber-500/30 flex items-center justify-between gap-3 shrink-0">
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0">
                                 <Mail className="w-5 h-5" />
@@ -106,7 +106,7 @@ export default function ModalEnviarCorreo({
                     </div>
 
                     {/* Resumen del Destinatario */}
-                    <div className="px-6 py-3.5 bg-slate-50 border-b border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="px-4 sm:px-6 py-3 bg-slate-50 border-b border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
                         <div className="flex items-center gap-2 text-slate-700">
                             <User className="w-3.5 h-3.5 text-[#0B192C]" />
                             <span className="font-bold text-slate-900">{solicitud.nombre}</span>
@@ -118,7 +118,7 @@ export default function ModalEnviarCorreo({
                     </div>
 
                     {/* Formulario de Redacción */}
-                    <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                    <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 overflow-y-auto sleek-scrollbar flex-1 min-h-0">
                         {error && (
                             <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-center gap-2">
                                 <AlertCircle className="w-4 h-4 shrink-0" />

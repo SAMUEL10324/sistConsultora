@@ -159,7 +159,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                     </p>
                 </div>
 
-                <div className="flex items-center justify-between mt-8">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-8">
                     <label className="flex items-center cursor-pointer">
                         <Tooltip text={showPasswords ? 'Ocultar contraseñas escritas.' : 'Mostrar temporalmente las contraseñas escritas.'} position="top">
                             <button
@@ -173,7 +173,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                         <span className="text-sm text-gray-600">Mostrar contraseñas</span>
                     </label>
 
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center justify-end gap-4 w-full sm:w-auto">
                         <Transition
                             show={recentlySuccessful}
                             enter="transition ease-in-out duration-300"
@@ -189,10 +189,11 @@ export default function UpdatePasswordForm({ className = '' }) {
                         <Tooltip
                             text={processing ? 'Actualizando contraseña...' : 'Guardar la nueva contraseña para esta cuenta.'}
                             position="top"
+                            className="w-full sm:w-auto"
                         >
                             <button
                                 disabled={processing}
-                                className="inline-flex items-center px-4 py-2 bg-[#0B1B3D] border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-900 focus:bg-blue-900 active:bg-blue-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                                className="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 sm:py-2 bg-[#0B1B3D] border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-900 focus:bg-blue-900 active:bg-blue-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
                             >
                                 Actualizar contraseña
                             </button>
