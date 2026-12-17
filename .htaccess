@@ -1,0 +1,13 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Permitir validación automática de certificados SSL
+    RewriteRule ^\.well-known/ - [L]
+
+    # Bloquear acceso web a archivos ocultos (.env, .git, etc.)
+    RewriteRule ^\. - [F,L]
+
+    # Redirigir todo el tráfico hacia la carpeta public/ de Laravel
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
