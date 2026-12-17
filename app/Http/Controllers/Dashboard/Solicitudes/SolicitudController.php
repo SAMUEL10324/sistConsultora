@@ -96,10 +96,10 @@ class SolicitudController extends Controller
         return $user->tienePermiso('usuarios.usuarios.ver')
             || $user->tienePermiso('perfiles.perfiles.ver')
             || $user->perfiles()
-                ->where('perfiles.estado', true)
-                ->wherePivot('estado', true)
-                ->where('perfiles.nombre', 'ilike', '%admin%')
-                ->exists();
+            ->where('perfiles.estado', true)
+            ->wherePivot('estado', true)
+            ->where('perfiles.nombre', 'like', '%admin%')
+            ->exists();
     }
 
     /**
@@ -227,12 +227,12 @@ class SolicitudController extends Controller
         if ($request->filled('search')) {
             $term = trim($request->search);
             $query->where(function ($q) use ($term) {
-                $q->where('nombre', 'ilike', "%{$term}%")
-                    ->orWhere('apellido', 'ilike', "%{$term}%")
-                    ->orWhere('cuit_cuil', 'ilike', "%{$term}%")
-                    ->orWhere('servicio_interes', 'ilike', "%{$term}%")
-                    ->orWhere('correo', 'ilike', "%{$term}%")
-                    ->orWhere('motivo_consulta', 'ilike', "%{$term}%");
+                $q->where('nombre', 'like', "%{$term}%")
+                    ->orWhere('apellido', 'like', "%{$term}%")
+                    ->orWhere('cuit_cuil', 'like', "%{$term}%")
+                    ->orWhere('servicio_interes', 'like', "%{$term}%")
+                    ->orWhere('correo', 'like', "%{$term}%")
+                    ->orWhere('motivo_consulta', 'like', "%{$term}%");
             });
         }
 

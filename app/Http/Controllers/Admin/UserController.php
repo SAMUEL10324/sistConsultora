@@ -25,8 +25,8 @@ class UserController extends Controller
         if ($request->filled('search')) {
             $searchTerm = $request->search;
             $query->where(function ($q) use ($searchTerm) {
-                $q->where('name', 'ilike', "%{$searchTerm}%")
-                    ->orWhere('apellido', 'ilike', "%{$searchTerm}%");
+                $q->where('name', 'like', "%{$searchTerm}%")
+                    ->orWhere('apellido', 'like', "%{$searchTerm}%");
             });
         }
 
